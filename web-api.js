@@ -1,0 +1,143 @@
+// Калима на сайте (телефон): вход по коду из письма и запросы к серверу.
+// Тот же интерфейс, что у transport-ext.js в расширении: страница карточек не знает, где она работает.
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else {
+    const createWebApi = factory();
+    root.KalimaTransport = createWebApi({
+      fetch: root.fetch.bind(root), storage: root.localStorage, now: () => Date.now(),
+      onLogin: (note) => root.KalimaLogin?.show(note),
+    });
+  }
+})(typeof self !== 'undefined' ? self : this, function () {
+  // Адрес проекта и публичный (publishable) ключ — не секрет, как и в расширении.
+  const SUPABASE_URL = 'https://qqwurnriskntghxfemwh.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_vcrx0ugTW2p84XkcY8gBEw_HpIfeYBg';
+  const API = `${SUPABASE_URL}/functions/v1/kalima`;
+  const SESSION = 'kalimaSession';
+  const LOGIN_CODES = ['signed_out', 'device_removed', 'no_access', 'expired'];
+  const NO_NET = 'Нет связи с сервером Калимы. Проверьте интернет.';
+
+  class UserError extends Error {
+    constructor(message, code = '') { super(message); this.code = code; }
+  }
+
+  function authError(status, data) {
+    const msg = data?.msg || data?.message || data?.error_description || '';
+    const code = data?.error_code || data?.code || '';
+    if (/доступ не открыт/i.test(msg) || /hook/i.test(code) || /hook/i.test(msg)) {
+      return 'Для этой почты доступ не открыт. Напишите владельцу Калимы.';
+    }
+    if (code === 'otp_expired' || /expired|invalid/i.test(msg)) return 'Код неверный или устарел. Запросите новый.';
+    if (status === 429 || /rate_limit/.test(code)) return 'Слишком часто. Подождите минуту и попробуйте снова.';
+    return msg || `Ошибка входа (${status}).`;
+  }
+
+  return function createWebApi({ fetch, storage, now, onLogin, label }) {
+    const readSession = () => { try { return JSON.parse(storage.getItem(SESSION) || 'null'); } catch { return null; } };
+    const clearSession = () => storage.removeItem(SESSION);
+
+    function saveSession(d) {
+      const s = {
+        access_token: d.access_token,
+        refresh_token: d.refresh_token,
+        expires_at: d.expires_at ? d.expires_at * 1000 : now() + (d.expires_in || 3600) * 1000,
+        email: d.user?.email || readSession()?.email || '',
+      };
+      storage.setItem(SESSION, JSON.stringify(s));
+      return s;
+    }
+
+    async function authFetch(path, body) {
+      let res;
+      try {
+        res = await fetch(`${SUPABASE_URL}/auth/v1/${path}`, {
+          method: 'POST', headers: { 'content-type': 'application/json', apikey: SUPABASE_KEY }, body: JSON.stringify(body),
+        });
+      } catch { throw new UserError(NO_NET); }
+      return { status: res.status, ok: res.ok, data: await res.json().catch(() => ({})) };
+    }
+
+    // Токен живёт час; обновляем заранее и только одним запросом (старый refresh-токен сразу гаснет).
+    let refreshing = null;
+    async function accessToken() {
+      const s = readSession();
+      if (!s) throw new UserError('Войдите в Калиму по почте.', 'signed_out');
+      if (s.expires_at - now() > 60_000) return s.access_token;
+      refreshing ??= (async () => {
+        const r = await authFetch('token?grant_type=refresh_token', { refresh_token: s.refresh_token });
+        if (!r.ok || !r.data.access_token) {
+          if (r.status >= 400 && r.status < 500) clearSession();
+          throw new UserError('Сеанс истёк. Войдите снова.', 'signed_out');
+        }
+        return saveSession(r.data).access_token;
+      })().finally(() => { refreshing = null; });
+      return refreshing;
+    }
+
+    async function call(msg) {
+      const token = await accessToken();
+      let res;
+      try {
+        res = await fetch(API, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json', apikey: SUPABASE_KEY, authorization: `Bearer ${token}` },
+          body: JSON.stringify(msg),
+        });
+      } catch { throw new UserError(NO_NET); }
+      const data = await res.json().catch(() => null);
+      if (data?.ok) return data.data;
+      const code = data?.code || '';
+      if (LOGIN_CODES.includes(code)) clearSession();
+      throw new UserError(data?.error || `Сервер Калимы не ответил (${res.status}). Попробуйте ещё раз.`, code);
+    }
+
+    // Как ответ фона расширения: никогда не бросает, а возвращает { ok, data } или { ok: false, error, code }.
+    async function send(msg) {
+      if (msg?.type === 'openOptions') { onLogin?.(); return { ok: true, data: true }; }
+      try { return { ok: true, data: await call(msg) }; }
+      catch (e) {
+        if (LOGIN_CODES.includes(e.code)) onLogin?.(e.message); // на сайте сразу экран входа с причиной
+        return { ok: false, error: e.message || 'Ошибка.', code: e.code || '' };
+      }
+    }
+
+    async function sendCode(email) {
+      email = String(email || '').trim().toLowerCase();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new UserError('Проверьте адрес почты.');
+      const r = await authFetch('otp', { email, create_user: true });
+      if (!r.ok) throw new UserError(authError(r.status, r.data));
+      return { email };
+    }
+
+    async function verifyCode(email, code) {
+      email = String(email || '').trim().toLowerCase();
+      code = String(code || '').replace(/\D/g, '');
+      if (code.length < 6) throw new UserError('Введите код из письма.');
+      const r = await authFetch('verify', { type: 'email', email, token: code });
+      if (!r.ok || !r.data.access_token) throw new UserError(authError(r.status, r.data));
+      saveSession(r.data);
+      try {
+        // Привязываем это устройство; телефон это или компьютер, решает сервер.
+        return await call({ type: 'register', label: (label || 'Телефон · браузер').slice(0, 80) });
+      } catch (e) { clearSession(); throw e; }
+    }
+
+    function signOut() {
+      const s = readSession();
+      clearSession();
+      if (s?.access_token) {
+        fetch(`${SUPABASE_URL}/auth/v1/logout?scope=local`, {
+          method: 'POST', headers: { apikey: SUPABASE_KEY, authorization: `Bearer ${s.access_token}` },
+        }).catch(() => {});
+      }
+    }
+
+    const prefs = {
+      get: async (key, fallback) => { const v = storage.getItem(`kalimaPref:${key}`); return v == null ? fallback : JSON.parse(v); },
+      set: async (key, value) => storage.setItem(`kalimaPref:${key}`, JSON.stringify(value)),
+    };
+
+    return { send, sendCode, verifyCode, signOut, session: readSession, prefs };
+  };
+});

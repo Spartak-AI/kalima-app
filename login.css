@@ -1,0 +1,12 @@
+#login { max-width: 420px; margin: 32px auto; padding: 0 16px; }
+#login .panel { padding: 22px; }
+#login h2 { margin: 0 0 6px; }
+#login .hint { text-align: left; margin: 0 0 14px; }
+#login form { display: grid; gap: 10px; }
+#login [hidden] { display: none !important; }
+#login input { font-size: 18px; padding: 12px 14px; }
+#login #code { letter-spacing: .2em; text-align: center; }
+#login button.primary { padding: 13px; font-size: 16px; }
+#login .err { color: var(--red); margin: 12px 0 0; }
+body.signin #app { display: none; }
+.bar { padding-top: max(12px, env(safe-area-inset-top)); }
