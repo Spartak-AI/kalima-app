@@ -95,8 +95,8 @@ async function open(source, name, url = null, memory = url ? `pdfpos:${url}` : n
   textProblem(doc).then((problem) => {
     if (doc !== currentDoc || !problem) return;
     setOcr(true, problem === 'junk'
-      ? 'В этом PDF буквы сохранены без текста (его нельзя выделить), поэтому Калима распознаёт страницу через ChatGPT. Нажимайте на слова здесь.'
-      : 'В этом PDF нет текстового слоя (похоже на скан), поэтому Калима распознаёт страницу через ChatGPT. Нажимайте на слова здесь.');
+      ? 'В этом PDF текст нельзя выделить, поэтому Калима распознаёт страницу сама. Нажимайте на слова здесь.'
+      : 'Это скан, поэтому Калима распознаёт страницу сама. Нажимайте на слова здесь.');
   });
 
   const meta = await currentDoc.getMetadata().catch(() => null);
@@ -187,9 +187,11 @@ async function showOcr(pageNumber, fresh = false) {
   if (!ocrOn || !doc) return;
   ocrShown = pageNumber;
   $('ocrPageNo').textContent = pageNumber;
+  if ($('ocrPages')) $('ocrPages').textContent = `${pageNumber} из ${doc.numPages}`;
+  if ($('ocrPrev')) { $('ocrPrev').disabled = pageNumber <= 1; $('ocrNext').disabled = pageNumber >= doc.numPages; }
   const note = $('ocrNote'), box = $('ocrText');
   note.className = 'ocr-note';
-  note.textContent = ocrDefaultNote || 'Текст распознан через ChatGPT. Нажимайте на слова здесь.';
+  note.textContent = ocrDefaultNote || 'Калима распознала текст страницы. Нажимайте на слова здесь.';
   box.replaceChildren(Object.assign(document.createElement('div'), { className: 'wait', textContent: 'Распознаю страницу… (5–20 секунд, потом запомнится)' }));
   try {
     const { paragraphs } = await recognize(doc, pageNumber, fresh);
@@ -215,6 +217,15 @@ eventBus.on('pagechanging', ({ pageNumber }) => {
 });
 $('ocrToggle').onclick = () => setOcr(!ocrOn);
 $('ocrRetry').onclick = () => showOcr(ocrShown || viewer.currentPageNumber, true);
+// Листание прямо в панели текста (на телефоне она закрывает страницу целиком).
+function ocrStep(d) {
+  if (!currentDoc) return;
+  const n = Math.min(Math.max((ocrShown || viewer.currentPageNumber) + d, 1), currentDoc.numPages);
+  viewer.currentPageNumber = n;
+  clearTimeout(ocrTimer);
+  showOcr(n);
+}
+if ($('ocrPrev')) { $('ocrPrev').onclick = () => ocrStep(-1); $('ocrNext').onclick = () => ocrStep(1); }
 
 // --- Панель ---
 $('zoomIn').onclick = () => { viewer.currentScale = Math.min(viewer.currentScale * 1.15, 6); };

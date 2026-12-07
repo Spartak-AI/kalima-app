@@ -68,3 +68,7 @@ body.text-mode #viewerContainer, body.text-mode #ocrPanel { display: none; }
   #ocrPanel { width: 100%; border-left: 0; }
   .ocr-text { font-size: 26px; }
 }
+.ocr-nav { padding-bottom: calc(8px + env(safe-area-inset-bottom)); }
+.ocr-nav .btn { min-width: 112px; min-height: 44px; font-size: 15px; }
+#ocrNext { background: #8a5a00; border-color: #8a5a00; color: #fff; }
+.ocr-nav span { font-size: 14px; }
