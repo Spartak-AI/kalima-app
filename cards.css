@@ -105,6 +105,9 @@ a { color: var(--brown); }
 @keyframes reveal { from { opacity: 0; transform: translateY(6px) scale(.98); } to { opacity: 1; transform: none; } }
 .ans .big-ar { font-size: 42px; line-height: 1.6; }
 .ans .big-ru { font-size: 26px; font-weight: 600; }
+.ans > .more { margin-top: 10px; font-size: 14px; }
+.ans.calm { animation: none; }
+.moreBody { animation: reveal .2s ease-out; }
 .ans .sub { color: var(--muted); font-size: 14px; margin-top: 4px; }
 .details { text-align: left; margin: 14px auto 0; display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; font-size: 14px; max-width: 520px; }
 .details .k { color: var(--muted); }

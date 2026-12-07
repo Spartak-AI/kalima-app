@@ -463,7 +463,7 @@ function exampleBlock(card, r = state.review, redraw = render) {
     card.data?.translation && card.data?.lemma && card.data.translation !== card.data.lemma_translation
       ? h('div', { class: 'ru' }, `в тексте: ${card.data.translation}`) : null,
     full && card.data?.sentence_translation ? h('div', { class: 'ru' }, card.data.sentence_translation) : null,
-    long && at >= 0 ? h('div', { class: 'more' }, h('button', { class: 'link', onclick: () => { r.full = !r.full; redraw(); } },
+    long && at >= 0 ? h('div', { class: 'more' }, h('button', { class: 'link', onclick: () => { r.full = !r.full; r.calm = true; redraw(); } },
       r.full ? 'Свернуть пример' : 'Весь пример')) : null);
 }
 
@@ -493,10 +493,25 @@ function questionBlock(card, dir) {
 
 function answerBlock(card, dir) {
   const t = C.cardText(card, dir);
-  return h('div', { class: 'ans' },
+  // calm — ответ уже показан, раскрываем подробности: без повторной анимации появления.
+  return h('div', { class: `ans${state.review?.calm ? ' calm' : ''}` },
     dir === 'ar' ? h('div', { class: 'big-ru' }, t.answer || '—') : [h('div', {}, ar(t.answer, 'big-ar')), pluralLine(card), h('div', {}, sayBtn(card.front))],
+    moreBlock(card));
+}
+
+// Оборот — только ответ; пояснение, разбор и пример — по кнопке «Подробнее» (учить, а не читать справку).
+function moreBlock(card) {
+  const r = state.review;
+  const extra = [
     card.data?.context_meaning ? h('div', { class: 'sub' }, card.data.context_meaning) : null,
-    detailsBlock(card), exampleBlock(card));
+    detailsBlock(card), exampleBlock(card),
+  ].filter(Boolean);
+  if (!extra.length) return null;
+  return [
+    h('div', { class: 'more' }, h('button', { class: 'link', onclick: () => { r.more = !r.more; r.calm = true; render(); } },
+      r.more ? 'Скрыть ▴' : 'Подробнее ▾')),
+    r.more ? h('div', { class: 'moreBody' }, extra) : null,
+  ];
 }
 
 function flipView(r, item) {
@@ -580,7 +595,7 @@ function grade(g) {
   if (g === 0) r.queue.push({ card, dir }); // «Не помню» — ещё раз в этой же сессии
   else r.done++;
   r.pos++;
-  r.shown = false; r.answer = null; r.typed = ''; r.full = false;
+  r.shown = false; r.answer = null; r.typed = ''; r.full = false; r.more = false; r.calm = false;
   render();
   focusWrite();
 }

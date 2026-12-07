@@ -1,5 +1,5 @@
 // Калима: оболочка приложения работает из кэша, данные — всегда с сервера.
-const VERSION = 'kalima-1796665457185';
+const VERSION = 'kalima-1796670777470';
 const SHELL = ['./', 'index.html', 'cards.css', 'login.css', 'web-api.js', 'login.js', 'cards-core.js', 'cards.js',
   'manifest.webmanifest', 'icons/icon-192.png', 'icons/apple-touch-icon.png'];
 
