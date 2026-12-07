@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#8a5a00">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Калима">
+<meta name="kalima-site" content="1">
 <title>Калима — карточки</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
@@ -16,6 +17,7 @@
 <body>
 <header class="bar">
   <div class="brand">Калима <span class="ar">كَلِمَة</span><span class="sub">карточки</span></div>
+  <a class="link settings toRead" href="read.html">📖 Читать</a>
   <button class="link settings" id="signOut" hidden>Выйти</button>
 </header>
 <section id="login" hidden>
@@ -36,9 +38,10 @@
 </section>
 <main id="app"><div class="empty">Загрузка…</div></main>
 <div id="toast" hidden></div>
+<script src="cards-core.js"></script>
+<script src="ops-core.js"></script>
 <script src="web-api.js"></script>
 <script src="login.js"></script>
-<script src="cards-core.js"></script>
 <script src="cards.js"></script>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});</script>
 </body>

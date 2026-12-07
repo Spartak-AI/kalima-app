@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#8a5a00">
+<meta name="kalima-site" content="1">
+<title>Калима — читать</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="pdfjs/pdf_viewer.css">
+<link rel="stylesheet" href="reader.css">
+<link rel="stylesheet" href="read.css">
+</head>
+<body>
+  <header id="bar">
+    <button id="toLib" class="btn" title="Мои книги">‹ Книги</button>
+    <span class="pdfonly">
+      <button id="zoomOut" class="btn" title="Уменьшить">−</button>
+      <button id="zoomFit" class="btn" title="По ширине страницы">↔</button>
+      <button id="zoomIn" class="btn" title="Увеличить">+</button>
+      <span class="pages"><input id="page" type="number" min="1" value="1"> / <span id="total">—</span></span>
+    </span>
+    <span id="name" class="name"></span>
+    <button id="ocrToggle" class="btn" title="Распознать текст страницы (для сканов)" hidden>Текст</button>
+    <button id="native" class="btn" hidden>PDF</button>
+    <input id="file" type="file" hidden>
+  </header>
+
+  <div id="viewerContainer">
+    <div id="viewer" class="pdfViewer"></div>
+  </div>
+
+  <article id="textView" dir="rtl" lang="ar" hidden></article>
+
+  <aside id="ocrPanel" hidden>
+    <div class="ocr-head">
+      <strong>Текст страницы <span id="ocrPageNo"></span></strong>
+      <button id="ocrRetry" class="btn small" title="Распознать эту страницу заново">↻</button>
+    </div>
+    <div id="ocrNote" class="ocr-note"></div>
+    <div id="ocrText" class="ocr-text" dir="rtl" lang="ar"></div>
+  </aside>
+
+  <!-- Библиотека: reader.js показывает этот блок, когда книга не открыта или не открылась -->
+  <div id="empty">
+    <div class="lib">
+      <nav class="tabs"><a href="./">Карточки</a><b>Читать</b></nav>
+      <div class="actions">
+        <label class="big-btn">📖 Открыть книгу
+          <input id="pick" type="file" accept="application/pdf,.pdf,text/plain,.txt" hidden>
+        </label>
+        <button id="pasteBtn" class="big-btn light">📋 Вставить текст</button>
+      </div>
+      <form id="pasteForm" hidden>
+        <textarea id="pasteText" dir="rtl" lang="ar" rows="7" placeholder="Вставьте сюда арабский текст из Телеграма, сайта, заметок…"></textarea>
+        <div class="row">
+          <button class="big-btn" type="submit">Читать</button>
+          <button class="link" type="button" id="pasteCancel">Отмена</button>
+        </div>
+      </form>
+      <h3>Мои книги</h3>
+      <ul id="books"><li class="none">Пока пусто. Откройте PDF из «Файлов», «Загрузок» или Телеграма — книга останется здесь.</li></ul>
+      <p class="hint">Книги хранятся только на этом телефоне. Нажмите на арабское слово — появится разбор и ☆ в карточки; долгое нажатие и выделение — перевод фразы.</p>
+    </div>
+  </div>
+  <div id="msg" hidden></div>
+
+  <script src="books-db.js"></script>
+  <script src="cards-core.js"></script>
+  <script src="ops-core.js"></script>
+  <script src="web-api.js"></script>
+  <script src="content.js"></script>
+  <script src="read.js"></script>
+  <script type="module" src="reader.js"></script>
+  <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});</script>
+</body>
+</html>

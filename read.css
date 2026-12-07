@@ -1,0 +1,70 @@
+/* Калима на сайте: «Читать» — поверх reader.css, в первую очередь для телефона. */
+:root { --bar: 48px; }
+html, body { background: #f7f3ea; overscroll-behavior: none; }
+body { -webkit-tap-highlight-color: transparent; }
+
+#bar { gap: 6px; padding: 0 8px; padding-top: env(safe-area-inset-top); height: calc(var(--bar) + env(safe-area-inset-top)); }
+.pdfonly { display: contents; }
+body.text-mode .pdfonly { display: none; }
+#toLib { font-weight: 600; color: #8a5a00; }
+.btn { padding: 6px 10px; min-height: 34px; }
+.pages input { width: 44px; }
+#native { display: none !important; }
+
+/* Библиотека */
+body:not(.reading) #bar { display: none; }
+#empty { inset: 0; display: block; overflow: auto; background: #f7f3ea; z-index: 5; }
+.lib { max-width: 640px; margin: 0 auto; padding: calc(14px + env(safe-area-inset-top)) 16px 40px; color: #1f2328; }
+.tabs { display: flex; gap: 6px; background: #ece4d3; border-radius: 12px; padding: 4px; margin-bottom: 18px; }
+.tabs a, .tabs b { flex: 1; text-align: center; padding: 9px; border-radius: 9px; font-size: 15px; text-decoration: none; color: #6b5a3a; }
+.tabs b { background: #fff; color: #1f2328; box-shadow: 0 1px 3px rgba(0,0,0,.1); }
+.actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.big-btn {
+  display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 52px; padding: 10px 12px;
+  border: 0; border-radius: 12px; background: #8a5a00; color: #fff; font: 600 15px system-ui, sans-serif; cursor: pointer; text-align: center;
+}
+.big-btn.light { background: #fff; color: #8a5a00; border: 1px solid #d9c9a6; }
+#pasteForm { margin-top: 12px; }
+#pasteForm textarea {
+  width: 100%; box-sizing: border-box; border: 1px solid #d9c9a6; border-radius: 12px; padding: 10px 12px; background: #fff;
+  font: 22px/1.8 "Traditional Arabic", "Amiri", "Scheherazade New", serif; resize: vertical;
+}
+#pasteForm .row { display: flex; align-items: center; gap: 14px; margin-top: 8px; }
+#pasteForm .row .big-btn { flex: 1; }
+.link { background: none; border: 0; color: #8a5a00; font: inherit; cursor: pointer; padding: 8px; }
+.lib h3 { margin: 24px 0 8px; font-size: 16px; }
+#books { list-style: none; margin: 0; padding: 0; }
+#books li { display: flex; align-items: stretch; gap: 6px; margin-bottom: 8px; }
+#books li.none { color: #6b5a3a; font-size: 14px; display: block; padding: 14px; background: #fff; border-radius: 12px; }
+.book {
+  flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; text-align: left; padding: 12px;
+  background: #fff; border: 1px solid #eadfc6; border-radius: 12px; font: inherit; color: inherit; cursor: pointer;
+}
+.book .ic { font-size: 22px; }
+.book .t { min-width: 0; display: flex; flex-direction: column; }
+.book b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; unicode-bidi: plaintext; }
+.book small { color: #6b5a3a; }
+.del { width: 44px; border: 1px solid #eadfc6; background: #fff; border-radius: 12px; color: #9a6b6b; font-size: 15px; cursor: pointer; }
+.lib .hint { margin-top: 20px; font-size: 13px; color: #6b5a3a; line-height: 1.5; }
+
+/* Вставленный текст */
+#textView {
+  position: absolute; inset: calc(var(--bar) + env(safe-area-inset-top)) 0 0 0; overflow: auto; background: #fffdf8;
+  padding: 18px 18px 80px; box-sizing: border-box; text-align: right;
+  font: 26px/2.1 "Traditional Arabic", "Amiri", "Scheherazade New", "Segoe UI", serif; color: #1f2328;
+}
+#textView[hidden] { display: none; }
+#textView p { margin: 0 auto 16px; max-width: 760px; }
+body.text-mode #viewerContainer, body.text-mode #ocrPanel { display: none; }
+
+#viewerContainer, #ocrPanel { top: calc(var(--bar) + env(safe-area-inset-top)); }
+#msg { top: calc(var(--bar) + 16px + env(safe-area-inset-top)); width: max-content; max-width: calc(100vw - 32px); box-sizing: border-box; }
+
+@media (max-width: 700px) {
+  .name { display: none; }
+  #zoomFit { display: none; }
+  /* Скан: распознанный текст на весь экран, кнопка «Текст» возвращает к странице */
+  body.ocr #viewerContainer { right: 0; }
+  #ocrPanel { width: 100%; border-left: 0; }
+  .ocr-text { font-size: 26px; }
+}

@@ -10,3 +10,7 @@
 #login .err { color: var(--red); margin: 12px 0 0; }
 body.signin #app { display: none; }
 .bar { padding-top: max(12px, env(safe-area-inset-top)); }
+
+/* Ссылка «Читать» в шапке карточек */
+a.link.toRead { color: var(--brown, #8a5a00); text-decoration: none; font-weight: 600; }
+.toRead + #signOut { margin-left: 16px; }

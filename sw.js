@@ -1,7 +1,9 @@
 // Калима: оболочка приложения работает из кэша, данные — всегда с сервера.
-const VERSION = 'kalima-1796670777470';
+const VERSION = 'kalima-1796671457984';
+importScripts('books-db.js');
 const SHELL = ['./', 'index.html', 'cards.css', 'login.css', 'web-api.js', 'login.js', 'cards-core.js', 'cards.js',
-  'manifest.webmanifest', 'icons/icon-192.png', 'icons/apple-touch-icon.png'];
+  'manifest.webmanifest', 'read.html', 'read.css', 'read.js', 'books-db.js', 'ops-core.js', 'content.js',
+  'reader.js', 'reader.css', 'icons/icon-192.png', 'icons/apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -13,6 +15,10 @@ self.addEventListener('activate', (e) => {
 // Свои файлы: сначала сеть (чтобы обновления приходили сразу), без сети — кэш. Чужие запросы (сервер) не трогаем.
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
+  if (e.request.method === 'POST' && url.origin === location.origin && url.pathname.endsWith('/share')) {
+    e.respondWith(acceptShare(e.request));
+    return;
+  }
   if (e.request.method !== 'GET' || url.origin !== location.origin) return;
   e.respondWith(fetch(e.request).then((res) => {
     const copy = res.clone();
@@ -20,3 +26,23 @@ self.addEventListener('fetch', (e) => {
     return res;
   }).catch(() => caches.match(e.request).then((r) => r || caches.match('index.html'))));
 });
+
+// «Поделиться → Калима» (Android): файл или текст кладём в книги на телефоне и открываем «Читать».
+async function acceptShare(request) {
+  try {
+    const form = await request.formData();
+    const file = form.getAll('file').find((f) => f && typeof f !== 'string' && f.size);
+    if (file) {
+      const isPdf = /pdf$/i.test(file.type) || /\.pdf$/i.test(file.name || '');
+      const name = (file.name || form.get('title') || 'Книга').replace(/\.(pdf|txt)$/i, '');
+      await self.KalimaBooks.add(isPdf ? { name, kind: 'pdf', data: file } : { name, kind: 'text', data: await file.text() });
+    } else {
+      const text = [form.get('text'), form.get('url')].filter(Boolean).join(String.fromCharCode(10)).trim();
+      if (text) {
+        const name = String(form.get('title') || text.replace(/\s+/g, ' ').slice(0, 40));
+        await self.KalimaBooks.add({ name, kind: 'text', data: text });
+      }
+    }
+  } catch { /* не приняли — страница скажет об этом */ }
+  return Response.redirect('read.html?shared=1', 303);
+}

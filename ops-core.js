@@ -1,0 +1,127 @@
+// Калима — общая логика «что делает фон»: разбор слова, перевод фразы, распознавание страницы, звёздочка карточки.
+// Расширение (background.js) и сайт (web-api.js) создают её со своими адаптерами: api — запрос к серверу,
+// store — хранилище (chrome.storage.local или localStorage). Так телефон и компьютер ведут себя одинаково.
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.KalimaOps = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  const MODEL = 'gpt-5.6-luna'; // только для ключей кэша — модель выбирает сервер
+  const CACHE_PREFIX = 'cache:';
+  const KEYS_TTL = 10 * 60 * 1000;
+
+  const markWord = (sentence, start, end) => sentence.slice(0, start) + '⟦' + sentence.slice(start, end) + '⟧' + sentence.slice(end);
+  const cardSlot = (kind, key) => `${kind}:${key}`;
+
+  return function createOps({ api, store, lang, cards, signedIn, now = () => Date.now() }) {
+    async function cached(key, fn) {
+      const k = CACHE_PREFIX + key;
+      const hit = await store.get(k);
+      if (hit) return { ...hit, cached: true };
+      const value = await fn();
+      await store.set({ [k]: value });
+      return value;
+    }
+
+    async function lookup({ word, sentence, start, end }) {
+      const l = await lang();
+      const result = await cached(`w:${MODEL}:${l}:${markWord(sentence, start, end)}`,
+        () => api({ type: 'lookup', lang: l, word, sentence, start, end }));
+      return { source: 'ai', ...result, word };
+    }
+
+    async function phrase({ text }) {
+      const l = await lang();
+      const withWords = text.trim().split(/\s+/).length <= 40;
+      const result = await cached(`p3:${MODEL}:${l}:${withWords ? 'w' : ''}:${text}`, () => api({ type: 'phrase', lang: l, text }));
+      return { source: 'ai', ...result, text };
+    }
+
+    // Распознавание: одна и та же страница, запрошенная дважды подряд, уходит на сервер один раз.
+    const ocrInFlight = new Map();
+    async function ocrPage({ key, image }) {
+      const k = `ocr:${key}`;
+      const hit = await store.get(k);
+      if (hit) return hit;
+      if (ocrInFlight.has(k)) return ocrInFlight.get(k);
+      const job = (async () => {
+        const value = await api({ type: 'ocrPage', key, image });
+        await store.set({ [k]: value });
+        return value;
+      })();
+      ocrInFlight.set(k, job);
+      try { return await job; } finally { ocrInFlight.delete(k); }
+    }
+
+    // ---- Карточки: сами карточки на сервере, здесь — «что уже сохранено», чтобы звёздочка загоралась сразу.
+    let keysRefresh = null;
+    async function cardsAll() {
+      const data = await api({ type: 'cardsAll' });
+      const cardKeys = Object.fromEntries((data.cards || []).map((c) => [cardSlot(c.kind, c.key), c.id]));
+      await store.set({ cardKeys, cardKeysAt: now() });
+      return data;
+    }
+    function refreshCardKeys() {
+      keysRefresh ??= cardsAll().finally(() => { keysRefresh = null; });
+      return keysRefresh;
+    }
+    async function getCardKeys() {
+      const keys = await store.get('cardKeys');
+      if (!keys) {
+        await refreshCardKeys().catch(() => {});
+        return (await store.get('cardKeys')) || {};
+      }
+      if (now() - ((await store.get('cardKeysAt')) || 0) > KEYS_TTL) refreshCardKeys().catch(() => {}); // мог сохранить на другом устройстве
+      return keys;
+    }
+    async function setCardKey(slot, id) {
+      const keys = (await store.get('cardKeys')) || {};
+      if (id) keys[slot] = id; else delete keys[slot];
+      await store.set({ cardKeys: keys });
+    }
+
+    // Лицо карточки: слово — в словарной форме (решение пользователя), фраза — как выделена.
+    function cardFace(kind, data) {
+      if (kind === 'word') return cards.wordFace(data);
+      const text = data?.text || '';
+      return { key: cards.normalizeKey(text, 'phrase'), front: data?.arabic || text };
+    }
+
+    async function cardState({ kind, data }) {
+      if (!(await signedIn())) return { saved: false, id: null };
+      const id = (await getCardKeys())[cardSlot(kind, cardFace(kind, data).key)] || null;
+      return { saved: !!id, id };
+    }
+
+    async function cardToggle({ kind, data, sentence, url, title }) {
+      if (kind !== 'word' && kind !== 'phrase') throw Object.assign(new Error('Неверный вид карточки.'), { user: true });
+      const { key, front } = cardFace(kind, data);
+      if (!key) throw Object.assign(new Error('Нечего сохранять.'), { user: true });
+      const slot = cardSlot(kind, key);
+      const id = (await getCardKeys())[slot];
+      if (id) {
+        await api({ type: 'cardRemove', id });
+        await setCardKey(slot, null);
+        return { saved: false, id: null };
+      }
+      const src = cards.sourceOf(url || '', title || '');
+      const { cached: _c, source: _s, ...clean } = data; // служебные поля ответа не храним
+      const card = await api({
+        type: 'cardSave', kind, key, front,
+        data: clean, sentence: sentence || '', root: data.root || null,
+        source_url: url || '', source_title: title || '', source_key: src.key, source_name: src.name,
+      });
+      await setCardKey(slot, card.id);
+      return { saved: true, id: card.id };
+    }
+
+    async function cardRemove({ id }) {
+      const r = await api({ type: 'cardRemove', id });
+      const keys = (await store.get('cardKeys')) || {};
+      for (const k of Object.keys(keys)) if (keys[k] === id) delete keys[k];
+      await store.set({ cardKeys: keys });
+      return r;
+    }
+
+    return { lookup, phrase, ocrPage, cardsAll, refreshCardKeys, cardState, cardToggle, cardRemove, markWord };
+  };
+});

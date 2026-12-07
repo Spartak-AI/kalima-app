@@ -7,6 +7,8 @@
     root.KalimaTransport = createWebApi({
       fetch: root.fetch.bind(root), storage: root.localStorage, now: () => Date.now(),
       onLogin: (note) => root.KalimaLogin?.show(note),
+      onOpenCards: () => { root.location.href = 'index.html'; },
+      ops: root.KalimaOps, cards: root.KalimaCards,
     });
   }
 })(typeof self !== 'undefined' ? self : this, function () {
@@ -33,7 +35,10 @@
     return msg || `Ошибка входа (${status}).`;
   }
 
-  return function createWebApi({ fetch, storage, now, onLogin, label }) {
+  // Разбор, фразы, распознавание и звёздочка — общая с расширением логика (ops-core.js).
+  const OPS = ['lookup', 'phrase', 'ocrPage', 'cardState', 'cardToggle', 'cardRemove', 'cardsAll'];
+
+  return function createWebApi({ fetch, storage, now, onLogin, onOpenCards, label, ops, cards }) {
     const readSession = () => { try { return JSON.parse(storage.getItem(SESSION) || 'null'); } catch { return null; } };
     const clearSession = () => storage.removeItem(SESSION);
 
@@ -92,10 +97,29 @@
       throw new UserError(data?.error || `Сервер Калимы не ответил (${res.status}). Попробуйте ещё раз.`, code);
     }
 
+    // Хранилище для кэша и «что уже сохранено» — localStorage (на телефоне его хватает: там только текст).
+    const STORE = 'kalimaStore:';
+    const store = {
+      get: async (k) => { try { return JSON.parse(storage.getItem(STORE + k) || 'null') ?? undefined; } catch { return undefined; } },
+      set: async (obj) => {
+        for (const [k, v] of Object.entries(obj)) {
+          try { storage.setItem(STORE + k, JSON.stringify(v)); } catch { /* место кончилось — кэш не обязателен */ }
+        }
+      },
+      remove: async (keys) => { for (const k of [].concat(keys)) storage.removeItem(STORE + k); },
+    };
+    const kalimaOps = ops && cards ? ops({
+      api: call, store, cards, lang: async () => 'ru', signedIn: async () => !!readSession(),
+    }) : null;
+
     // Как ответ фона расширения: никогда не бросает, а возвращает { ok, data } или { ok: false, error, code }.
     async function send(msg) {
       if (msg?.type === 'openOptions') { onLogin?.(); return { ok: true, data: true }; }
-      try { return { ok: true, data: await call(msg) }; }
+      if (msg?.type === 'openCards') { onOpenCards?.(); return { ok: true, data: true }; }
+      try {
+        if (kalimaOps && OPS.includes(msg?.type)) return { ok: true, data: await kalimaOps[msg.type](msg) };
+        return { ok: true, data: await call(msg) };
+      }
       catch (e) {
         if (LOGIN_CODES.includes(e.code)) onLogin?.(e.message); // на сайте сразу экран входа с причиной
         return { ok: false, error: e.message || 'Ошибка.', code: e.code || '' };
@@ -117,6 +141,7 @@
       const r = await authFetch('verify', { type: 'email', email, token: code });
       if (!r.ok || !r.data.access_token) throw new UserError(authError(r.status, r.data));
       saveSession(r.data);
+      storage.removeItem(STORE + 'cardKeys'); storage.removeItem(STORE + 'cardKeysAt'); // карточки другого аккаунта
       try {
         // Привязываем это устройство; телефон это или компьютер, решает сервер.
         return await call({ type: 'register', label: (label || 'Телефон · браузер').slice(0, 80) });
@@ -126,6 +151,7 @@
     function signOut() {
       const s = readSession();
       clearSession();
+      storage.removeItem(STORE + 'cardKeys'); storage.removeItem(STORE + 'cardKeysAt'); // карточки — этого аккаунта
       if (s?.access_token) {
         fetch(`${SUPABASE_URL}/auth/v1/logout?scope=local`, {
           method: 'POST', headers: { apikey: SUPABASE_KEY, authorization: `Bearer ${s.access_token}` },
@@ -138,6 +164,9 @@
       set: async (key, value) => storage.setItem(`kalimaPref:${key}`, JSON.stringify(value)),
     };
 
-    return { send, sendCode, verifyCode, signOut, session: readSession, prefs };
+    // Окошко разбора: на сайте всегда включено и открывается нажатием (настроек, как в расширении, нет).
+    const settings = { get: async (defaults) => ({ ...defaults, enabled: true, trigger: 'click' }), onChange() {} };
+
+    return { kind: 'web', send, sendCode, verifyCode, signOut, session: readSession, prefs, settings, store };
   };
 });
