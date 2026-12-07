@@ -566,6 +566,17 @@
     ];
   }
 
+  // Быстрый перевод: слово, значение и начальная форма; ниже точки — догружается разбор.
+  function quickView(d, waiting = true) {
+    return [
+      header(d.vocalized || d.word),
+      h('div', { class: 'tr' }, d.translation),
+      h('div', { class: 'grid' },
+        row('Начальная форма', d.lemma ? [ar(d.lemma), d.lemma_translation ? ` — ${d.lemma_translation}` : ''] : '')),
+      waiting ? loading() : null,
+    ];
+  }
+
   function phraseView(d) {
     const shown = d.text.length > 220 ? d.text.slice(0, 220) + '…' : d.text;
     return [
@@ -599,8 +610,21 @@
     const id = ++reqId;
     const back = onBack ? h('div', { class: 'sec small' }, h('span', { class: 'back', onclick: onBack }, '← Назад к фразе')) : null;
     show([header(info.word), loading(), back]);
-    const res = await ask({ type: 'lookup', word: info.word, sentence: info.sentence, start: info.start, end: info.end });
+    const q = { word: info.word, sentence: info.sentence, start: info.start, end: info.end };
+    // Оба запроса сразу: быстрый перевод (~1 с) показываем, пока догружается полный разбор.
+    let fullDone = false, quick = null;
+    ask({ type: 'lookupQuick', ...q }).then((r) => {
+      if (fullDone || id !== reqId || !r?.ok || r.data?.full) return;
+      quick = r.data;
+      show([...quickView(r.data), back]);
+    });
+    const res = await ask({ type: 'lookup', ...q });
+    fullDone = true;
     if (id !== reqId) return;
+    if (!res?.ok && quick) {
+      // Перевод уже есть — не прячем его, только говорим, что подробности не загрузились.
+      return show([...quickView(quick, false), h('div', { class: 'sec small muted' }, res?.error || 'Подробный разбор не загрузился.'), back]);
+    }
     show([...(res?.ok ? wordView(res.data, info.sentence) : errorView(info.word, res?.error || 'Неизвестная ошибка', res?.code)), back]);
   }
 

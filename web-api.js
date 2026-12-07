@@ -36,7 +36,7 @@
   }
 
   // Разбор, фразы, распознавание и звёздочка — общая с расширением логика (ops-core.js).
-  const OPS = ['lookup', 'phrase', 'ocrPage', 'cardState', 'cardToggle', 'cardRemove', 'cardsAll'];
+  const OPS = ['lookup', 'lookupQuick', 'phrase', 'ocrPage', 'cardState', 'cardToggle', 'cardRemove', 'cardsAll'];
 
   return function createWebApi({ fetch, storage, now, onLogin, onOpenCards, label, ops, cards }) {
     const readSession = () => { try { return JSON.parse(storage.getItem(SESSION) || 'null'); } catch { return null; } };

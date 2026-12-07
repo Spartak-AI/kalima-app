@@ -29,6 +29,17 @@
       return { source: 'ai', ...result, word };
     }
 
+    // Быстрый перевод (около секунды): только чтение, перевод и начальная форма — пока грузится полный разбор.
+    async function lookupQuick({ word, sentence, start, end }) {
+      const l = await lang();
+      const marked = markWord(sentence, start, end);
+      const full = await store.get(`${CACHE_PREFIX}w:${MODEL}:${l}:${marked}`);
+      if (full) return { source: 'ai', ...full, word, full: true };
+      const result = await cached(`q:${MODEL}:${l}:${marked}`,
+        () => api({ type: 'lookupQuick', lang: l, word, sentence, start, end }));
+      return { source: 'ai', ...result, word };
+    }
+
     async function phrase({ text }) {
       const l = await lang();
       const withWords = text.trim().split(/\s+/).length <= 40;
@@ -122,6 +133,6 @@
       return r;
     }
 
-    return { lookup, phrase, ocrPage, cardsAll, refreshCardKeys, cardState, cardToggle, cardRemove, markWord };
+    return { lookup, lookupQuick, phrase, ocrPage, cardsAll, refreshCardKeys, cardState, cardToggle, cardRemove, markWord };
   };
 });
