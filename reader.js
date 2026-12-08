@@ -99,6 +99,8 @@ async function open(source, name, url = null, memory = url ? `pdfpos:${url}` : n
       : 'Это скан, поэтому Калима распознаёт страницу сама. Нажимайте на слова здесь.');
   });
 
+  // Книга с телефона уже названа в списке книг — не подменяем внутренним названием файла.
+  if (posKey?.startsWith('book:')) return;
   const meta = await currentDoc.getMetadata().catch(() => null);
   const title = meta?.info?.Title?.trim();
   if (title) document.title = `${title} — Калима`;

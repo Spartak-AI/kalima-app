@@ -61,7 +61,14 @@ body.text-mode #viewerContainer, body.text-mode #ocrPanel { display: none; }
 #msg { top: calc(var(--bar) + 16px + env(safe-area-inset-top)); width: max-content; max-width: calc(100vw - 32px); box-sizing: border-box; }
 
 @media (max-width: 700px) {
-  .name { display: none; }
+  /* Название книги — отдельной строкой под панелью (в самой панели на телефоне нет места) */
+  :root { --title: 26px; }
+  .name {
+    position: fixed; left: 0; right: 0; top: calc(var(--bar) + env(safe-area-inset-top)); height: var(--title); z-index: 9;
+    display: block; padding: 0 12px; line-height: var(--title); box-sizing: border-box; text-align: center;
+    background: #fff; border-bottom: 1px solid #d0d7de; font-size: 13px; color: #57606a; unicode-bidi: plaintext;
+  }
+  #viewerContainer, #ocrPanel, #textView { top: calc(var(--bar) + var(--title) + env(safe-area-inset-top)); }
   #zoomFit { display: none; }
   /* Скан: распознанный текст на весь экран, кнопка «Текст» возвращает к странице */
   body.ocr #viewerContainer { right: 0; }
