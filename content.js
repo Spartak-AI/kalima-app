@@ -741,16 +741,38 @@
     openPhrase(text, range);
   }, true);
 
+  // Палец попадает неточно: если ровно под ним буквы нет, берём ближайшее слово в радиусе ~12 px.
+  const NEAR = [[0, 0], [0, -6], [0, 6], [-6, 0], [6, 0], [0, -12], [0, 12], [-12, 0], [12, 0], [-8, -8], [8, -8], [-8, 8], [8, 8]];
+  function wordNear(x, y) {
+    for (const [dx, dy] of NEAR) {
+      const info = wordAtPoint(x + dx, y + dy);
+      if (info) return info;
+    }
+    return null;
+  }
+  const isFinger = (e) => e.pointerType === 'touch' || (!e.pointerType && matchMedia('(pointer: coarse)').matches);
+  function insideSelection(sel, x, y) {
+    for (let i = 0; i < sel.rangeCount; i++) {
+      for (const r of sel.getRangeAt(i).getClientRects()) if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) return true;
+    }
+    return false;
+  }
+
   document.addEventListener('click', (e) => {
     if (!settings.enabled || settings.trigger === 'off' || e.button !== 0) return;
     if (inPopup(e)) return;
     if (Date.now() < suppressClick) return;
+    const finger = isFinger(e);
     const sel = getSelection();
-    if (sel && !sel.isCollapsed) return;
+    if (sel && !sel.isCollapsed) {
+      // Палец нажал мимо старого выделения — убираем его, а не теряем нажатие.
+      if (!finger || insideSelection(sel, e.clientX, e.clientY)) return;
+      sel.removeAllRanges();
+    }
     if (editable(e.target)) return;
     const needAlt = settings.trigger === 'alt' || !!e.target.closest?.('a[href], button');
     if (needAlt && !e.altKey) { if (anchor) closePopup(); return; }
-    const info = wordAtPoint(e.clientX, e.clientY);
+    const info = finger ? wordNear(e.clientX, e.clientY) : wordAtPoint(e.clientX, e.clientY);
     if (info) {
       if (e.altKey) e.preventDefault();
       openWord(info);
