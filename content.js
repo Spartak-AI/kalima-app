@@ -403,6 +403,7 @@
       .box { left: 0 !important; right: 0; top: auto !important; bottom: 0; width: auto; max-width: none;
         max-height: 62vh !important; border-radius: 16px 16px 0 0; padding: 14px 16px calc(14px + env(safe-area-inset-bottom));
         font-size: 15px; }
+      .box::before { content: ''; display: block; width: 40px; height: 4px; border-radius: 2px; background: #d0d7de; margin: -4px auto 10px; }
       .btn { width: 36px; height: 36px; }
       .star { font-size: 22px; }
     }
@@ -428,6 +429,44 @@
     box = h('div', { class: 'box', role: 'dialog', 'aria-label': 'Перевод' });
     shadow.append(box);
     document.documentElement.appendChild(host);
+    sheetDrag();
+  }
+
+  // Телефон: окошко снизу экрана тянется пальцем вниз и закрывается.
+  function sheetDrag() {
+    const mobile = () => matchMedia('(max-width: 600px)').matches;
+    let x0 = null, y0 = 0, dy = 0, dragging = false;
+    box.addEventListener('touchstart', (e) => {
+      if (!mobile() || e.touches.length !== 1) return;
+      x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; dy = 0; dragging = false;
+    }, { passive: true });
+    box.addEventListener('touchmove', (e) => {
+      if (x0 == null) return;
+      const dx = e.touches[0].clientX - x0;
+      dy = e.touches[0].clientY - y0;
+      if (!dragging) {
+        if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+        // Тянем вниз, когда окошко прокручено к началу; иначе это обычная прокрутка.
+        if (dy > 0 && dy > Math.abs(dx) && box.scrollTop <= 0) dragging = true;
+        else { x0 = null; return; }
+      }
+      e.preventDefault();
+      box.style.transition = 'none';
+      box.style.transform = `translateY(${Math.max(0, dy)}px)`;
+    }, { passive: false });
+    const end = () => {
+      if (x0 == null) return;
+      x0 = null;
+      if (!dragging) return;
+      dragging = false;
+      box.style.transition = 'transform .18s ease-out';
+      if (dy > 80) {
+        box.style.transform = 'translateY(110%)';
+        setTimeout(() => { closePopup(); box.style.transition = ''; box.style.transform = ''; }, 180);
+      } else box.style.transform = '';
+    };
+    box.addEventListener('touchend', end);
+    box.addEventListener('touchcancel', end);
   }
 
   function place() {

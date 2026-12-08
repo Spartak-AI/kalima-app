@@ -389,7 +389,63 @@ function reviewView() {
     h('button', { class: 'link', onclick: endReview }, 'Закончить'));
   const body = r.mode === 'test' ? testView(r, item) : r.mode === 'write' ? writeView(r, item) : flipView(r, item);
   const dirName = item.dir === 'ar' ? 'Арабский → русский' : 'Русский → арабский';
-  return h('div', { class: 'review' }, top, h('div', { class: 'flash' }, h('div', { class: 'dirtag' }, dirName), body));
+  const flash = h('div', { class: 'flash' }, h('div', { class: 'dirtag' }, dirName), body);
+  if (r.mode !== 'flip') return h('div', { class: 'review' }, top, flash);
+  swipeable(flash, {
+    left: () => grade(0),
+    right: () => grade(2),
+    tap: () => { if (!r.shown) { r.shown = true; render(); } },
+  });
+  return h('div', { class: 'review' }, top, flash,
+    h('div', { class: 'swipeHint' }, '← не помню', h('span', {}, r.shown ? '' : 'нажмите — ответ'), 'помню →'));
+}
+
+// Свайп карточки (пальцем или мышью): вправо — «Помню», влево — «Не помню», нажатие — перевернуть.
+function swipeable(el, { left, right, tap }) {
+  let x0 = null, y0 = 0, dx = 0, id = null, horiz = null;
+  el.style.touchAction = 'pan-y'; // вертикально страница прокручивается как обычно
+  el.addEventListener('pointerdown', (e) => {
+    if (e.button > 0 || e.target.closest('button, a, input, textarea, select')) return;
+    x0 = e.clientX; y0 = e.clientY; dx = 0; horiz = null; id = e.pointerId;
+  });
+  el.addEventListener('pointermove', (e) => {
+    if (x0 == null || e.pointerId !== id) return;
+    dx = e.clientX - x0;
+    const dy = e.clientY - y0;
+    if (horiz == null) {
+      if (Math.abs(dx) + Math.abs(dy) < 8) return;
+      horiz = Math.abs(dx) > Math.abs(dy);
+      if (!horiz) { x0 = null; return; }
+      el.setPointerCapture?.(id);
+      getSelection()?.removeAllRanges();
+    }
+    el.style.transition = 'none';
+    el.style.transform = `translateX(${dx}px) rotate(${dx / 30}deg)`;
+    el.dataset.swipe = dx > 50 ? 'right' : dx < -50 ? 'left' : '';
+  });
+  const end = (e) => {
+    if (x0 == null || e.pointerId !== id) return;
+    x0 = null;
+    if (!horiz) {
+      if (e.type === 'pointerup' && !getSelection()?.toString()) tap?.();
+      return;
+    }
+    // Прерванный жест (браузер забрал палец себе) карточку не оценивает — только возвращает на место.
+    const far = e.type === 'pointerup' && Math.abs(dx) > Math.min(110, el.offsetWidth * 0.28);
+    if (far) {
+      const dir = Math.sign(dx);
+      el.style.transition = 'transform .2s ease-out, opacity .2s ease-out';
+      el.style.transform = `translateX(${dir * el.offsetWidth * 1.2}px) rotate(${dir * 14}deg)`;
+      el.style.opacity = '0';
+      setTimeout(() => (dir > 0 ? right : left)(), 190);
+    } else {
+      el.style.transition = 'transform .2s ease-out';
+      el.style.transform = '';
+      el.dataset.swipe = '';
+    }
+  };
+  el.addEventListener('pointerup', end);
+  el.addEventListener('pointercancel', end);
 }
 
 function setupView(r) {

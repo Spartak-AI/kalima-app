@@ -152,3 +152,15 @@ a { color: var(--brown); }
   .grades small { display: none; }
   .today .num { font-size: 32px; }
 }
+
+/* Свайп карточки: вправо — помню (зелёный), влево — не помню (красный) */
+.flash { position: relative; user-select: none; -webkit-user-select: none; cursor: grab; }
+.flash[data-swipe="right"] { border-color: #2e9d5b; box-shadow: 0 0 0 3px rgba(46,157,91,.35), var(--shadow); }
+.flash[data-swipe="left"] { border-color: #c0392b; box-shadow: 0 0 0 3px rgba(192,57,43,.3), var(--shadow); }
+.flash[data-swipe="right"]::after, .flash[data-swipe="left"]::after {
+  position: absolute; top: 16px; padding: 4px 12px; border-radius: 8px; font-weight: 700; font-size: 15px; background: #fff;
+}
+.flash[data-swipe="right"]::after { content: 'Помню'; left: 16px; color: #2e9d5b; border: 2px solid #2e9d5b; }
+.flash[data-swipe="left"]::after { content: 'Не помню'; right: 16px; color: #c0392b; border: 2px solid #c0392b; }
+.swipeHint { display: none; justify-content: space-between; margin: 10px 4px 0; font-size: 13px; color: var(--muted, #6b5a3a); }
+@media (hover: none) { .swipeHint { display: flex; } }

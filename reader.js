@@ -226,6 +226,20 @@ function ocrStep(d) {
   showOcr(n);
 }
 if ($('ocrPrev')) { $('ocrPrev').onclick = () => ocrStep(-1); $('ocrNext').onclick = () => ocrStep(1); }
+// Пальцем: влево — следующая страница, вправо — предыдущая (как кнопки «‹ Назад» и «Дальше ›»).
+{
+  const t = $('ocrText');
+  let x0 = null, y0 = 0;
+  t.style.touchAction = 'pan-y';
+  t.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') { x0 = e.clientX; y0 = e.clientY; } });
+  t.addEventListener('pointerup', (e) => {
+    if (x0 == null) return;
+    const dx = e.clientX - x0, dy = e.clientY - y0;
+    x0 = null;
+    if (Math.abs(dx) > 70 && Math.abs(dx) > 2 * Math.abs(dy)) ocrStep(dx < 0 ? 1 : -1);
+  });
+  t.addEventListener('pointercancel', () => { x0 = null; });
+}
 
 // --- Панель ---
 $('zoomIn').onclick = () => { viewer.currentScale = Math.min(viewer.currentScale * 1.15, 6); };
