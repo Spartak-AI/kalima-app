@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#8a5a00">
+<meta name="theme-color" content="#f6f3ea">
 <meta name="kalima-site" content="1">
 <title>Калима — читать</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="pdfjs/pdf_viewer.css">
 <link rel="stylesheet" href="reader.css">
 <link rel="stylesheet" href="read.css">
+<link rel="stylesheet" href="theme.css">
 </head>
 <body>
   <header id="bar">
@@ -80,5 +81,6 @@
   <script src="read.js"></script>
   <script type="module" src="reader.js"></script>
   <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});</script>
+<script src="tabbar.js"></script>
 </body>
 </html>

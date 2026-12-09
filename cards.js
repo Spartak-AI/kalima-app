@@ -102,6 +102,7 @@ async function load() {
 
 function render() {
   const app = $('app');
+  document.body.classList.toggle('reviewing', !!state.review);
   if (state.loading) return app.replaceChildren(h('div', { class: 'empty' }, 'Загрузка…'));
   if (state.error) return app.replaceChildren(loginView(state.error));
   app.replaceChildren(...[state.review ? reviewView() : libraryView()].flat(3).filter(Boolean));
@@ -134,7 +135,83 @@ function visibleCards() {
 }
 
 function libraryView() {
+  if (SITE) return siteTab() === 'words' ? wordsView() : homeView();
   return [todayBanner(), h('div', { class: 'layout' }, sideView(), h('section', { class: 'panel' }, listView()))];
+}
+
+// ---------- Сайт (телефон): вкладки «Главная» и «Слова» внизу экрана ----------
+const SITE = !!document.querySelector('meta[name="kalima-site"]');
+const siteTab = () => (location.hash === '#words' ? 'words' : 'home');
+if (SITE) addEventListener('hashchange', () => { if (!state.review) render(); });
+
+function greeting() {
+  const hr = new Date().getHours();
+  return hr < 5 ? 'Доброй ночи' : hr < 12 ? 'Доброе утро' : hr < 18 ? 'Добрый день' : 'Добрый вечер';
+}
+const plural = (n, one, few, many) => {
+  const m10 = n % 10, m100 = n % 100;
+  return m10 === 1 && m100 !== 11 ? one : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? few : many;
+};
+function openWords(view) {
+  state.view = view; state.selected.clear(); state.mergeOpen = false; state.query = '';
+  if (location.hash !== '#words') location.hash = '#words'; else render();
+}
+
+function homeView() {
+  const n = dueCount();
+  const today = !state.cards.length
+    ? h('div', { class: 'hToday' }, h('div', { class: 'cap' }, 'Начало'),
+      h('p', { class: 'note' }, 'Карточек пока нет. Сохраняйте слова в расширении Калима или в разделе «Читать» — они появятся здесь.'))
+    : n
+      ? h('div', { class: 'hToday' }, h('div', { class: 'cap' }, 'На сегодня'),
+        h('div', { class: 'big' }, h('span', { class: 'num' }, String(n)), h('span', { class: 'lbl' }, `${plural(n, 'слово', 'слова', 'слов')} для повторения`)),
+        h('button', { class: 'go', onclick: () => openSetup({ scope: 'all' }) }, 'Начать повторение'))
+      : h('div', { class: 'hToday done' }, h('div', { class: 'cap' }, 'На сегодня'),
+        h('div', { class: 'big' }, h('span', { class: 'num' }, '✓'), h('span', { class: 'lbl' }, 'всё повторено')),
+        h('p', { class: 'note' }, 'Следующие карточки придут по расписанию.'),
+        h('button', { class: 'go ghost', onclick: () => openSetup({ scope: 'all' }) }, 'Повторить ещё'));
+  const count = (pred) => state.cards.filter(pred).length;
+  const row = (view, name, cnt, due) => h('button', { class: 'hColl', onclick: () => openWords(view) },
+    h('span', { class: 'ico' }),
+    h('span', { class: 'name', dir: 'auto' }, name),
+    due ? h('span', { class: 'due', title: 'К повторению' }, String(due)) : null,
+    h('span', { class: 'n' }, String(cnt)));
+  const noneN = count((c) => !c.collection_id);
+  return h('div', { class: 'home' },
+    h('header', { class: 'hHead' },
+      h('div', {}, h('div', { class: 'hi' }, greeting()), h('h1', {}, 'Калима')),
+      h('span', { class: 'ar logo' }, 'كَلِمَة')),
+    today,
+    h('h2', { class: 'hSec' }, 'Мои коллекции'),
+    h('div', { class: 'hList' },
+      row('all', 'Все карточки', state.cards.length, 0),
+      state.collections.map((c) => row(c.id, c.name, count((x) => x.collection_id === c.id), dueCount((x) => x.collection_id === c.id))),
+      noneN ? row('none', 'Без коллекции', noneN, dueCount((x) => !x.collection_id)) : null),
+    h('button', { class: 'hNew', onclick: createCollection }, '+ Новая коллекция'),
+    h('div', { class: 'hFoot' }, h('button', { class: 'link', onclick: () => document.getElementById('signOut')?.click() }, 'Выйти из аккаунта')));
+}
+
+function wordsView() {
+  const current = state.collections.find((c) => c.id === state.view);
+  const select = h('select', { class: 'wSel', onchange: (e) => openWords(e.target.value) },
+    h('option', { value: 'all', selected: state.view === 'all' }, `Все карточки · ${state.cards.length}`),
+    state.collections.map((c) => h('option', { value: c.id, selected: state.view === c.id },
+      `${c.name} · ${state.cards.filter((x) => x.collection_id === c.id).length}`)),
+    state.cards.some((c) => !c.collection_id) ? h('option', { value: 'none', selected: state.view === 'none' }, 'Без коллекции') : null);
+  const inView = (c) => state.view === 'all' || (state.view === 'none' ? !c.collection_id : c.collection_id === state.view);
+  const due = dueCount(inView);
+  const actions = current ? h('div', { class: 'collActions' },
+    h('button', { class: 'link', onclick: () => renameCollection(current) }, 'Переименовать'),
+    state.collections.length > 1 ? h('button', { class: 'link', onclick: () => { state.mergeOpen = !state.mergeOpen; render(); } }, 'Объединить с…') : null,
+    h('button', { class: 'link', onclick: () => deleteCollection(current) }, 'Удалить')) : null;
+  return h('div', { class: 'words' },
+    h('header', { class: 'wHead' }, h('h1', {}, 'Слова'),
+      state.cards.some(inView) ? h('button', { class: 'wPlay', onclick: () => openSetup({ scope: state.view === 'all' ? 'all' : 'current' }) },
+        due ? `Повторить · ${due}` : 'Повторить') : null),
+    select, actions, state.mergeOpen && current ? mergeBox(current) : null,
+    h('label', { class: 'check wRoot' },
+      h('input', { type: 'checkbox', checked: state.byRoot, onchange: (e) => { state.byRoot = e.target.checked; render(); } }), 'По корням'),
+    h('section', { class: 'panel' }, listView()));
 }
 
 function todayBanner() {
