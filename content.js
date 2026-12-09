@@ -398,6 +398,15 @@
     .starmsg { margin: 6px 0 0; font-size: 13px; color: #a33; }
     .starmsg.ok { color: #1f7a3a; }
     .mycards { margin-top: 8px; font-size: 12.5px; }
+    .modes { display: flex; gap: 3px; width: max-content; background: #f4eddd; border-radius: 9px; padding: 3px; margin: 0 0 6px; }
+    .modes button { all: unset; cursor: pointer; padding: 3px 12px; border-radius: 7px; font-size: 13px; color: #6b5d45; }
+    .modes button.on { background: #fffdf8; color: #1f2328; font-weight: 600; box-shadow: 0 1px 2px rgba(40, 30, 10, .12); }
+    .irab { margin: 6px 0 8px; }
+    .irab + .irab { border-top: 1px dashed #eee4d1; padding-top: 6px; }
+    .irab .piece { font-size: 12px; color: #8a7d66; }
+    .irab .piece .ar { font-size: 20px; color: #1f2328; }
+    .irab .f { display: block; font-size: 21px; line-height: 1.85; text-align: right; color: #1f2328; }
+    .irab .x { font-size: 13.5px; color: #3d362b; margin-top: 2px; }
     /* Телефон: окошко — нижняя панель на всю ширину, под палец. */
     @media (max-width: 600px) {
       .box { left: 0 !important; right: 0; top: auto !important; bottom: 0; width: auto; max-width: none;
@@ -406,6 +415,7 @@
       .box::before { content: ''; display: block; width: 40px; height: 4px; border-radius: 2px; background: #d0d7de; margin: -4px auto 10px; }
       .btn { width: 36px; height: 36px; }
       .star { font-size: 22px; }
+      .modes button { padding: 6px 16px; font-size: 14px; }
     }
   `;
 
@@ -643,28 +653,64 @@
     return res || { ok: false, error: 'Расширение обновилось. Обновите страницу (F5).' };
   }
 
+  // Режим карточки слова: «Смысл» (перевод и разбор) или «Иъраб». Выбор запоминается.
+  let wordMode = 'meaning';
+  T.store?.get('wordMode').then((m) => { if (m === 'irab' || m === 'meaning') wordMode = m; }).catch(() => {});
+  function modeBar(info, onBack) {
+    const pick = (m) => {
+      if (m === wordMode) return;
+      wordMode = m;
+      T.store?.set({ wordMode: m })?.catch?.(() => {});
+      openWord(info, onBack);
+    };
+    const b = (m, label) => h('button', { class: m === wordMode ? 'on' : '', onclick: () => pick(m) }, label);
+    return h('div', { class: 'modes' }, b('meaning', 'Смысл'), b('irab', 'Иъраб'));
+  }
+
+  function irabView(d) {
+    const many = d.items?.length > 1;
+    return [
+      header(d.vocalized || d.word),
+      (d.items || []).map((it) => h('div', { class: 'irab' },
+        many ? h('div', { class: 'piece' }, ar(it.text)) : null,
+        h('span', { class: 'ar f', dir: 'rtl' }, it.irab),
+        h('div', { class: 'x' }, it.explanation))),
+      d.governor ? h('div', { class: 'grid' }, row('Управляет', [ar(d.governor), d.governor_role ? ` — ${d.governor_role}` : ''])) : null,
+      d.note ? h('div', { class: 'sec small muted' }, 'Другой вариант: ', d.note) : null,
+    ];
+  }
+
+  async function openIrab(info, back, bar, id) {
+    show([bar, header(info.word), loading(), h('div', { class: 'small muted' }, 'Разбираю предложение…'), back]);
+    const res = await ask({ type: 'irab', word: info.word, sentence: info.sentence, start: info.start, end: info.end });
+    if (id !== reqId) return;
+    show([bar, ...(res?.ok ? irabView(res.data) : errorView(info.word, res?.error || 'Неизвестная ошибка', res?.code)), back]);
+  }
+
   async function openWord(info, onBack) {
     anchor = info.range;
     if (!onBack) highlight(info.range);
     const id = ++reqId;
     const back = onBack ? h('div', { class: 'sec small' }, h('span', { class: 'back', onclick: onBack }, '← Назад к фразе')) : null;
-    show([header(info.word), loading(), back]);
+    const bar = modeBar(info, onBack);
+    if (wordMode === 'irab') return openIrab(info, back, bar, id);
+    show([bar, header(info.word), loading(), back]);
     const q = { word: info.word, sentence: info.sentence, start: info.start, end: info.end };
     // Оба запроса сразу: быстрый перевод (~1 с) показываем, пока догружается полный разбор.
     let fullDone = false, quick = null;
     ask({ type: 'lookupQuick', ...q }).then((r) => {
       if (fullDone || id !== reqId || !r?.ok || r.data?.full) return;
       quick = r.data;
-      show([...quickView(r.data), back]);
+      show([bar, ...quickView(r.data), back]);
     });
     const res = await ask({ type: 'lookup', ...q });
     fullDone = true;
     if (id !== reqId) return;
     if (!res?.ok && quick) {
       // Перевод уже есть — не прячем его, только говорим, что подробности не загрузились.
-      return show([...quickView(quick, false), h('div', { class: 'sec small muted' }, res?.error || 'Подробный разбор не загрузился.'), back]);
+      return show([bar, ...quickView(quick, false), h('div', { class: 'sec small muted' }, res?.error || 'Подробный разбор не загрузился.'), back]);
     }
-    show([...(res?.ok ? wordView(res.data, info.sentence) : errorView(info.word, res?.error || 'Неизвестная ошибка', res?.code)), back]);
+    show([bar, ...(res?.ok ? wordView(res.data, info.sentence) : errorView(info.word, res?.error || 'Неизвестная ошибка', res?.code)), back]);
   }
 
   // Слово из списка под фразой → полный разбор с этой фразой как контекстом.

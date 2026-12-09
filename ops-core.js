@@ -40,6 +40,14 @@
       return { source: 'ai', ...result, word };
     }
 
+    // Иъраб слова в этом предложении — отдельный режим карточки, без перевода.
+    async function irab({ word, sentence, start, end }) {
+      const l = await lang();
+      const result = await cached(`i:${MODEL}:${l}:${markWord(sentence, start, end)}`,
+        () => api({ type: 'irab', lang: l, word, sentence, start, end }));
+      return { source: 'ai', ...result, word };
+    }
+
     async function phrase({ text }) {
       const l = await lang();
       const withWords = text.trim().split(/\s+/).length <= 40;
@@ -133,6 +141,6 @@
       return r;
     }
 
-    return { lookup, lookupQuick, phrase, ocrPage, cardsAll, refreshCardKeys, cardState, cardToggle, cardRemove, markWord };
+    return { lookup, lookupQuick, irab, phrase, ocrPage, cardsAll, refreshCardKeys, cardState, cardToggle, cardRemove, markWord };
   };
 });
