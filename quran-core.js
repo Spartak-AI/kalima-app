@@ -90,7 +90,11 @@
   const suraOfPage = (meta, page) => meta.pages[page][0];
   const clampSize = (px) => Math.max(18, Math.min(64, Math.round(px)));
 
-  const api = { RULE_IDS, RULES, PRIORITY, primary, segments, pageOf, juzOf, arabicNum, SURA_RU, suraOfPage, clampSize };
+  // Шрифт Комплекса короля Фахда рисует кружок над нечитаемой буквой под кодом U+06E0, а в тексте Tanzil он U+06DF.
+  // Подставляем только при показе — сам текст Корана не меняется.
+  const display = (t) => t.replace(/۟/g, '۠');
+
+  const api = { display, RULE_IDS, RULES, PRIORITY, primary, segments, pageOf, juzOf, arabicNum, SURA_RU, suraOfPage, clampSize };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.KalimaQuran = api;
 })(globalThis);

@@ -41,9 +41,9 @@
   function ayahNodes(text, anns, key) {
     const out = [];
     for (const seg of Q.segments(text, anns)) {
-      if (!seg.rules.length) { out.push(document.createTextNode(seg.t)); continue; }
+      if (!seg.rules.length) { out.push(document.createTextNode(Q.display(seg.t))); continue; }
       const s = document.createElement('span');
-      s.className = 'tj'; s.textContent = seg.t;
+      s.className = 'tj'; s.textContent = Q.display(seg.t);
       s.style.color = Q.RULES[Q.primary(seg.rules)].color;
       s.dataset.r = seg.rules.join(',');
       if (key) s.dataset.k = key;
@@ -63,7 +63,7 @@
       const b = document.createElement('span');
       b.className = 'basmala';
       if (bas === 1) b.append(...ayahNodes(meta.basmala[0], meta.basmala[1], '1:1'));
-      else b.textContent = bas; // 95:1, 97:1 — басмала с шаддой, как в тексте Tanzil
+      else b.textContent = Q.display(bas); // 95:1, 97:1 — басмала с шаддой, как в тексте Tanzil
       out.push(b);
     }
     return out;
@@ -78,7 +78,7 @@
       if (a === 1) ay.append(...suraHead(s, bas));
       ay.append(...ayahNodes(text, anns, `${s}:${a}`));
       const end = document.createElement('span');
-      end.className = 'end'; end.textContent = ` ۝${Q.arabicNum(a)} `;
+      end.className = 'end'; end.textContent = ` ${Q.arabicNum(a)} `; // шрифт Комплекса сам рисует цифры аята в кружке
       ay.append(end);
     }
     pg.append(ay);
@@ -259,7 +259,7 @@
     const c = document.createElement('div'); c.className = 'credits';
     c.innerHTML = 'Текст Корана: <a href="https://tanzil.net" target="_blank" rel="noopener">Tanzil Project</a> (CC BY 3.0). '
       + 'Разметка таджвида: <a href="https://github.com/cpfair/quran-tajweed" target="_blank" rel="noopener">cpfair/quran-tajweed</a> (CC BY 4.0) с исправлениями Калимы; '
-      + 'раскраска сделана программой и сверяется. Страницы — по мединскому мусхафу (раскладка Tanzil). Шрифт Amiri Quran (SIL OFL).';
+      + 'раскраска сделана программой и сверяется. Страницы — по мединскому мусхафу (раскладка Tanzil). Шрифт KFGQPC HAFS Uthmanic Script © Комплекс короля Фахда по печати Корана (по его лицензии).';
     return c;
   }
   function openPicker(tab) {
