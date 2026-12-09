@@ -57,6 +57,18 @@
     return out.map(({ t, rules }) => ({ t, rules }));
   }
 
+  // Куски → слова (по пробелам): [[{t, rules}, …], …]. Кусок через пробел (идгам «ن لَّ») делится между словами.
+  function words(segs) {
+    const out = [[]];
+    for (const { t, rules } of segs) {
+      t.split(' ').forEach((piece, i) => {
+        if (i > 0) out.push([]);
+        if (piece) out[out.length - 1].push({ t: piece, rules });
+      });
+    }
+    return out.filter((w) => w.length);
+  }
+
   const before = (a, b) => a[0] < b[0] || (a[0] === b[0] && a[1] <= b[1]);
   // Страница, на которой стоит аят (meta.pages[n] = [сура, аят] начала страницы n).
   function pageOf(meta, sura, aya) {
@@ -94,7 +106,7 @@
   // Подставляем только при показе — сам текст Корана не меняется.
   const display = (t) => t.replace(/۟/g, '۠');
 
-  const api = { display, RULE_IDS, RULES, PRIORITY, primary, segments, pageOf, juzOf, arabicNum, SURA_RU, suraOfPage, clampSize };
+  const api = { words, display, RULE_IDS, RULES, PRIORITY, primary, segments, pageOf, juzOf, arabicNum, SURA_RU, suraOfPage, clampSize };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.KalimaQuran = api;
 })(globalThis);

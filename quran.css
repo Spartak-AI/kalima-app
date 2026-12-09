@@ -103,3 +103,6 @@ body.plain .tj { color: inherit !important; cursor: auto; }
   background: #2d2615; color: #fff; padding: 10px 14px; border-radius: 10px; max-width: calc(100vw - 32px); box-sizing: border-box;
 }
 .loading { text-align: center; color: #9a8a66; padding: 30px; font: 14px system-ui, sans-serif; direction: ltr; }
+
+/* Слово переносится только целиком */
+.w { display: inline-block; white-space: nowrap; }
