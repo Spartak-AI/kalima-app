@@ -514,7 +514,10 @@
 
   function speak(text) {
     if (!window.speechSynthesis) return;
-    const u = new SpeechSynthesisUtterance(text);
+    // Голос глотает конечную огласовку («с остановкой») — для звука дописываем букву долготы (как KalimaCards.speechForm).
+    const L = { 'َ': 'ا', 'ُ': 'و', 'ِ': 'ي' };
+    const said = String(text || '').replace(/([َُِ])(ّ?)([\s.,!?،؟]*)$/u, (m, v, sh, tail) => v + sh + L[v] + tail);
+    const u = new SpeechSynthesisUtterance(said);
     u.lang = 'ar-SA';
     const v = speechSynthesis.getVoices().find((x) => x.lang?.toLowerCase().startsWith('ar'));
     if (v) u.voice = v;

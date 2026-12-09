@@ -183,7 +183,14 @@
     return out;
   }
 
-  const api = { normalizeKey, rootKey, wordFace, level, sourceOf, newSched, nextSched, validSched, pickQueue, checkAnswer, makeChoices, cardText, runLimited };
+  // Голос телефона читает последнее слово «с остановкой» и глотает конечную огласовку (فَضَّلَ → «фаддаль»).
+  // Для озвучки дописываем букву долготы после конечной фатхи/даммы/кясры — гласный звучит. Танвин не трогаем.
+  const LONG = { 'َ': 'ا', 'ُ': 'و', 'ِ': 'ي' };
+  function speechForm(text) {
+    return String(text || '').replace(/([َُِ])(ّ?)([\s.,!?،؟]*)$/u, (m, v, sh, tail) => v + sh + LONG[v] + tail);
+  }
+
+  const api = { speechForm, normalizeKey, rootKey, wordFace, level, sourceOf, newSched, nextSched, validSched, pickQueue, checkAnswer, makeChoices, cardText, runLimited };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.KalimaCards = api;
 })(globalThis);

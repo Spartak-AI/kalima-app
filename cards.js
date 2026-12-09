@@ -58,7 +58,7 @@ function fail(e) {
 
 function speak(text) {
   if (!window.speechSynthesis || !text) return;
-  const u = new SpeechSynthesisUtterance(text);
+  const u = new SpeechSynthesisUtterance(KalimaCards.speechForm(text));
   u.lang = 'ar-SA';
   const v = speechSynthesis.getVoices().find((x) => x.lang?.toLowerCase().startsWith('ar'));
   if (v) u.voice = v;
