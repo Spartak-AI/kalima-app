@@ -154,21 +154,33 @@
     if (anchor) scroller.scrollTop = anchor.offsetTop + rel * anchor.offsetHeight;
   }
   const dist = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
-  let pinch = null;
-  scroller.addEventListener('touchstart', (e) => {
+  // iPhone/iPad (Safari) присылает свои события щипка с готовым масштабом — берём их,
+  // а браузерное увеличение всей страницы запрещаем (иначе страница «плывёт» вбок).
+  const iosGestures = 'ongesturechange' in window;
+  let pinch = null, rafSize = 0;
+  const pinchTo = (px) => {
+    const next = Q.clampSize(px);
+    if (next === size || rafSize) return;
+    rafSize = requestAnimationFrame(() => { rafSize = 0; resize(next); });
+  };
+  const pinchEnd = () => { pinch = null; save('size', size); setTimeout(() => { pinching = false; }, 300); fill(); };
+  document.addEventListener('touchstart', (e) => {
     if (e.touches.length === 2) { pinch = { d: dist(e.touches), s: size }; pinching = true; }
   }, { passive: true });
-  scroller.addEventListener('touchmove', (e) => {
-    if (!pinch || e.touches.length !== 2) return;
-    e.preventDefault();
-    const next = Q.clampSize(pinch.s * dist(e.touches) / pinch.d);
-    if (next !== size) resize(next);
+  document.addEventListener('touchmove', (e) => {
+    if (e.touches.length < 2) return;
+    e.preventDefault();                                  // два пальца — никогда не увеличиваем страницу целиком
+    if (!iosGestures && pinch) pinchTo(pinch.s * dist(e.touches) / pinch.d);
   }, { passive: false });
-  scroller.addEventListener('touchend', (e) => {
-    if (pinch && e.touches.length < 2) { pinch = null; save('size', size); setTimeout(() => { pinching = false; }, 300); fill(); }
+  document.addEventListener('touchend', (e) => {
+    if (pinch && e.touches.length < 2 && !iosGestures) pinchEnd();
   });
-  // iOS Safari: не даём увеличивать всю страницу — увеличиваем только текст.
-  document.addEventListener('gesturestart', (e) => e.preventDefault());
+  if (iosGestures) {
+    let base = size;
+    document.addEventListener('gesturestart', (e) => { e.preventDefault(); base = size; pinching = true; pinch = pinch || { d: 1, s: size }; }, { passive: false });
+    document.addEventListener('gesturechange', (e) => { e.preventDefault(); pinchTo(base * e.scale); }, { passive: false });
+    document.addEventListener('gestureend', (e) => { e.preventDefault(); pinchEnd(); }, { passive: false });
+  }
   $('smaller').onclick = () => { resize(size - 2); save('size', size); fill(); };
   $('bigger').onclick = () => { resize(size + 2); save('size', size); };
 
