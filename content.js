@@ -403,8 +403,8 @@
     .modes button.on { background: #fffdf8; color: #1f2328; font-weight: 600; box-shadow: 0 1px 2px rgba(40, 30, 10, .12); }
     .irab { margin: 6px 0 8px; }
     .irab + .irab { border-top: 1px dashed #eee4d1; padding-top: 6px; }
-    .irab .piece { font-size: 12px; color: #8a7d66; }
-    .irab .piece .ar { font-size: 20px; color: #1f2328; }
+    .irab .piece { text-align: right; direction: rtl; }
+    .irab .piece .ar { font-size: 22px; color: #8a5a00; font-weight: 600; }
     .irab .f { display: block; font-size: 21px; line-height: 1.85; text-align: right; color: #1f2328; }
     .irab .x { font-size: 13.5px; color: #3d362b; margin-top: 2px; }
     /* Телефон: окошко — нижняя панель на всю ширину, под палец. */
