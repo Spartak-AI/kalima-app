@@ -361,7 +361,7 @@
     .word { font-size: 34px; line-height: 1.6; flex: 1; text-align: right; }
     .btn { all: unset; cursor: pointer; width: 28px; height: 28px; border-radius: 8px; display: grid;
       place-items: center; color: #6b5d45; font-size: 15px; flex: none; }
-    .btn:hover { background: #f1e9d8; }
+    .btn:hover { background: #eaf1ec; }
     .tr { font-size: 18px; font-weight: 600; margin: 2px 0 6px; }
     .muted { color: #6b6255; }
     .small { font-size: 12.5px; }
@@ -376,7 +376,7 @@
     .sec { border-top: 1px solid #eee4d1; margin-top: 8px; padding-top: 8px; }
     .err { color: #a33a1f; }
     .login { margin-top: 10px; font: 600 14px system-ui, sans-serif; padding: 7px 14px; border-radius: 8px;
-      border: 1px solid #8a5a00; background: #8a5a00; color: #fff; cursor: pointer; }
+      border: 1px solid #1f4a38; background: #1f4a38; color: #fff; cursor: pointer; }
     .loading { display: flex; gap: 6px; padding: 8px 0; }
     .dot { width: 7px; height: 7px; border-radius: 50%; background: #c8b48a; animation: b 1s infinite ease-in-out; }
     .dot:nth-child(2) { animation-delay: .15s; } .dot:nth-child(3) { animation-delay: .3s; }
@@ -384,13 +384,13 @@
     .words { margin: 6px 0 2px; }
     .wrow { display: flex; direction: rtl; align-items: center; gap: 10px; padding: 1px 8px; margin: 0 0 4px;
       border: 1px solid #eee4d1; border-radius: 8px; background: #fbf7ee; cursor: pointer; transition: background .12s, border-color .12s; }
-    .wrow:hover { background: #f3e8d0; border-color: #d9c49a; }
+    .wrow:hover { background: #eaf1ec; border-color: #b9cfc1; }
     .wrow .chev { flex: none; color: #b8a27a; font-size: 18px; line-height: 1; }
-    .wrow:hover .chev { color: #8a5a00; }
+    .wrow:hover .chev { color: #1f4a38; }
     .wrow .ar { font-size: 25px; line-height: 1.5; flex: none; min-width: 34%; text-align: right; color: #1f2328; }
     .wrow .wt { direction: ltr; text-align: left; flex: 1; font-size: 13.5px; color: #3d362b; }
     .hint2 { font-size: 12.5px; color: #6b5d45; margin: 0 0 6px; font-weight: 600; }
-    .back { cursor: pointer; color: #8a5a00; }
+    .back { cursor: pointer; color: #1f4a38; }
     .back:hover { text-decoration: underline; }
     .tag { display: inline-block; font-size: 11px; color: #8a7d66; background: #f4eddd; border-radius: 6px; padding: 1px 6px; }
     .star { font-size: 18px; color: #9b8d74; }
@@ -404,7 +404,7 @@
     .irab { margin: 6px 0 8px; }
     .irab + .irab { border-top: 1px dashed #eee4d1; padding-top: 6px; }
     .irab .piece { text-align: right; direction: rtl; }
-    .irab .piece .ar { font-size: 22px; color: #8a5a00; font-weight: 600; }
+    .irab .piece .ar { font-size: 22px; color: #1f4a38; font-weight: 600; }
     .irab .f { display: block; font-size: 21px; line-height: 1.85; text-align: right; color: #1f2328; }
     .irab .x { font-size: 13.5px; color: #3d362b; margin-top: 2px; }
     /* Телефон: окошко — нижняя панель на всю ширину, под палец. */

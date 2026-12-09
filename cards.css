@@ -1,6 +1,6 @@
 :root {
   color-scheme: light;
-  --brown: #8a5a00; --brown-2: #a8740f; --line: #e6dcc8; --paper: #fffdf8; --bg: #f7f3ea; --muted: #6b6255;
+  --brown: #1f4a38; --brown-2: #2b5d48; --line: #e8e1d0; --paper: #fffefa; --bg: #f6f3ea; --muted: #6b6255;
   --gray: #b9b0a0; --yellow: #d9a520; --green: #3f9a57; --red: #c0564a;
   --shadow: 0 1px 2px rgba(60, 40, 0, .06), 0 6px 20px rgba(60, 40, 0, .06);
 }
@@ -14,7 +14,7 @@ button.primary { background: var(--brown); border-color: var(--brown); color: #f
 button.link { border: 0; background: none; padding: 0; color: var(--brown); }
 button.link:hover { text-decoration: underline; }
 input[type=text], input[type=search], select { font: inherit; padding: 9px 12px; border: 1px solid #d9ccb2; border-radius: 10px; background: #fff; }
-input:focus, select:focus { outline: 2px solid #e0b040; border-color: #c8a050; }
+input:focus, select:focus { outline: 2px solid #7fa892; border-color: #5d8a73; }
 a { color: var(--brown); }
 
 /* Шапка */
@@ -27,12 +27,12 @@ a { color: var(--brown); }
 /* Плашка «Сегодня» */
 .today { max-width: 1100px; margin: 20px auto 0; padding: 0 20px; }
 .today .inner { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; padding: 18px 22px; border-radius: 16px;
-  background: linear-gradient(135deg, #8a5a00, #b07a12); color: #fff; box-shadow: var(--shadow); }
+  background: linear-gradient(135deg, #1f4a38, #2b5d48); color: #fff; box-shadow: var(--shadow); }
 .today .num { font-size: 40px; font-weight: 700; line-height: 1; }
 .today .txt { font-size: 15px; opacity: .92; }
 .today .txt b { display: block; font-size: 18px; opacity: 1; }
-.today button { margin-left: auto; background: #fff; color: var(--brown); border: 0; font-weight: 600; padding: 12px 22px; font-size: 16px; }
-.today.done .inner { background: linear-gradient(135deg, #3f7f4f, #57a06a); }
+.today button { margin-left: auto; background: #e6d5a8; color: #1f3a2c; border: 0; font-weight: 600; padding: 12px 22px; font-size: 16px; }
+.today.done .inner { background: linear-gradient(135deg, #2b5d48, #3d7a5f); }
 
 /* Библиотека */
 .layout { display: grid; grid-template-columns: 270px 1fr; gap: 20px; max-width: 1100px; margin: 20px auto; padding: 0 20px; }
@@ -40,13 +40,13 @@ a { color: var(--brown); }
 .side { align-self: start; position: sticky; top: 76px; }
 .side h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 6px 8px 8px; }
 .coll { display: flex; align-items: center; gap: 6px; padding: 7px 8px; border-radius: 10px; cursor: pointer; }
-.coll:hover { background: #f4eddd; }
-.coll.active { background: #efe2c4; font-weight: 600; }
+.coll:hover { background: #eef3ef; }
+.coll.active { background: #dfeae3; font-weight: 600; }
 .coll .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
 .coll .n { color: var(--muted); font-size: 13px; font-weight: 400; }
 .coll .due { background: var(--brown); color: #fff; font-size: 11px; font-weight: 600; border-radius: 10px; padding: 0 7px; }
 .coll .play { border: 0; background: none; padding: 2px 6px; color: var(--brown); font-size: 13px; border-radius: 6px; }
-.coll .play:hover { background: #e6d3a8; }
+.coll .play:hover { background: #d3e2d8; }
 .collActions { display: flex; flex-wrap: wrap; gap: 6px 12px; padding: 4px 10px 10px; font-size: 13px; }
 .merge { display: flex; gap: 6px; padding: 0 10px 10px; }
 .merge select { flex: 1; min-width: 0; font-size: 13px; padding: 4px 6px; }
@@ -56,7 +56,7 @@ a { color: var(--brown); }
 
 .tools { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
 .tools input[type=search] { flex: 1; min-width: 200px; }
-.selbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; background: #f4eddd; border-radius: 12px; padding: 8px 10px; margin-bottom: 10px; }
+.selbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; background: #eef3ef; border-radius: 12px; padding: 8px 10px; margin-bottom: 10px; }
 .selbar .primary { margin-left: auto; }
 .card { display: grid; grid-template-columns: 22px 1fr auto auto; gap: 12px; align-items: center; padding: 10px 8px; border-radius: 12px; }
 .card { cursor: pointer; }
