@@ -57,6 +57,22 @@
     return out.map(({ t, rules }) => ({ t, rules }));
   }
 
+  // Safari рисует каждый цветной кусок отдельно и рвёт связь букв на стыке. Невидимый соединитель (U+200D)
+  // с обеих сторон стыка заставляет нарисовать соединённые формы. Только если буква слева соединяется влево.
+  const DUAL = /[ئبت-خس-غـ-هىيکگی]/u;
+  const ZWJ = '‍';
+  function joinFix(segs) {
+    const out = segs.map((s) => ({ ...s }));
+    for (let i = 0; i + 1 < out.length; i++) {
+      const base = [...out[i].t].reverse().find((c) => /\p{L}/u.test(c) && c !== 'ۥ' && c !== 'ۦ');
+      const ends = /[\p{L}\p{M}]$/u.test(out[i].t);
+      if (ends && base && DUAL.test(base) && /^\p{L}/u.test(out[i + 1].t)) {
+        out[i].t += ZWJ; out[i + 1].t = ZWJ + out[i + 1].t;
+      }
+    }
+    return out;
+  }
+
   const before = (a, b) => a[0] < b[0] || (a[0] === b[0] && a[1] <= b[1]);
   // Страница, на которой стоит аят (meta.pages[n] = [сура, аят] начала страницы n).
   function pageOf(meta, sura, aya) {
@@ -94,7 +110,7 @@
   // Подставляем только при показе — сам текст Корана не меняется.
   const display = (t) => t.replace(/۟/g, '۠');
 
-  const api = { display, RULE_IDS, RULES, PRIORITY, primary, segments, pageOf, juzOf, arabicNum, SURA_RU, suraOfPage, clampSize };
+  const api = { joinFix, display, RULE_IDS, RULES, PRIORITY, primary, segments, pageOf, juzOf, arabicNum, SURA_RU, suraOfPage, clampSize };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.KalimaQuran = api;
 })(globalThis);
