@@ -106,3 +106,7 @@ body.plain .tj { color: inherit !important; }
 }
 .loading { text-align: center; color: #9a8a66; padding: 30px; font: 14px system-ui, sans-serif; direction: ltr; }
 
+
+/* Ручка: карточку можно смахнуть вниз */
+#rule .grab { width: 40px; height: 5px; border-radius: 3px; background: #d9cdb2; margin: -6px auto 8px; }
+#rule { overscroll-behavior: contain; }

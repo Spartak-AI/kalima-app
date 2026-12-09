@@ -290,6 +290,29 @@
     if (w) showWord(w); else hideRule();
   });
   $('ruleClose').onclick = hideRule;
+  // Смахнуть карточку вниз: тянем, пока она прокручена до верха; отпустили ниже порога — закрыть.
+  (function swipeToClose(sheet) {
+    let y0 = null, dy = 0, t0 = 0;
+    sheet.addEventListener('touchstart', (e) => {
+      if (e.touches.length !== 1 || sheet.scrollTop > 0) { y0 = null; return; }
+      y0 = e.touches[0].clientY; dy = 0; t0 = Date.now(); sheet.style.transition = 'none';
+    }, { passive: true });
+    sheet.addEventListener('touchmove', (e) => {
+      if (y0 === null || e.touches.length !== 1) return;
+      dy = e.touches[0].clientY - y0;
+      if (dy > 0) { e.preventDefault(); sheet.style.transform = `translateY(${dy}px)`; }
+    }, { passive: false });
+    sheet.addEventListener('touchend', () => {
+      if (y0 === null) return;
+      const fast = dy > 40 && Date.now() - t0 < 250;
+      sheet.style.transition = 'transform .2s ease';
+      if (dy > 90 || fast) {
+        sheet.style.transform = 'translateY(100%)';
+        setTimeout(() => { hideRule(); sheet.style.transition = ''; sheet.style.transform = ''; }, 200);
+      } else sheet.style.transform = '';
+      y0 = null;
+    });
+  })($('rule'));
   addEventListener('keydown', (e) => { if (e.key === 'Escape') { hideRule(); $('picker').hidden = true; } });
 
   $('tjBtn').onclick = () => {
