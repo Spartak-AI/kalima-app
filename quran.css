@@ -2,7 +2,7 @@
 /* Шрифт Комплекса короля Фахда (KFGQPC HAFS Uthmanic Script v2.0) — файл без изменений, лицензия внутри файла. */
 @font-face { font-family: 'KFGQPC Hafs'; src: url(fonts/kfgqpc-hafs.ttf) format('truetype'); font-display: swap; }
 :root { --qs: 28px; --bar: 52px; --paper: #fffdf6; --ink: #1f2328; --brand: #8a5a00; }
-html, body { margin: 0; height: 100%; background: #f2ecdd; overscroll-behavior: none; }
+html, body { margin: 0; height: 100%; background: #f2ecdd; overscroll-behavior: none; overflow: hidden; touch-action: pan-y; }
 body { font: 15px system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); -webkit-tap-highlight-color: transparent; }
 
 /* Верхняя панель */
@@ -25,11 +25,11 @@ body { font: 15px system-ui, -apple-system, "Segoe UI", sans-serif; color: var(-
 
 /* Лента страниц */
 #scroller {
-  position: fixed; inset: calc(var(--bar) + env(safe-area-inset-top)) 0 0 0; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  position: fixed; inset: calc(var(--bar) + env(safe-area-inset-top)) 0 0 0; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch;
   touch-action: pan-y; /* щипок двумя пальцами обрабатываем сами — меняем размер шрифта */
 }
 #pages { max-width: 760px; margin: 0 auto; padding: 10px 0 calc(40px + env(safe-area-inset-bottom)); }
-.pg { background: var(--paper); margin: 0 8px; padding: 14px 16px 8px; border-radius: 6px; box-shadow: 0 1px 2px rgba(80,60,20,.08); }
+.pg { max-width: 100%; box-sizing: border-box; overflow-wrap: break-word; background: var(--paper); margin: 0 8px; padding: 14px 16px 8px; border-radius: 6px; box-shadow: 0 1px 2px rgba(80,60,20,.08); }
 .ayahs {
   font-family: 'KFGQPC Hafs', 'Traditional Arabic', serif; font-size: var(--qs); line-height: 2.25;
   text-align: justify; text-align-last: center; word-spacing: .04em;
