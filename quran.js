@@ -80,7 +80,7 @@
       const nodes = ayahNodes(text, anns, `${s}:${a}`);
       // Номер аята (шрифт Комплекса сам рисует его в кружке) приклеен к последнему слову — не уходит один на новую строку.
       const end = document.createElement('span');
-      end.className = 'end'; end.textContent = ` ${Q.arabicNum(a)}`;
+      end.className = 'end'; end.dataset.k = `${s}:${a}`; end.textContent = ` ${Q.arabicNum(a)}`;
       ay.append(...nodes, end, ' '); // неразрывный пробел перед номером, обычный — после, вне рамки номера
     }
     pg.append(ay);
@@ -186,68 +186,108 @@
   $('smaller').onclick = () => { resize(size - 2); save('size', size); fill(); };
   $('bigger').onclick = () => { resize(size + 2); save('size', size); };
 
-  // ---------- Подсказка по правилу ----------
-  // Слово целиком вокруг цветного куска: соседние узлы до пробела.
-  function wordAround(el) {
-    const stop = (n) => n.classList?.contains('end') || n.classList?.contains('sura-head') || n.classList?.contains('basmala');
-    const left = [];
-    for (let n = el.previousSibling; n && !stop(n); n = n.previousSibling) {
-      const t = n.textContent, i = t.lastIndexOf(' ');
-      if (i >= 0) { left.unshift([t.slice(i + 1), n]); break; }
-      left.unshift([t, n]);
+  // ---------- Карточка слова: нажатие в любое место слова ----------
+  // Обёрток вокруг слов нет (в них Safari рвёт связь букв), поэтому слово ищем по точке нажатия:
+  // узел текста под пальцем, от него — влево и вправо до пробела по соседним узлам.
+  const isStop = (n) => n.nodeType === 1 && !n.classList.contains('tj');      // номер аята, шапка суры и т. п.
+  function caretAt(x, y) {
+    if (document.caretPositionFromPoint) { const p = document.caretPositionFromPoint(x, y); return p && [p.offsetNode, p.offset]; }
+    const r = document.caretRangeFromPoint && document.caretRangeFromPoint(x, y);
+    return r && [r.startContainer, r.startOffset];
+  }
+  function wordAt(x, y) {
+    const c = caretAt(x, y);
+    if (!c || c[0].nodeType !== 3) return null;
+    let [tn, off] = c;
+    const unit = tn.parentNode.classList?.contains('tj') ? tn.parentNode : tn;
+    const box = unit.parentNode;
+    if (!box || !(box.classList.contains('ayahs') || box.classList.contains('basmala'))) return null;
+    const t = tn.data;
+    if (off >= t.length || t[off] === ' ') off -= 1;
+    if (off < 0 || t[off] === ' ') return null;
+    const a = t.lastIndexOf(' ', off) + 1, bi = t.indexOf(' ', off), b = bi < 0 ? t.length : bi;
+    const parts = [{ unit, tn, from: a, to: b }];
+    const textOf = (n) => (n.nodeType === 3 ? n : n.firstChild);
+    if (a === 0) for (let n = unit.previousSibling; n && !isStop(n); n = n.previousSibling) {
+      const s = textOf(n); if (!s) break;
+      const i = s.data.lastIndexOf(' ');
+      parts.unshift({ unit: n, tn: s, from: i + 1, to: s.data.length });
+      if (i >= 0) break;
     }
-    const right = [];
-    for (let m = el.nextSibling; m && !stop(m); m = m.nextSibling) {
-      const t = m.textContent, i = t.indexOf(' ');
-      if (i >= 0) { right.push([t.slice(0, i), m]); break; }
-      right.push([t, m]);
+    if (b === t.length) for (let n = unit.nextSibling; n && !isStop(n); n = n.nextSibling) {
+      const s = textOf(n); if (!s) break;
+      const i = s.data.indexOf(' ');
+      parts.push({ unit: n, tn: s, from: 0, to: i < 0 ? s.data.length : i });
+      if (i >= 0) break;
     }
-    return [...left, [el.textContent, el], ...right].map(([t, node]) => ({ t, color: node === el ? node.style.color : '' }));
+    const range = document.createRange();
+    range.setStart(parts[0].tn, parts[0].from);
+    const last = parts[parts.length - 1]; range.setEnd(last.tn, last.to);
+    // Палец действительно на слове (а не на поле рядом)?
+    const hit = [...range.getClientRects()].some((r) => x >= r.left - 6 && x <= r.right + 6 && y >= r.top - 10 && y <= r.bottom + 10);
+    if (!hit) return null;
+    return { parts, range };
   }
   const harakat = (len) => `${len} ${len === '2' ? 'хараката' : 'харакатов'}`;
-  function showRule(el) {
-    document.querySelectorAll('.tj.sel').forEach((x) => x.classList.remove('sel'));
-    el.classList.add('sel');
+  let marked = null;
+  function mark(range) {
+    unmark();
+    if (window.CSS && CSS.highlights && window.Highlight) { CSS.highlights.set('qword', new Highlight(range)); marked = true; }
+  }
+  function unmark() { if (marked && CSS.highlights) CSS.highlights.delete('qword'); marked = null; }
+  function ruleCard(id) {
+    const r = Q.RULES[id];
+    const card = document.createElement('div'); card.className = 'rcard';
+    const name = document.createElement('div'); name.className = 'name';
+    name.innerHTML = '<span class="dot"></span><b></b><span class="ar"></span>';
+    name.querySelector('.dot').style.background = r.color;
+    name.querySelector('b').textContent = r.ru;
+    name.querySelector('.ar').textContent = r.ar;
+    card.append(name);
+    if (r.len) {
+      const len = document.createElement('div'); len.className = 'len';
+      len.textContent = id.startsWith('madd') ? `Тянуть: ${harakat(r.len)}` : `Звук в нос: ${harakat(r.len)}`;
+      card.append(len);
+    }
+    const how = document.createElement('p'); how.textContent = r.how;
+    card.append(how);
+    return card;
+  }
+  function showWord(w) {
+    mark(w.range);
     const body = $('ruleBody');
     body.replaceChildren();
     const word = document.createElement('div'); word.className = 'word';
-    for (const p of wordAround(el)) {
-      const s = document.createElement('span'); s.textContent = p.t;
-      if (p.color) s.style.color = p.color;
+    const ids = [];
+    let ayah = '';
+    for (const p of w.parts) {
+      const s = document.createElement('span'); s.textContent = p.tn.data.slice(p.from, p.to);
+      if (p.unit.nodeType === 1) {
+        s.style.color = p.unit.style.color;
+        for (const id of p.unit.dataset.r.split(',')) if (!ids.includes(id)) ids.push(id);
+        ayah = ayah || p.unit.dataset.k || '';
+      }
       word.append(s);
     }
-    const ids = el.dataset.r.split(',').sort((a, b) => Q.PRIORITY.indexOf(a) - Q.PRIORITY.indexOf(b));
-    ids.forEach((id, i) => {
-      const r = Q.RULES[id];
-      const card = document.createElement('div'); card.className = 'rcard';
-      if (i === 0) card.append(word);
-      const name = document.createElement('div'); name.className = 'name';
-      name.innerHTML = '<span class="dot"></span><b></b><span class="ar"></span>';
-      name.querySelector('.dot').style.background = r.color;
-      name.querySelector('b').textContent = r.ru;
-      name.querySelector('.ar').textContent = r.ar;
-      card.append(name);
-      if (r.len) {
-        const len = document.createElement('div'); len.className = 'len';
-        len.textContent = id.startsWith('madd') ? `Тянуть: ${harakat(r.len)}` : `Звук в нос: ${harakat(r.len)}`;
-        card.append(len);
-      }
-      const how = document.createElement('p'); how.textContent = r.how;
-      card.append(how);
-      body.append(card);
-    });
+    if (!ayah) for (let n = w.parts[w.parts.length - 1].unit; n; n = n.nextSibling) if (n.classList?.contains('end')) { ayah = n.dataset.k; break; }
+    body.append(word);
+    ids.sort((a, b) => Q.PRIORITY.indexOf(a) - Q.PRIORITY.indexOf(b));
+    if (!ids.length) {
+      const none = document.createElement('p'); none.className = 'rnone';
+      none.textContent = 'В этом слове нет цветных правил таджвида — читается как обычно.';
+      body.append(none);
+    }
+    for (const id of ids) body.append(ruleCard(id));
     const note = document.createElement('div'); note.className = 'rnote';
-    note.textContent = `Аят ${el.dataset.k || ''}. Раскраска сделана программой по правилам таджвида (риваят Хафс) и сверяется.`;
-    body.append(note);
+    note.textContent = (ayah ? `Аят ${ayah}. ` : '') + (ids.length ? 'Раскраска сделана программой по правилам таджвида (риваят Хафс) и сверяется.' : '');
+    if (note.textContent) body.append(note);
     $('rule').hidden = false;
   }
-  function hideRule() {
-    $('rule').hidden = true;
-    document.querySelectorAll('.tj.sel').forEach((x) => x.classList.remove('sel'));
-  }
+  function hideRule() { $('rule').hidden = true; unmark(); }
   pagesEl.addEventListener('click', (e) => {
-    const el = e.target.closest('.tj');
-    if (el && !pinching && !document.body.classList.contains('plain')) showRule(el); else hideRule();
+    if (pinching) return;
+    const w = wordAt(e.clientX, e.clientY);
+    if (w) showWord(w); else hideRule();
   });
   $('ruleClose').onclick = hideRule;
   addEventListener('keydown', (e) => { if (e.key === 'Escape') { hideRule(); $('picker').hidden = true; } });

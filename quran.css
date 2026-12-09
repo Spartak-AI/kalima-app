@@ -48,10 +48,12 @@ body { font: 15px system-ui, -apple-system, "Segoe UI", sans-serif; color: var(-
 .basmala { display: block; text-align: center; margin-bottom: 4px; }
 
 /* Таджвид */
-.tj { cursor: pointer; border-radius: 4px; }
-.tj:active, .tj.sel { background: rgba(138, 90, 0, .14); }
+.tj { border-radius: 4px; }
+::highlight(qword) { background-color: rgba(138, 90, 0, .18); }
 body.big .ayahs { text-align: center; }
-body.plain .tj { color: inherit !important; cursor: auto; }
+body.plain .tj { color: inherit !important; }
+.ayahs, .basmala { cursor: pointer; }
+.rnone { margin: 6px 0 0; color: #6b5a3a; text-align: center; }
 
 /* Выбор суры / джуза / страницы */
 #picker { position: fixed; inset: 0; z-index: 20; background: rgba(30, 24, 10, .35); display: flex; align-items: flex-end; justify-content: center; }
@@ -89,7 +91,7 @@ body.plain .tj { color: inherit !important; cursor: auto; }
 }
 #rule .x { position: absolute; top: 6px; right: 6px; }
 .rcard + .rcard { margin-top: 14px; padding-top: 14px; border-top: 1px solid #f0e7d3; }
-.rcard .word { font-family: 'KFGQPC Hafs', serif; font-size: 30px; direction: rtl; text-align: center; line-height: 1.6; }
+#ruleBody .word { font-family: 'KFGQPC Hafs', serif; font-size: 34px; padding-right: 30px; padding-left: 30px; direction: rtl; text-align: center; line-height: 1.6; }
 .rcard .name { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; padding-right: 30px; }
 .rcard .name b { font-size: 17px; }
 .rcard .name .ar { font-family: 'KFGQPC Hafs', serif; font-size: 20px; }
