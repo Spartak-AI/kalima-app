@@ -1,0 +1,310 @@
+// Калима — раздел «Коран»: лента страниц мусхафа с цветным таджвидом.
+// Страницы подгружаются по джузам (quran/jNN.json) по мере прокрутки; в ленте держим только страницы рядом с экраном.
+(function () {
+  const Q = window.KalimaQuran, T = window.KalimaTransport;
+  const $ = (id) => document.getElementById(id);
+  window.KalimaLogin = { show: () => location.replace('./') };
+  if (!T.session()) return void location.replace('./');
+
+  const scroller = $('scroller'), pagesEl = $('pages');
+  const KEEP = 9;                       // сколько страниц держать в ленте
+  let meta = null, size = 28, curPage = 1, busy = false, pinching = false;
+  const juzFiles = new Map();
+
+  // ---------- Настройки ----------
+  const saved = (k, d) => { try { const v = localStorage.getItem(`quran:${k}`); return v == null ? d : JSON.parse(v); } catch { return d; } };
+  const save = (k, v) => { try { localStorage.setItem(`quran:${k}`, JSON.stringify(v)); } catch { /* приватный режим */ } };
+  function applySize(px) {
+    size = Q.clampSize(px);
+    document.documentElement.style.setProperty('--qs', `${size}px`);
+    document.body.classList.toggle('big', size > 28); // крупно — по центру, без растянутых пробелов
+  }
+  function applyTajweed(on) { document.body.classList.toggle('plain', !on); $('tjBtn').classList.toggle('on', on); }
+
+  function toast(text) {
+    const m = $('qmsg'); m.textContent = text; m.hidden = false;
+    clearTimeout(toast.t); toast.t = setTimeout(() => { m.hidden = true; }, 4000);
+  }
+
+  // ---------- Данные ----------
+  function loadJuz(j) {
+    if (!juzFiles.has(j)) {
+      const p = fetch(`quran/j${String(j).padStart(2, '0')}.json`).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); });
+      p.catch(() => juzFiles.delete(j));
+      juzFiles.set(j, p);
+    }
+    return juzFiles.get(j);
+  }
+  async function pageAyahs(p) { return (await loadJuz(Q.juzOf(meta, p))).pages[p]; }
+
+  // ---------- Отрисовка ----------
+  function ayahNodes(text, anns, key) {
+    const out = [];
+    for (const seg of Q.segments(text, anns)) {
+      if (!seg.rules.length) { out.push(document.createTextNode(seg.t)); continue; }
+      const s = document.createElement('span');
+      s.className = 'tj'; s.textContent = seg.t;
+      s.style.color = Q.RULES[Q.primary(seg.rules)].color;
+      s.dataset.r = seg.rules.join(',');
+      if (key) s.dataset.k = key;
+      out.push(s);
+    }
+    return out;
+  }
+  function suraHead(s, bas) {
+    const head = document.createElement('span');
+    head.className = 'sura-head'; head.dataset.sura = s;
+    const [name, ayas] = meta.suras[s];
+    head.innerHTML = '<span class="ar"></span><span class="ru"></span>';
+    head.querySelector('.ar').textContent = `سُورَةُ ${name}`;
+    head.querySelector('.ru').textContent = `${s}. ${Q.SURA_RU[s]} · ${ayas} аятов`;
+    const out = [head];
+    if (bas) {
+      const b = document.createElement('span');
+      b.className = 'basmala';
+      if (bas === 1) b.append(...ayahNodes(meta.basmala[0], meta.basmala[1], '1:1'));
+      else b.textContent = bas; // 95:1, 97:1 — басмала с шаддой, как в тексте Tanzil
+      out.push(b);
+    }
+    return out;
+  }
+  async function renderPage(p) {
+    const list = await pageAyahs(p);
+    const wrap = document.createElement('section');
+    wrap.className = 'pgwrap'; wrap.dataset.p = p;
+    const pg = document.createElement('div'); pg.className = 'pg';
+    const ay = document.createElement('div'); ay.className = 'ayahs';
+    for (const [s, a, text, anns, bas] of list) {
+      if (a === 1) ay.append(...suraHead(s, bas));
+      ay.append(...ayahNodes(text, anns, `${s}:${a}`));
+      const end = document.createElement('span');
+      end.className = 'end'; end.textContent = ` ۝${Q.arabicNum(a)} `;
+      ay.append(end);
+    }
+    pg.append(ay);
+    const no = document.createElement('div'); no.className = 'pgno'; no.textContent = p;
+    wrap.append(pg, no);
+    return wrap;
+  }
+
+  const wraps = () => pagesEl.children;
+  const firstP = () => +wraps()[0]?.dataset.p;
+  const lastP = () => +wraps()[wraps().length - 1]?.dataset.p;
+
+  // Дорисовать страницы сверху/снизу, пока лента не закрывает экран с запасом; лишние — убрать.
+  async function fill() {
+    if (busy || !wraps().length) return;
+    busy = true;
+    try {
+      const h = scroller.clientHeight;
+      while (lastP() < 604 && scroller.scrollHeight - scroller.scrollTop - h < 1.5 * h) pagesEl.append(await renderPage(lastP() + 1));
+      while (firstP() > 1 && scroller.scrollTop < h) {
+        const el = await renderPage(firstP() - 1), before = scroller.scrollHeight;
+        pagesEl.prepend(el);
+        scroller.scrollTop += scroller.scrollHeight - before;
+      }
+      while (wraps().length > KEEP) {
+        const top = wraps()[0], bottom = wraps()[wraps().length - 1];
+        if (scroller.scrollTop - top.offsetHeight > 2 * h) {
+          const hgt = top.offsetHeight; top.remove(); scroller.scrollTop -= hgt;
+        } else if (bottom.offsetTop - (scroller.scrollTop + h) > 2 * h) bottom.remove();
+        else break;
+      }
+    } catch { toast('Нет сети: эта часть Корана ещё не сохранена на телефоне.'); }
+    finally { busy = false; }
+  }
+
+  // Страница вверху экрана → заголовок (джуз, номер, сура), запоминаем.
+  function track() {
+    const top = scroller.scrollTop + 8;
+    let p = curPage;
+    for (const w of pagesEl.querySelectorAll(".pgwrap")) { if (w.offsetTop + w.offsetHeight > top) { p = +w.dataset.p; break; } }
+    if (!(p >= 1)) return; // лента ещё грузится
+    if (p === curPage && $('pageBtn').textContent === String(p)) return;
+    curPage = p;
+    $('pageBtn').textContent = p;
+    $('juzBtn').textContent = `Джуз ${Q.juzOf(meta, p)}`;
+    $('suraBtn').textContent = Q.SURA_RU[Q.suraOfPage(meta, p)];
+    save('page', p);
+  }
+  let ticking = false;
+  scroller.addEventListener('scroll', () => {
+    if (ticking) return; ticking = true;
+    requestAnimationFrame(() => { ticking = false; track(); fill(); });
+  }, { passive: true });
+
+  async function jump(p, sura) {
+    p = Math.max(1, Math.min(604, p | 0));
+    pagesEl.replaceChildren(Object.assign(document.createElement('div'), { className: 'loading', textContent: 'Загрузка…' }));
+    try { pagesEl.replaceChildren(await renderPage(p)); }
+    catch { pagesEl.replaceChildren(); toast('Нет сети: эта часть Корана ещё не сохранена на телефоне.'); return; }
+    const head = sura && pagesEl.querySelector(`.sura-head[data-sura="${sura}"]`);
+    scroller.scrollTop = head ? Math.max(0, head.offsetTop - 10) : 0;
+    curPage = 0; track();
+    await fill();
+    if (head) scroller.scrollTop = Math.max(0, head.offsetTop - 10); // сверху могли дорисоваться страницы
+    track();
+  }
+
+  // ---------- Размер шрифта: щипок двумя пальцами, на компьютере A−/A+ ----------
+  function resize(px) {
+    const anchor = [...wraps()].find((w) => w.offsetTop + w.offsetHeight > scroller.scrollTop) || wraps()[0];
+    const rel = anchor ? (scroller.scrollTop - anchor.offsetTop) / anchor.offsetHeight : 0;
+    applySize(px);
+    if (anchor) scroller.scrollTop = anchor.offsetTop + rel * anchor.offsetHeight;
+  }
+  const dist = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+  let pinch = null;
+  scroller.addEventListener('touchstart', (e) => {
+    if (e.touches.length === 2) { pinch = { d: dist(e.touches), s: size }; pinching = true; }
+  }, { passive: true });
+  scroller.addEventListener('touchmove', (e) => {
+    if (!pinch || e.touches.length !== 2) return;
+    e.preventDefault();
+    const next = Q.clampSize(pinch.s * dist(e.touches) / pinch.d);
+    if (next !== size) resize(next);
+  }, { passive: false });
+  scroller.addEventListener('touchend', (e) => {
+    if (pinch && e.touches.length < 2) { pinch = null; save('size', size); setTimeout(() => { pinching = false; }, 300); fill(); }
+  });
+  // iOS Safari: не даём увеличивать всю страницу — увеличиваем только текст.
+  document.addEventListener('gesturestart', (e) => e.preventDefault());
+  $('smaller').onclick = () => { resize(size - 2); save('size', size); fill(); };
+  $('bigger').onclick = () => { resize(size + 2); save('size', size); };
+
+  // ---------- Подсказка по правилу ----------
+  // Слово целиком вокруг цветного куска: соседние узлы до пробела.
+  function wordAround(el) {
+    const stop = (n) => n.classList?.contains('end') || n.classList?.contains('sura-head') || n.classList?.contains('basmala');
+    const left = [];
+    for (let n = el.previousSibling; n && !stop(n); n = n.previousSibling) {
+      const t = n.textContent, i = t.lastIndexOf(' ');
+      if (i >= 0) { left.unshift([t.slice(i + 1), n]); break; }
+      left.unshift([t, n]);
+    }
+    const right = [];
+    for (let m = el.nextSibling; m && !stop(m); m = m.nextSibling) {
+      const t = m.textContent, i = t.indexOf(' ');
+      if (i >= 0) { right.push([t.slice(0, i), m]); break; }
+      right.push([t, m]);
+    }
+    return [...left, [el.textContent, el], ...right].map(([t, node]) => ({ t, color: node === el ? node.style.color : '' }));
+  }
+  const harakat = (len) => `${len} ${len === '2' ? 'хараката' : 'харакатов'}`;
+  function showRule(el) {
+    document.querySelectorAll('.tj.sel').forEach((x) => x.classList.remove('sel'));
+    el.classList.add('sel');
+    const body = $('ruleBody');
+    body.replaceChildren();
+    const word = document.createElement('div'); word.className = 'word';
+    for (const p of wordAround(el)) {
+      const s = document.createElement('span'); s.textContent = p.t;
+      if (p.color) s.style.color = p.color;
+      word.append(s);
+    }
+    const ids = el.dataset.r.split(',').sort((a, b) => Q.PRIORITY.indexOf(a) - Q.PRIORITY.indexOf(b));
+    ids.forEach((id, i) => {
+      const r = Q.RULES[id];
+      const card = document.createElement('div'); card.className = 'rcard';
+      if (i === 0) card.append(word);
+      const name = document.createElement('div'); name.className = 'name';
+      name.innerHTML = '<span class="dot"></span><b></b><span class="ar"></span>';
+      name.querySelector('.dot').style.background = r.color;
+      name.querySelector('b').textContent = r.ru;
+      name.querySelector('.ar').textContent = r.ar;
+      card.append(name);
+      if (r.len) {
+        const len = document.createElement('div'); len.className = 'len';
+        len.textContent = id.startsWith('madd') ? `Тянуть: ${harakat(r.len)}` : `Звук в нос: ${harakat(r.len)}`;
+        card.append(len);
+      }
+      const how = document.createElement('p'); how.textContent = r.how;
+      card.append(how);
+      body.append(card);
+    });
+    const note = document.createElement('div'); note.className = 'rnote';
+    note.textContent = `Аят ${el.dataset.k || ''}. Раскраска сделана программой по правилам таджвида (риваят Хафс) и сверяется.`;
+    body.append(note);
+    $('rule').hidden = false;
+  }
+  function hideRule() {
+    $('rule').hidden = true;
+    document.querySelectorAll('.tj.sel').forEach((x) => x.classList.remove('sel'));
+  }
+  pagesEl.addEventListener('click', (e) => {
+    const el = e.target.closest('.tj');
+    if (el && !pinching && !document.body.classList.contains('plain')) showRule(el); else hideRule();
+  });
+  $('ruleClose').onclick = hideRule;
+  addEventListener('keydown', (e) => { if (e.key === 'Escape') { hideRule(); $('picker').hidden = true; } });
+
+  $('tjBtn').onclick = () => {
+    const on = document.body.classList.contains('plain');
+    applyTajweed(on); save('tajweed', on); if (!on) hideRule();
+  };
+
+  // ---------- Выбор суры / джуза / страницы ----------
+  function row(n, title, sub, ar, cur, onPick) {
+    const b = document.createElement('button');
+    b.className = 'prow' + (cur ? ' cur' : '');
+    b.innerHTML = '<span class="n"></span><span class="t"><span class="ti"></span><small></small></span><span class="ar"></span>';
+    b.querySelector('.n').textContent = n;
+    b.querySelector('.ti').textContent = title;
+    b.querySelector('small').textContent = sub;
+    b.querySelector('.ar').textContent = ar || '';
+    b.onclick = onPick;
+    return b;
+  }
+  function credits() {
+    const c = document.createElement('div'); c.className = 'credits';
+    c.innerHTML = 'Текст Корана: <a href="https://tanzil.net" target="_blank" rel="noopener">Tanzil Project</a> (CC BY 3.0). '
+      + 'Разметка таджвида: <a href="https://github.com/cpfair/quran-tajweed" target="_blank" rel="noopener">cpfair/quran-tajweed</a> (CC BY 4.0) с исправлениями Калимы; '
+      + 'раскраска сделана программой и сверяется. Страницы — по мединскому мусхафу (раскладка Tanzil). Шрифт Amiri Quran (SIL OFL).';
+    return c;
+  }
+  function openPicker(tab) {
+    document.querySelectorAll('.ptabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
+    const list = $('plist'), form = $('pform');
+    list.replaceChildren(); form.hidden = tab !== 'page'; list.hidden = false;
+    const close = () => { $('picker').hidden = true; };
+    if (tab === 'sura') {
+      const cur = Q.suraOfPage(meta, curPage);
+      for (let s = 1; s <= 114; s++) {
+        const [name, ayas, page] = meta.suras[s];
+        list.append(row(s, Q.SURA_RU[s], `${ayas} аятов · стр. ${page}`, name, s === cur, () => { close(); jump(page, s); }));
+      }
+      list.append(credits());
+    } else if (tab === 'juz') {
+      const cur = Q.juzOf(meta, curPage);
+      for (let j = 1; j <= 30; j++) {
+        const page = meta.juz[j], [s, a] = meta.pages[page];
+        list.append(row(j, `Джуз ${j}`, `стр. ${page} · ${Q.SURA_RU[s]}, аят ${a}`, '', j === cur, () => { close(); jump(page); }));
+      }
+    } else {
+      list.hidden = true;
+      $('pageInput').value = curPage;
+      setTimeout(() => $('pageInput').select(), 50);
+    }
+    $('picker').hidden = false;
+    list.querySelector('.cur')?.scrollIntoView({ block: 'center' });
+  }
+  $('pform').onsubmit = (e) => {
+    e.preventDefault();
+    const p = parseInt($('pageInput').value, 10);
+    if (!(p >= 1 && p <= 604)) return toast('Страницы в мусхафе с 1 по 604.');
+    $('picker').hidden = true; jump(p);
+  };
+  document.querySelectorAll('.ptabs button').forEach((b) => { b.onclick = () => openPicker(b.dataset.tab); });
+  $('pickClose').onclick = () => { $('picker').hidden = true; };
+  $('picker').addEventListener('click', (e) => { if (e.target === $('picker')) $('picker').hidden = true; });
+  $('suraBtn').onclick = () => openPicker('sura');
+  $('juzBtn').onclick = () => openPicker('juz');
+  $('pageBtn').onclick = () => openPicker('page');
+
+  // ---------- Старт ----------
+  applySize(saved('size', innerWidth < 600 ? 26 : 30));
+  applyTajweed(saved('tajweed', true));
+  fetch('quran/meta.json').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then((m) => { meta = m; return jump(saved('page', 1)); })
+    .catch(() => { pagesEl.replaceChildren(); toast('Не получилось загрузить Коран. Проверьте интернет и откройте раздел ещё раз.'); });
+})();

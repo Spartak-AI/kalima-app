@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#8a5a00">
+<meta name="kalima-site" content="1">
+<title>Калима — Коран</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preload" href="fonts/amiri-quran.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="quran.css">
+</head>
+<body>
+  <header id="qbar">
+    <a class="qbtn back" href="read.html" title="К книгам">‹</a>
+    <button class="qbtn chip" id="juzBtn">Джуз 1</button>
+    <button class="qbtn num" id="pageBtn">1</button>
+    <button class="qbtn chip" id="suraBtn">Аль-Фатиха</button>
+    <button class="qbtn tog on" id="tjBtn" title="Цвета таджвида">Таджвид</button>
+    <span class="zoom">
+      <button class="qbtn" id="smaller" title="Мельче">A−</button>
+      <button class="qbtn" id="bigger" title="Крупнее">A+</button>
+    </span>
+  </header>
+
+  <main id="scroller" dir="rtl" lang="ar">
+    <div id="pages"></div>
+  </main>
+
+  <!-- Выбор суры / джуза / страницы -->
+  <div id="picker" hidden>
+    <div class="sheet">
+      <div class="sheet-head">
+        <nav class="ptabs">
+          <button data-tab="sura" class="on">Суры</button>
+          <button data-tab="juz">Джузы</button>
+          <button data-tab="page">Страница</button>
+        </nav>
+        <button class="x" id="pickClose" title="Закрыть">✕</button>
+      </div>
+      <div class="plist" id="plist"></div>
+      <form class="pform" id="pform" hidden>
+        <input id="pageInput" type="number" min="1" max="604" inputmode="numeric" placeholder="1–604">
+        <button class="go" type="submit">Открыть</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Подсказка по правилу таджвида -->
+  <aside id="rule" hidden>
+    <button class="x" id="ruleClose" title="Закрыть">✕</button>
+    <div id="ruleBody"></div>
+  </aside>
+
+  <div id="qmsg" hidden></div>
+
+  <script src="cards-core.js"></script>
+  <script src="ops-core.js"></script>
+  <script src="web-api.js"></script>
+  <script src="quran-core.js"></script>
+  <script src="quran.js"></script>
+  <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});</script>
+</body>
+</html>
