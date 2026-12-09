@@ -409,7 +409,19 @@
   // ---------- Старт ----------
   applySize(saved('size', innerWidth < 600 ? 26 : 30));
   applyTajweed(saved('tajweed', true));
-  fetch('quran/meta.json').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
-    .then((m) => { meta = m; return jump(saved('page', 1)); })
+  // Шрифт Корана должен быть загружен ДО показа текста: запасной шрифт телефона ломает буквы и номера аятов.
+  async function fontReady() {
+    const probe = `${size}px "KFGQPC Hafs"`;
+    const has = () => document.fonts.check(probe, 'بِسْمِ');
+    try { await Promise.race([document.fonts.load(probe, 'بِسْمِ'), new Promise((r) => setTimeout(r, 6000))]); } catch { /* ниже — вторая попытка */ }
+    if (has() && [...document.fonts].some((f) => f.family.replace(/"/g, '') === 'KFGQPC Hafs' && f.status === 'loaded')) return;
+    // Вторая попытка — свежая загрузка файла, мимо кэша.
+    try {
+      const f = new FontFace('KFGQPC Hafs', `url(fonts/kfgqpc-hafs.ttf?r=${Date.now()}) format('truetype')`);
+      document.fonts.add(await f.load());
+    } catch { toast('Шрифт Корана не загрузился — проверьте интернет и откройте раздел ещё раз.'); }
+  }
+  Promise.all([fetch('quran/meta.json').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }), fontReady()])
+    .then(([m]) => { meta = m; return jump(saved('page', 1)); })
     .catch(() => { pagesEl.replaceChildren(); toast('Не получилось загрузить Коран. Проверьте интернет и откройте раздел ещё раз.'); });
 })();

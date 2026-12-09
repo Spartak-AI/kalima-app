@@ -1,5 +1,5 @@
 // Калима: оболочка приложения работает из кэша, данные — всегда с сервера.
-const VERSION = 'kalima-1796842532387';
+const VERSION = 'kalima-1796843959248';
 importScripts('books-db.js');
 const SHELL = ['./', 'index.html', 'cards.css', 'login.css', 'web-api.js', 'login.js', 'cards-core.js', 'cards.js',
   'manifest.webmanifest', 'read.html', 'read.css', 'read.js', 'books-db.js', 'ops-core.js', 'content.js',
@@ -21,6 +21,11 @@ self.addEventListener('fetch', (e) => {
     return;
   }
   if (e.request.method !== 'GET' || url.origin !== location.origin) return;
+  // Шрифт не меняется: отдаём из кэша сразу (быстро и без сбоев сети), сеть — только если его там нет.
+  if (url.pathname.includes('/fonts/')) {
+    e.respondWith(caches.match(e.request, { ignoreSearch: true }).then((r) => r || fetch(e.request)));
+    return;
+  }
   // no-cache: браузер всегда спрашивает сервер, нет ли новой версии (иначе телефон до 10 минут держит старые файлы).
   e.respondWith(fetch(e.request, { cache: 'no-cache' }).then((res) => {
     const copy = res.clone();

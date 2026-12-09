@@ -1,6 +1,6 @@
 /* Калима — раздел «Коран». В первую очередь для телефона. */
 /* Шрифт Комплекса короля Фахда (KFGQPC HAFS Uthmanic Script v2.0) — файл без изменений, лицензия внутри файла. */
-@font-face { font-family: 'KFGQPC Hafs'; src: url(fonts/kfgqpc-hafs.ttf) format('truetype'); font-display: swap; }
+@font-face { font-family: 'KFGQPC Hafs'; src: url(fonts/kfgqpc-hafs.ttf) format('truetype'); font-display: block; }
 :root { --qs: 28px; --bar: 52px; --paper: #fffdf6; --ink: #1f2328; --brand: #8a5a00; }
 html, body { margin: 0; height: 100%; background: #f2ecdd; overscroll-behavior: none; overflow: hidden; touch-action: pan-y; }
 body { font: 15px system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); -webkit-tap-highlight-color: transparent; }
