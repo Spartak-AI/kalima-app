@@ -229,12 +229,19 @@
     return { parts, range };
   }
   const harakat = (len) => `${len} ${len === '2' ? 'хараката' : 'харакатов'}`;
-  let marked = null;
+  // Подсветка слова — одна на всю страницу; при закрытии очищаем её и заставляем Safari перерисовать текст
+  // (иначе на iPhone подсветка оставалась после закрытия карточки).
+  const hl = window.CSS && CSS.highlights && window.Highlight ? new Highlight() : null;
+  if (hl) CSS.highlights.set('qword', hl);
+  let markedBox = null;
+  function repaint(el) { if (!el) return; el.style.opacity = '0.999'; requestAnimationFrame(() => { el.style.opacity = ''; }); }
   function mark(range) {
     unmark();
-    if (window.CSS && CSS.highlights && window.Highlight) { CSS.highlights.set('qword', new Highlight(range)); marked = true; }
+    if (!hl) return;
+    hl.add(range);
+    markedBox = range.startContainer.parentNode.closest('.ayahs, .basmala');
   }
-  function unmark() { if (marked && CSS.highlights) CSS.highlights.delete('qword'); marked = null; }
+  function unmark() { if (hl && hl.size) { hl.clear(); repaint(markedBox); } markedBox = null; }
   function ruleCard(id) {
     const r = Q.RULES[id];
     const card = document.createElement('div'); card.className = 'rcard';
@@ -262,19 +269,36 @@
     const chars = [];
     let ayah = '';
     for (const p of w.parts) {
-      const s = document.createElement('span'); s.textContent = p.tn.data.slice(p.from, p.to);
+      const text = p.tn.data.slice(p.from, p.to);
       const own = p.unit.nodeType === 1 ? p.unit.dataset.r.split(',') : [];
-      for (const c of s.textContent) if (c !== '‍') chars.push({ c, rules: own });
+      const color = p.unit.nodeType === 1 ? p.unit.style.color : '';
+      for (const c of text) if (c !== '‍') chars.push({ c, rules: own, color });
       if (p.unit.nodeType === 1) {
-        s.style.color = p.unit.style.color;
         for (const id of p.unit.dataset.r.split(',')) if (!ids.includes(id)) ids.push(id);
         ayah = ayah || p.unit.dataset.k || '';
       }
-      word.append(s);
     }
     if (!ayah) for (let n = w.parts[w.parts.length - 1].unit; n; n = n.nextSibling) if (n.classList?.contains('end')) { ayah = n.dataset.k; break; }
+    // Слово в карточке: буква естественного мадда — своим цветом (на странице она без цвета).
+    const madd = ids.includes('madd_2') ? [] : Q.naturalMadd(chars);
+    if (madd.length) ids.push('madd_tabii');
+    for (const i of madd) {
+      chars[i].color = Q.RULES.madd_tabii.color;
+      // лам перед алифом — тем же цветом, иначе Safari не соберёт лигатуру «لا»
+      let p = i - 1; while (p >= 0 && /\p{M}/u.test(chars[p].c)) p--;
+      if (chars[i].c === 'ا' && p >= 0 && chars[p].c === 'ل') for (let n = p; n < i; n++) chars[n].color = chars[i].color;
+    }
+    const segs = [];
+    for (const ch of chars) {
+      const last = segs[segs.length - 1];
+      if (last && last.color === ch.color) last.t += ch.c; else segs.push({ t: ch.c, color: ch.color, rules: [ch.color] });
+    }
+    for (const g of Q.joinFix(segs)) {
+      const s = document.createElement('span'); s.textContent = g.t;
+      if (g.color) s.style.color = g.color;
+      word.append(s);
+    }
     body.append(word);
-    if (!ids.includes('madd_2') && Q.naturalMadd(chars)) ids.push('madd_tabii');
     ids.sort((a, b) => Q.PRIORITY.indexOf(a) - Q.PRIORITY.indexOf(b));
     if (!ids.length) {
       const none = document.createElement('p'); none.className = 'rnone';
