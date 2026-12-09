@@ -41,7 +41,7 @@
   function ayahNodes(text, anns, key) {
     // Простой текст и цветные куски подряд, без обёрток: в обёртках Safari рвёт соединение арабских букв.
     const out = [];
-    for (const seg of Q.joinFix(Q.segments(text, anns))) {
+    for (const seg of Q.joinFix(Q.forFont(Q.segments(text, anns)))) {
       if (!seg.rules.length) { out.push(document.createTextNode(Q.display(seg.t))); continue; }
       const s = document.createElement('span');
       s.className = 'tj'; s.textContent = Q.display(seg.t);

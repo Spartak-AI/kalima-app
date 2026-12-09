@@ -59,6 +59,40 @@
 
   // Safari рисует каждый цветной кусок отдельно и рвёт связь букв на стыке. Невидимый соединитель (U+200D)
   // с обеих сторон стыка заставляет нарисовать соединённые формы. Только если буква слева соединяется влево.
+  // Под шрифт Комплекса, по буквам (цвет каждой буквы сохраняется):
+  // 1) «لْءَا» → «لْأٓ», как в тексте Комплекса (ٱلْءَاخِرِ → ٱلۡأٓخِرِ): иначе лам не сливается с алифом;
+  // 2) лам и следующий за ним алиф — одна лигатура «لا»: Safari не соберёт её из двух цветов,
+  //    поэтому оба получают один цвет (цвет того, у кого есть правило).
+  const ALIF = /[آأإاٱ]/u;
+  function forFont(segs) {
+    const ch = [];
+    for (const { t, rules } of segs) for (const c of t) ch.push({ c, rules });
+    for (let i = 0; i + 4 < ch.length; i++) {
+      if (ch[i].c === 'ل' && ch[i + 1].c === 'ْ' && ch[i + 2].c === 'ء' && ch[i + 3].c === 'َ' && ch[i + 4].c === 'ا') {
+        ch.splice(i + 2, 3, { c: 'أ', rules: ch[i + 2].rules }, { c: 'ٓ', rules: ch[i + 4].rules });
+      }
+    }
+    for (let i = 0; i < ch.length; i++) {
+      if (ch[i].c !== 'ل') continue;
+      let j = i + 1;
+      while (j < ch.length && isMark(ch[j].c)) j++;
+      if (j >= ch.length || !ALIF.test(ch[j].c)) continue;
+      let k = j + 1;
+      while (k < ch.length && isMark(ch[k].c)) k++;
+      const same = (a, b) => a.join(',') === b.join(',');
+      if (same(ch[i].rules, ch[j].rules)) continue;
+      const rules = ch[j].rules.length ? ch[j].rules : ch[i].rules;
+      for (let n = i; n < k; n++) ch[n] = { c: ch[n].c, rules };
+    }
+    const out = [];
+    for (const { c, rules } of ch) {
+      const last = out[out.length - 1];
+      if (last && last.rules.join(',') === rules.join(',')) last.t += c;
+      else out.push({ t: c, rules });
+    }
+    return out;
+  }
+
   const DUAL = /[ئبت-خس-غـ-هىيکگی]/u;
   const ZWJ = '‍';
   function joinFix(segs) {
@@ -110,7 +144,7 @@
   // Подставляем только при показе — сам текст Корана не меняется.
   const display = (t) => t.replace(/۟/g, '۠');
 
-  const api = { joinFix, display, RULE_IDS, RULES, PRIORITY, primary, segments, pageOf, juzOf, arabicNum, SURA_RU, suraOfPage, clampSize };
+  const api = { forFont, joinFix, display, RULE_IDS, RULES, PRIORITY, primary, segments, pageOf, juzOf, arabicNum, SURA_RU, suraOfPage, clampSize };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.KalimaQuran = api;
 })(globalThis);
