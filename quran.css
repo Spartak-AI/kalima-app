@@ -104,5 +104,3 @@ body.plain .tj { color: inherit !important; cursor: auto; }
 }
 .loading { text-align: center; color: #9a8a66; padding: 30px; font: 14px system-ui, sans-serif; direction: ltr; }
 
-/* Слово переносится только целиком */
-.w { white-space: nowrap; } /* обычный текст, не блок: в блоке Safari рвёт соединение букв */

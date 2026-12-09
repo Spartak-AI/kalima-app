@@ -39,24 +39,17 @@
 
   // ---------- Отрисовка ----------
   function ayahNodes(text, anns, key) {
-    // Каждое слово — цельный блок (.w): Safari не всегда переносит слово из нескольких цветных кусков
-    // и оставляет его торчать за краем страницы.
+    // Простой текст и цветные куски подряд, без обёрток: в обёртках Safari рвёт соединение арабских букв.
     const out = [];
-    Q.words(Q.segments(text, anns)).forEach((parts, i) => {
-      if (i > 0) out.push(document.createTextNode(' '));
-      const w = document.createElement('span');
-      w.className = 'w';
-      for (const seg of parts) {
-        if (!seg.rules.length) { w.append(Q.display(seg.t)); continue; }
-        const s = document.createElement('span');
-        s.className = 'tj'; s.textContent = Q.display(seg.t);
-        s.style.color = Q.RULES[Q.primary(seg.rules)].color;
-        s.dataset.r = seg.rules.join(',');
-        if (key) s.dataset.k = key;
-        w.append(s);
-      }
-      out.push(w);
-    });
+    for (const seg of Q.segments(text, anns)) {
+      if (!seg.rules.length) { out.push(document.createTextNode(Q.display(seg.t))); continue; }
+      const s = document.createElement('span');
+      s.className = 'tj'; s.textContent = Q.display(seg.t);
+      s.style.color = Q.RULES[Q.primary(seg.rules)].color;
+      s.dataset.r = seg.rules.join(',');
+      if (key) s.dataset.k = key;
+      out.push(s);
+    }
     return out;
   }
   function suraHead(s, bas) {
@@ -88,8 +81,7 @@
       // Номер аята (шрифт Комплекса сам рисует его в кружке) приклеен к последнему слову — не уходит один на новую строку.
       const end = document.createElement('span');
       end.className = 'end'; end.textContent = ` ${Q.arabicNum(a)}`;
-      nodes[nodes.length - 1].append(end);
-      ay.append(...nodes, ' ');
+      ay.append(...nodes, end, ' '); // неразрывный пробел перед номером, обычный — после, вне рамки номера
     }
     pg.append(ay);
     const no = document.createElement('div'); no.className = 'pgno'; no.textContent = p;
