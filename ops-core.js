@@ -72,12 +72,32 @@
     }
 
     // ---- Карточки: сами карточки на сервере, здесь — «что уже сохранено», чтобы звёздочка загоралась сразу.
-    let keysRefresh = null;
+    // Все изменения списка идут по очереди. Пока список грузится с сервера, свои изменения
+    // запоминаем и накладываем поверх загруженного — иначе снимок затёр бы только что нажатую звёздочку.
+    let keysRefresh = null, keysQueue = Promise.resolve();
+    const loading = new Set();
+    function editKeys(edit) {
+      const job = keysQueue.then(async () => {
+        const keys = (await store.get('cardKeys')) || {};
+        edit(keys);
+        for (const edits of loading) edits.push(edit);
+        await store.set({ cardKeys: keys });
+      });
+      keysQueue = job.catch(() => {});
+      return job;
+    }
     async function cardsAll() {
-      const data = await api({ type: 'cardsAll' });
-      const cardKeys = Object.fromEntries((data.cards || []).map((c) => [cardSlot(c.kind, c.key), c.id]));
-      await store.set({ cardKeys, cardKeysAt: now() });
-      return data;
+      const edits = [];
+      loading.add(edits);
+      try {
+        const data = await api({ type: 'cardsAll' });
+        await (keysQueue = keysQueue.then(async () => {
+          const cardKeys = Object.fromEntries((data.cards || []).map((c) => [cardSlot(c.kind, c.key), c.id]));
+          for (const edit of edits) edit(cardKeys);
+          await store.set({ cardKeys, cardKeysAt: now() });
+        }).catch(() => {}));
+        return data;
+      } finally { loading.delete(edits); }
     }
     function refreshCardKeys() {
       keysRefresh ??= cardsAll().finally(() => { keysRefresh = null; });
@@ -92,10 +112,8 @@
       if (now() - ((await store.get('cardKeysAt')) || 0) > KEYS_TTL) refreshCardKeys().catch(() => {}); // мог сохранить на другом устройстве
       return keys;
     }
-    async function setCardKey(slot, id) {
-      const keys = (await store.get('cardKeys')) || {};
-      if (id) keys[slot] = id; else delete keys[slot];
-      await store.set({ cardKeys: keys });
+    function setCardKey(slot, id) {
+      return editKeys((keys) => { if (id) keys[slot] = id; else delete keys[slot]; });
     }
 
     // Лицо карточки: слово — в словарной форме (решение пользователя), фраза — как выделена.
@@ -135,9 +153,7 @@
 
     async function cardRemove({ id }) {
       const r = await api({ type: 'cardRemove', id });
-      const keys = (await store.get('cardKeys')) || {};
-      for (const k of Object.keys(keys)) if (keys[k] === id) delete keys[k];
-      await store.set({ cardKeys: keys });
+      await editKeys((keys) => { for (const k of Object.keys(keys)) if (keys[k] === id) delete keys[k]; });
       return r;
     }
 

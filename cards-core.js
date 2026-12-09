@@ -167,7 +167,23 @@
     return shuffle([right, ...others], rnd);
   }
 
-  const api = { normalizeKey, rootKey, wordFace, level, sourceOf, newSched, nextSched, validSched, pickQueue, checkAnswer, makeChoices, cardText };
+  // Выполнить fn для каждого элемента, не больше limit одновременно (массовое удаление карточек).
+  // После первой ошибки новые не запускаются; ошибка уходит наружу, когда начатые закончатся.
+  async function runLimited(items, limit, fn) {
+    const out = new Array(items.length);
+    let next = 0, failed = null;
+    const worker = async () => {
+      while (!failed && next < items.length) {
+        const i = next++;
+        try { out[i] = await fn(items[i], i); } catch (e) { failed ??= e; }
+      }
+    };
+    await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
+    if (failed) throw failed;
+    return out;
+  }
+
+  const api = { normalizeKey, rootKey, wordFace, level, sourceOf, newSched, nextSched, validSched, pickQueue, checkAnswer, makeChoices, cardText, runLimited };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.KalimaCards = api;
 })(globalThis);

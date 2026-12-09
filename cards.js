@@ -346,7 +346,8 @@ function moveCards(ids, collectionId) {
 function removeCards(ids) {
   if (!confirm(`Удалить карточки (${ids.length})? Их прогресс тоже удалится.`)) return;
   state.selected.clear();
-  act(async () => { for (const id of ids) await send({ type: 'cardRemove', id }); }, `Удалено: ${ids.length}`);
+  // По 6 одновременно: сотня карточек — секунды, а не минуты.
+  act(() => C.runLimited(ids, 6, (id) => send({ type: 'cardRemove', id })), `Удалено: ${ids.length}`);
 }
 
 // ---------- Повторение ----------
