@@ -10,7 +10,8 @@
     hamzat_wasl: { color: '#9a9a9a', ar: 'هَمْزَةُ الوَصْل', ru: 'Хамзат-уль-васль', how: 'Соединительная хамза. Посреди чтения не произносится: слово читается слитно с предыдущим. Произносится только если с этого слова начинают чтение.' },
     lam_shamsiyyah: { color: '#9a9a9a', ar: 'اللَّامُ الشَّمْسِيَّة', ru: 'Лям шамсия (солнечная)', how: 'Лям артикля «аль» не читается: он сливается со следующей буквой, которая произносится удвоенной (с шаддой).' },
     silent: { color: '#9a9a9a', ar: 'حَرْفٌ لَا يُنْطَق', ru: 'Не читается', how: 'Буква написана, но не произносится (например, алиф после «ўа» множественного числа).' },
-    madd_2: { color: '#b8860b', len: '2', ar: 'مَدٌّ طَبِيعِيّ', ru: 'Естественный мадд', how: 'Тянуть 2 хараката (как два удара пальцем). Малый знак показывает, что гласная долгая, хотя буквы удлинения не написано.' },
+    madd_2: { color: '#b8860b', len: '2', ar: 'مَدٌّ طَبِيعِيّ', ru: 'Мадд табиъи (естественный)', how: 'Тянуть 2 хараката (как два удара пальцем). Малый знак показывает, что гласная долгая, хотя буквы удлинения не написано.' },
+    madd_tabii: { color: '#b9a77a', len: '2', ar: 'مَدٌّ طَبِيعِيّ', ru: 'Мадд табиъи (естественный)', how: 'Буква удлинения: ا после фатхи, و после даммы, ي после касры (или малый алиф ٰ), и после неё нет хамзы и сукуна. Тянуть 2 хараката. В тексте не раскрашивается — так принято в печатных мусхафах с таджвидом.' },
     madd_246: { color: '#e07b00', len: '2, 4 или 6', ar: 'مَدٌّ عَارِضٌ لِلسُّكُون', ru: 'Мадд при остановке (‘арид)', how: 'Если на этом слове остановиться, тянуть 2, 4 или 6 харакатов — как выбрали, так и держать одинаково по всему чтению. Если читать дальше без остановки — 2 хараката.' },
     madd_munfasil: { color: '#e05a00', len: '4–5', ar: 'مَدٌّ مُنْفَصِل', ru: 'Мадд мунфасиль (раздельный)', how: 'Буква удлинения в конце слова, а хамза — в начале следующего. Тянуть 4–5 харакатов (по Хафсу от Шатыби; одинаково по всему чтению).' },
     madd_muttasil: { color: '#c62828', len: '4–5', ar: 'مَدٌّ مُتَّصِل', ru: 'Мадд муттасиль (слитный, обязательный)', how: 'Буква удлинения и после неё хамза в одном слове. Тянуть обязательно 4–5 харакатов (при остановке на хамзе — можно 6).' },
@@ -28,12 +29,33 @@
     saktah: { color: '#6a1b9a', ar: 'سَكْتَة', ru: 'Сакта', how: 'По риваяту Хафс здесь короткая пауза без вдоха (около 2 харакатов), затем чтение продолжается.' },
   };
   // Если в одном месте несколько правил, цвет берём у самого «сильного».
-  const PRIORITY = ['madd_6', 'madd_muttasil', 'madd_munfasil', 'madd_246', 'madd_2', 'saktah', 'iqlab', 'idghaam_ghunnah', 'idghaam_shafawi',
+  const PRIORITY = ['madd_6', 'madd_muttasil', 'madd_munfasil', 'madd_246', 'madd_2', 'madd_tabii', 'saktah', 'iqlab', 'idghaam_ghunnah', 'idghaam_shafawi',
     'ikhfa', 'ikhfa_shafawi', 'ghunnah', 'qalqalah', 'idghaam_no_ghunnah', 'idghaam_mutajanisayn', 'idghaam_mutaqaribayn',
     'lam_shamsiyyah', 'hamzat_wasl', 'silent'];
   const primary = (rules) => PRIORITY.find((r) => rules.includes(r)) || rules[0];
 
   const isMark = (ch) => /\p{M}/u.test(ch);
+
+  // Естественный мадд в слове: в тексте не раскрашивается (как в печатных мусхафах), но в карточке слова показывается.
+  // chars — [{c, rules}] слова. Буква удлинения без своей огласовки после нужной гласной:
+  // ا после фатхи, و после даммы, ي/ى после касры, а также малый алиф ٰ. Если на букве уже есть правило мадда — пропускаем.
+  const LONG = { 'ا': 'َ', 'و': 'ُ', 'ي': 'ِ', 'ى': 'ِ' };
+  const OWN = /[ً-ْٓ۟۠]/u;           // своя огласовка, сукун, мадда или знак «не читается»
+  function naturalMadd(chars) {
+    const marksAfter = (i) => { let m = ''; for (let j = i + 1; j < chars.length && isMark(chars[j].c); j++) m += chars[j].c; return m; };
+    for (let i = 0; i < chars.length; i++) {
+      const { c, rules } = chars[i];
+      if (rules.some((r) => r.startsWith('madd'))) continue;
+      if (c === 'ٰ') { if (!marksAfter(i).includes('ٓ')) return true; continue; }
+      const need = LONG[c];
+      if (!need || isMark(c)) continue;
+      if (OWN.test(marksAfter(i))) continue;
+      let p = i - 1, before = '';
+      while (p >= 0 && isMark(chars[p].c)) before = chars[p--].c + before;
+      if (p >= 0 && before.includes(need)) return true;
+    }
+    return false;
+  }
 
   // text — аят; anns — [[номер правила, начало, конец]] в кодовых точках. Возвращает [{t, rules}].
   function segments(text, anns) {
@@ -145,7 +167,7 @@
   // Подставляем только при показе — сам текст Корана не меняется.
   const display = (t) => t.replace(/۟/g, '۠');
 
-  const api = { forFont, joinFix, display, RULE_IDS, RULES, PRIORITY, primary, segments, pageOf, juzOf, arabicNum, SURA_RU, suraOfPage, clampSize };
+  const api = { naturalMadd, forFont, joinFix, display, RULE_IDS, RULES, PRIORITY, primary, segments, pageOf, juzOf, arabicNum, SURA_RU, suraOfPage, clampSize };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.KalimaQuran = api;
 })(globalThis);

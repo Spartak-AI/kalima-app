@@ -259,9 +259,12 @@
     body.replaceChildren();
     const word = document.createElement('div'); word.className = 'word';
     const ids = [];
+    const chars = [];
     let ayah = '';
     for (const p of w.parts) {
       const s = document.createElement('span'); s.textContent = p.tn.data.slice(p.from, p.to);
+      const own = p.unit.nodeType === 1 ? p.unit.dataset.r.split(',') : [];
+      for (const c of s.textContent) if (c !== '‍') chars.push({ c, rules: own });
       if (p.unit.nodeType === 1) {
         s.style.color = p.unit.style.color;
         for (const id of p.unit.dataset.r.split(',')) if (!ids.includes(id)) ids.push(id);
@@ -271,6 +274,7 @@
     }
     if (!ayah) for (let n = w.parts[w.parts.length - 1].unit; n; n = n.nextSibling) if (n.classList?.contains('end')) { ayah = n.dataset.k; break; }
     body.append(word);
+    if (!ids.includes('madd_2') && Q.naturalMadd(chars)) ids.push('madd_tabii');
     ids.sort((a, b) => Q.PRIORITY.indexOf(a) - Q.PRIORITY.indexOf(b));
     if (!ids.length) {
       const none = document.createElement('p'); none.className = 'rnone';
