@@ -161,8 +161,11 @@
       if (blk.type === 'note') { const p = document.createElement('p'); p.className = 'mnote'; p.textContent = blk.text; return p; }
       const div = document.createElement('div');
       div.className = blk.type === 'head' ? 'head' : 'line';
-      // Ряд из одиночных букв (алфавит) — в одну строку на любом экране, плитки сжимаются.
-      if (blk.type === 'row' && blk.items.every((it) => [...it.t.replace(/[ً-ْٰ]/g, '')].length === 1)) div.classList.add('letters');
+      // Ряд: ▶ отдельной колонкой справа, плитки — в своём блоке, перенос строк ровно под первой.
+      // Одиночные буквы и короткие слоги — ровной сеткой из крупных плиток.
+      const blen = (it) => [...it.t.replace(/[ً-ْٰـ]/g, '')].length;
+      const kind = blk.type !== 'row' ? '' : blk.items.every((it) => blen(it) === 1) ? 'abc' : blk.items.every((it) => blen(it) <= 2) ? 'abc abc2' : 'words';
+      if (kind) div.classList.add('row');
       const els = blk.items.map((it) => tileFor(it, l));
       if (blk.type === 'row' && blk.items.length > 1) {
         const p = document.createElement('button');
@@ -170,7 +173,7 @@
         p.onclick = () => { audioCtx(); playLine(blk.items, l, els); };
         div.append(p);
       }
-      div.append(...els);
+      if (kind) { const g = document.createElement('div'); g.className = kind; g.append(...els); div.append(g); } else div.append(...els);
       return div;
     }));
     // Заранее подгружаем звуки урока, чтобы нажатие звучало сразу (и они легли в кэш для офлайна).
