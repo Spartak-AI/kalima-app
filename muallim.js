@@ -21,10 +21,19 @@
   let playing = null;
   let av = 1; // версия озвучки из book.json
   const url = (key) => `muallim/audio/${key}.mp3?v=${av}`;
+  // iPhone в беззвучном режиме глушит Web Audio; «playback» говорит Safari, что это звук по нажатию, как в плеере.
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { /* старый Safari */ }
   function audioCtx() {
     if (!ctx) { const C = window.AudioContext || window.webkitAudioContext; if (C) ctx = new C(); }
-    if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
+    // После ухода приложения в фон iPhone оставляет его «interrupted» или «suspended» — будим.
+    if (ctx && ctx.state !== 'running') ctx.resume().catch(() => {});
     return ctx;
+  }
+  // Ждём, пока Web Audio проснётся; не проснулся за 400 мс — играем через <audio>.
+  async function awake(c) {
+    if (c.state === 'running') return true;
+    await Promise.race([c.resume().catch(() => {}), new Promise((ok) => setTimeout(ok, 400))]);
+    return c.state === 'running';
   }
   function load(key) {
     if (!buffers.has(key)) {
@@ -40,7 +49,8 @@
   // Возвращает Promise, который выполнится, когда звук закончится.
   async function play(key) {
     stop();
-    const c = audioCtx();
+    let c = audioCtx();
+    if (c && !(await awake(c))) c = null;
     const buf = c ? await load(key) : null;
     return new Promise((done) => {
       if (buf) {
@@ -186,7 +196,8 @@
   $('toList').onclick = () => { location.hash = ''; };
   addEventListener('hashchange', route);
   // iPhone даёт включить звук только после касания — будим AudioContext на первое касание.
-  addEventListener('pointerdown', () => audioCtx(), { once: true });
+  addEventListener('pointerdown', () => audioCtx());
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && ctx) audioCtx(); });
 
   fetch('muallim/book.json').then((r) => r.json()).then((data) => {
     lessons = data.lessons || [];
