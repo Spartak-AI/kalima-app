@@ -38,8 +38,11 @@ h2 { margin: 4px 0 6px; font-size: 26px; line-height: 1.2; color: var(--em); }
 .lnote { margin: 0 0 16px; color: #45433c; font-size: 15px; }
 .mnote { margin: 18px 0 8px; font-weight: 600; color: var(--gold-ink); font-size: 15px; }
 
-.head, .line { display: flex; flex-wrap: wrap; gap: 8px; direction: rtl; margin: 0 0 8px; }
-.head { gap: 10px; margin-bottom: 16px; }
+.head, .line { direction: rtl; margin: 0 0 8px; }
+.head { margin-bottom: 4px; }
+.tiles { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.ln { display: flex; justify-content: center; gap: 8px; direction: rtl; }
+.ln .tile { flex: none; }
 .tile { min-width: 56px; padding: 6px 12px 10px; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); color: #1f2328;
   font-family: 'KFGQPC Hafs Book', 'Geeza Pro', 'Traditional Arabic', serif; font-size: 30px; line-height: 1.6; cursor: pointer;
   box-shadow: 0 1px 0 rgba(0, 0, 0, .03); transition: transform .08s ease, background-color .15s ease; touch-action: manipulation; }
@@ -47,14 +50,10 @@ h2 { margin: 4px 0 6px; font-size: 26px; line-height: 1.2; color: var(--em); }
 .tile:active { transform: scale(.96); }
 .tile.on { background: var(--em-soft); border-color: var(--em); }
 .tile.flagged { border-color: #d9822b; box-shadow: inset 0 0 0 1px #d9822b; }
-.line.row { flex-wrap: nowrap; align-items: flex-start; margin-bottom: 12px; }
-.line.row + .line.row { border-top: 1px solid var(--line); padding-top: 12px; }
-.line.row .playrow { align-self: flex-start; margin-top: 14px; }
-.line.row:has(.abc) .playrow { margin-top: 20px; }
-.words { flex: 1; display: flex; flex-wrap: wrap; gap: 8px; }
-.abc { flex: 1; display: grid; grid-template-columns: repeat(auto-fill, minmax(68px, 1fr)); gap: 8px; }
-.abc .tile { min-width: 0; padding: 4px 0 10px; font-size: 40px; }
-.abc2 .tile { font-size: 34px; }
+.line.row { position: relative; border-top: 1px solid var(--line); padding-top: 24px; margin: 24px 0 0; }
+.line.row .playrow { position: absolute; top: -17px; right: 0; box-shadow: 0 0 0 5px var(--milk); }
+.abc .tile { width: 58px; min-width: 0; padding: 4px 0 8px; font-size: 34px; }
+.abc2 .tile { width: 66px; font-size: 30px; }
 .playrow { flex: none; align-self: center; width: 34px; height: 34px; border: 0; border-radius: 50%; background: var(--em-soft); color: var(--em); font-size: 13px; cursor: pointer; }
 
 .lnav { display: flex; justify-content: space-between; margin-top: 24px; }

@@ -151,6 +151,30 @@
     b.onclick = () => tap(it, lesson, b);
     return b;
   }
+  // Раскладка плиток: наименьшее число строк, в которые ряд влезает по ширине; строки поровну (7 → 4+3), каждая по центру.
+  const GAP = 8;
+  function layoutRows() {
+    for (const g of document.querySelectorAll('#lbody .tiles')) {
+      const t = g._tiles; if (!t || !t.length) continue;
+      const one = document.createElement('div'); one.className = 'ln'; one.append(...t); g.replaceChildren(one);
+      const W = g.clientWidth, w = t.map((e) => e.offsetWidth), n = t.length;
+      let sizes = [n];
+      for (let L = 1; L <= n; L++) {
+        const base = Math.floor(n / L), extra = n % L;
+        sizes = Array.from({ length: L }, (_, k) => base + (k < extra ? 1 : 0));
+        let s = 0, ok = true;
+        for (const c of sizes) { const sum = w.slice(s, s + c).reduce((a, b) => a + b, 0) + GAP * (c - 1); s += c; if (sum > W) { ok = false; break; } }
+        if (ok) break;
+      }
+      if (sizes.length === 1) continue;
+      let s = 0;
+      g.replaceChildren(...sizes.map((c) => { const d = document.createElement('div'); d.className = 'ln'; d.append(...t.slice(s, s + c)); s += c; return d; }));
+    }
+  }
+  let rzf = 0;
+  addEventListener('resize', () => { cancelAnimationFrame(rzf); rzf = requestAnimationFrame(layoutRows); });
+  if (document.fonts) document.fonts.ready.then(layoutRows);
+
   function renderLesson(i) {
     const l = lessons[i];
     seq++; stop();
@@ -160,12 +184,11 @@
     $('lbody').replaceChildren(...l.blocks.map((blk) => {
       if (blk.type === 'note') { const p = document.createElement('p'); p.className = 'mnote'; p.textContent = blk.text; return p; }
       const div = document.createElement('div');
-      div.className = blk.type === 'head' ? 'head' : 'line';
-      // Ряд: ▶ отдельной колонкой справа, плитки — в своём блоке, перенос строк ровно под первой.
-      // Одиночные буквы и короткие слоги — ровной сеткой из крупных плиток.
+      div.className = blk.type === 'head' ? 'head' : 'line row';
+      // Плитки ряда идут по центру; если ряд не влезает в строку — делится на строки поровну (см. layoutRows).
+      // Одиночные буквы и короткие слоги — плитки одной ширины. ▶ стоит на линии-разделителе над рядом.
       const blen = (it) => [...it.t.replace(/[ً-ْٰـ]/g, '')].length;
-      const kind = blk.type !== 'row' ? '' : blk.items.every((it) => blen(it) === 1) ? 'abc' : blk.items.every((it) => blen(it) <= 2) ? 'abc abc2' : 'words';
-      if (kind) div.classList.add('row');
+      const kind = blk.type !== 'row' ? '' : blk.items.every((it) => blen(it) === 1) ? ' abc' : blk.items.every((it) => blen(it) <= 2) ? ' abc abc2' : '';
       const els = blk.items.map((it) => tileFor(it, l));
       if (blk.type === 'row' && blk.items.length > 1) {
         const p = document.createElement('button');
@@ -173,9 +196,10 @@
         p.onclick = () => { audioCtx(); playLine(blk.items, l, els); };
         div.append(p);
       }
-      if (kind) { const g = document.createElement('div'); g.className = kind; g.append(...els); div.append(g); } else div.append(...els);
+      const g = document.createElement('div'); g.className = 'tiles' + kind; g._tiles = els; div.append(g);
       return div;
     }));
+    layoutRows();
     // Заранее подгружаем звуки урока, чтобы нажатие звучало сразу (и они легли в кэш для офлайна).
     for (const blk of l.blocks) for (const it of blk.items || []) load(it.a);
     $('prev').disabled = i === 0;
