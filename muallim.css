@@ -1,10 +1,10 @@
 /* «Муаллим сани» на сайте Калимы. Цвета — из theme.css. */
-@font-face { font-family: 'Amiri Book'; src: url(fonts/amiri-regular.ttf) format('truetype'); font-display: swap; }
+@font-face { font-family: 'KFGQPC Hafs Book'; src: url(fonts/kfgqpc-hafs-book.ttf) format('truetype'); font-display: swap; }
 html, body { margin: 0; }
 body { font: 16px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; color: #1f2328; -webkit-tap-highlight-color: transparent; }
 .ms { max-width: 640px; margin: 0 auto; padding: calc(14px + env(safe-area-inset-top)) 16px calc(var(--tab-h) + env(safe-area-inset-bottom) + 96px); }
 .ms[hidden] { display: none; }
-.ar { font-family: 'Amiri Book', 'Geeza Pro', 'Traditional Arabic', serif; }
+.ar { font-family: 'KFGQPC Hafs Book', 'Geeza Pro', 'Traditional Arabic', serif; }
 .back { display: inline-block; padding: 6px 0; border: 0; background: none; color: var(--em); font: 500 16px system-ui, -apple-system, sans-serif; text-decoration: none; cursor: pointer; }
 h1 { margin: 6px 0 6px; font-size: 34px; line-height: 1.1; font-weight: 800; color: var(--em); letter-spacing: -.01em; }
 .sub { margin: 0 0 16px; color: #5d5a50; font-size: 15px; }
@@ -41,7 +41,7 @@ h2 { margin: 4px 0 6px; font-size: 26px; line-height: 1.2; color: var(--em); }
 .head, .line { display: flex; flex-wrap: wrap; gap: 8px; direction: rtl; margin: 0 0 8px; }
 .head { gap: 10px; margin-bottom: 16px; }
 .tile { min-width: 56px; padding: 6px 12px 10px; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); color: #1f2328;
-  font-family: 'Amiri Book', 'Geeza Pro', 'Traditional Arabic', serif; font-size: 30px; line-height: 1.6; cursor: pointer;
+  font-family: 'KFGQPC Hafs Book', 'Geeza Pro', 'Traditional Arabic', serif; font-size: 30px; line-height: 1.6; cursor: pointer;
   box-shadow: 0 1px 0 rgba(0, 0, 0, .03); transition: transform .08s ease, background-color .15s ease; touch-action: manipulation; }
 .head .tile { min-width: 78px; font-size: 44px; color: var(--em); background: #fff; border-color: #d9e5dc; }
 .tile:active { transform: scale(.96); }
