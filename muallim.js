@@ -19,7 +19,8 @@
   let ctx = null;
   const buffers = new Map(); // ключ → Promise<AudioBuffer|null>
   let playing = null;
-  const url = (key) => `muallim/audio/${key}.mp3`;
+  let av = 1; // версия озвучки из book.json
+  const url = (key) => `muallim/audio/${key}.mp3?v=${av}`;
   function audioCtx() {
     if (!ctx) { const C = window.AudioContext || window.webkitAudioContext; if (C) ctx = new C(); }
     if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
@@ -189,6 +190,7 @@
 
   fetch('muallim/book.json').then((r) => r.json()).then((data) => {
     lessons = data.lessons || [];
+    av = data.av || 1;
     route();
   }).catch(() => toast('Не удалось загрузить уроки — проверьте интернет.'));
 })();
