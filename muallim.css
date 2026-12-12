@@ -47,6 +47,8 @@ h2 { margin: 4px 0 6px; font-size: 26px; line-height: 1.2; color: var(--em); }
 .tile:active { transform: scale(.96); }
 .tile.on { background: var(--em-soft); border-color: var(--em); }
 .tile.flagged { border-color: #d9822b; box-shadow: inset 0 0 0 1px #d9822b; }
+.line.letters { flex-wrap: nowrap; gap: 5px; }
+.line.letters .tile { flex: 1 1 0; min-width: 0; max-width: 56px; padding: 6px 0 10px; }
 .playrow { flex: none; align-self: center; width: 34px; height: 34px; border: 0; border-radius: 50%; background: var(--em-soft); color: var(--em); font-size: 13px; cursor: pointer; }
 
 .lnav { display: flex; justify-content: space-between; margin-top: 24px; }

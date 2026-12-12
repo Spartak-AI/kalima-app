@@ -161,6 +161,8 @@
       if (blk.type === 'note') { const p = document.createElement('p'); p.className = 'mnote'; p.textContent = blk.text; return p; }
       const div = document.createElement('div');
       div.className = blk.type === 'head' ? 'head' : 'line';
+      // Ряд из одиночных букв (алфавит) — в одну строку на любом экране, плитки сжимаются.
+      if (blk.type === 'row' && blk.items.every((it) => [...it.t.replace(/[ً-ْٰ]/g, '')].length === 1)) div.classList.add('letters');
       const els = blk.items.map((it) => tileFor(it, l));
       if (blk.type === 'row' && blk.items.length > 1) {
         const p = document.createElement('button');
