@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6f3ea">
+<title>Муаллим сани — Калима</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="muallim.css">
+</head>
+<body>
+  <main id="list" class="ms">
+    <a class="back" href="read.html">‹ Книги</a>
+    <h1>Муаллим сани</h1>
+    <p class="sub">Азбука чтения Корана: буквы, слоги, мадд, ташдид, танвин. Нажмите на слог или слово — услышите, как читать.</p>
+    <button id="continue" class="cont" hidden></button>
+    <section id="flags" class="flags" hidden>
+      <b>Отмечено ошибок: <span id="flagCount">0</span></b>
+      <p>Скопируйте список и пришлите его в чат — исправлю озвучку или текст.</p>
+      <div class="row"><button id="copyFlags" class="pill">Скопировать список</button><button id="clearFlags" class="link">Очистить</button></div>
+    </section>
+    <ol id="lessons" class="lessons"></ol>
+    <p class="foot">Порядок уроков — по книге «Муаллим сани» (Ахмад Хади Максуди). Пояснения и озвучка — Калима.</p>
+  </main>
+
+  <main id="lesson" class="ms" hidden>
+    <header class="lhead">
+      <button id="toList" class="back">‹ Уроки</button>
+      <span id="lnum" class="lnum"></span>
+    </header>
+    <h2 id="ltitle"></h2>
+    <p id="lnote" class="lnote"></p>
+    <div id="lbody"></div>
+    <nav class="lnav">
+      <button id="prev" class="pill light">‹ Назад</button>
+      <button id="next" class="pill">Дальше ›</button>
+    </nav>
+  </main>
+
+  <div id="now" class="now" hidden>
+    <span id="nowText" class="ar" dir="rtl" lang="ar"></span>
+    <button id="again" class="nbtn" title="Ещё раз">↻</button>
+    <button id="flag" class="nbtn flagbtn" title="Плохой звук или ошибка">⚑ ошибка</button>
+  </div>
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="muallim.js"></script>
+  <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});</script>
+  <script src="tabbar.js"></script>
+</body>
+</html>

@@ -1,9 +1,9 @@
 // Калима: оболочка приложения работает из кэша, данные — всегда с сервера.
-const VERSION = 'kalima-1796844508080';
+const VERSION = 'kalima-1797068306767';
 importScripts('books-db.js');
 const SHELL = ['./', 'index.html', 'cards.css', 'login.css', 'web-api.js', 'login.js', 'cards-core.js', 'cards.js',
   'manifest.webmanifest', 'read.html', 'read.css', 'read.js', 'books-db.js', 'ops-core.js', 'content.js',
-  'reader.js', 'reader.css', 'quran.html', 'quran.css', 'quran.js', 'quran-core.js', 'theme.css', 'tabbar.js',
+  'reader.js', 'reader.css', 'quran.html', 'quran.css', 'quran.js', 'quran-core.js', 'theme.css', 'tabbar.js', 'muallim.html', 'muallim.css', 'muallim.js', 'muallim/book.json',
   'quran/meta.json', 'fonts/kfgqpc-hafs.ttf', 'icons/icon-192.png', 'icons/apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {
@@ -22,8 +22,12 @@ self.addEventListener('fetch', (e) => {
   }
   if (e.request.method !== 'GET' || url.origin !== location.origin) return;
   // Шрифт не меняется: отдаём из кэша сразу (быстро и без сбоев сети), сеть — только если его там нет.
-  if (url.pathname.includes('/fonts/')) {
-    e.respondWith(caches.match(e.request, { ignoreSearch: true }).then((r) => r || fetch(e.request)));
+  // Звуки «Муаллима» тоже не меняются (новый звук = новое имя файла).
+  if (url.pathname.includes('/fonts/') || url.pathname.includes('/muallim/audio/')) {
+    e.respondWith(caches.match(e.request, { ignoreSearch: true }).then((r) => r || fetch(e.request).then((res) => {
+      if (res.ok) { const copy = res.clone(); caches.open(VERSION).then((c) => c.put(e.request, copy)); }
+      return res;
+    })));
     return;
   }
   // no-cache: браузер всегда спрашивает сервер, нет ли новой версии (иначе телефон до 10 минут держит старые файлы).

@@ -89,3 +89,13 @@ body.has-tabbar .lib::before { content: 'Читать'; display: block; margin: 
 /* В «Коране» стрелка «назад» не нужна — есть нижняя панель */
 body.has-tabbar .qbtn.back { display: none; }
 body.has-tabbar #qbar { padding-left: 10px; }
+
+/* ---------- «Читать»: книга «Муаллим сани» первой ---------- */
+.msBook { display: flex; align-items: center; gap: 14px; margin: 0 0 18px; padding: 16px; border-radius: 20px; text-decoration: none;
+  background: var(--em); color: #fff; box-shadow: 0 8px 22px rgba(31, 74, 56, .2); }
+.msBook .msG { flex: none; width: 64px; height: 64px; border-radius: 16px; display: grid; place-items: center; background: rgba(255, 255, 255, .12);
+  color: var(--gold); font: 26px/1 'Geeza Pro', 'Traditional Arabic', serif; }
+.msBook .msT { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.msBook b { font-size: 18px; }
+.msBook small { font-size: 13px; opacity: .82; line-height: 1.3; }
+.msBook .msGo { font-size: 26px; opacity: .8; }

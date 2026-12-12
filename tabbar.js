@@ -12,7 +12,7 @@
     ['read', 'Читать', 'read.html'],
     ['quran', 'Коран', 'quran.html'],
   ];
-  const page = /quran\.html/.test(location.pathname) ? 'quran' : /read\.html/.test(location.pathname) ? 'read' : 'cards';
+  const page = /quran\.html/.test(location.pathname) ? 'quran' : /(read|muallim)\.html/.test(location.pathname) ? 'read' : 'cards';
   const nav = document.createElement('nav');
   nav.className = 'tabbar';
   for (const [id, label, href] of items) {

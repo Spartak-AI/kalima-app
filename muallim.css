@@ -1,0 +1,63 @@
+/* «Муаллим сани» на сайте Калимы. Цвета — из theme.css. */
+@font-face { font-family: 'KFGQPC Hafs'; src: url(fonts/kfgqpc-hafs.ttf) format('truetype'); font-display: swap; }
+html, body { margin: 0; }
+body { font: 16px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; color: #1f2328; -webkit-tap-highlight-color: transparent; }
+.ms { max-width: 640px; margin: 0 auto; padding: calc(14px + env(safe-area-inset-top)) 16px calc(var(--tab-h) + env(safe-area-inset-bottom) + 96px); }
+.ms[hidden] { display: none; }
+.ar { font-family: 'KFGQPC Hafs', 'Geeza Pro', 'Traditional Arabic', serif; }
+.back { display: inline-block; padding: 6px 0; border: 0; background: none; color: var(--em); font: 500 16px system-ui, -apple-system, sans-serif; text-decoration: none; cursor: pointer; }
+h1 { margin: 6px 0 6px; font-size: 34px; line-height: 1.1; font-weight: 800; color: var(--em); letter-spacing: -.01em; }
+.sub { margin: 0 0 16px; color: #5d5a50; font-size: 15px; }
+.pill { border: 0; border-radius: 999px; padding: 11px 18px; background: var(--em); color: #fff; font: 600 15px system-ui, -apple-system, sans-serif; cursor: pointer; }
+.pill.light { background: var(--em-soft); color: var(--em); }
+.pill:disabled { opacity: .35; }
+.link { border: 0; background: none; color: var(--em); font: 500 15px system-ui, -apple-system, sans-serif; cursor: pointer; }
+
+.cont { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 14px; padding: 16px 18px;
+  border: 0; border-radius: 20px; background: var(--em); color: #fff; text-align: left; font: 600 16px system-ui, -apple-system, sans-serif;
+  box-shadow: 0 8px 22px rgba(31, 74, 56, .2); cursor: pointer; }
+.cont small { display: block; font-weight: 400; opacity: .8; font-size: 13px; }
+.cont[hidden] { display: none; }
+.flags { margin: 0 0 14px; padding: 14px 16px; border-radius: 18px; background: #fff4e5; border: 1px solid #f0d9b5; }
+.flags p { margin: 4px 0 10px; font-size: 14px; color: #6b5a3a; }
+.flags .row { display: flex; gap: 14px; align-items: center; direction: ltr; }
+.flags[hidden] { display: none; }
+
+.lessons { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.lessons button { width: 100%; display: flex; align-items: center; gap: 14px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 16px;
+  background: var(--paper); color: inherit; text-align: left; font: inherit; cursor: pointer; }
+.lessons .n { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--em-soft); color: var(--em); font-size: 13px; font-weight: 700; }
+.lessons .seen .n { background: var(--em); color: #fff; }
+.lessons .t { flex: 1; min-width: 0; font-weight: 600; }
+.lessons .g { flex: none; font-size: 26px; line-height: 1; color: var(--em); }
+.foot { margin-top: 22px; font-size: 12px; color: #8d8a7f; }
+
+.lhead { display: flex; justify-content: space-between; align-items: center; }
+.lnum { color: #8d8a7f; font-size: 14px; }
+h2 { margin: 4px 0 6px; font-size: 26px; line-height: 1.2; color: var(--em); }
+.lnote { margin: 0 0 16px; color: #45433c; font-size: 15px; }
+.mnote { margin: 18px 0 8px; font-weight: 600; color: var(--gold-ink); font-size: 15px; }
+
+.head, .line { display: flex; flex-wrap: wrap; gap: 8px; direction: rtl; margin: 0 0 8px; }
+.head { gap: 10px; margin-bottom: 16px; }
+.tile { min-width: 56px; padding: 6px 12px 10px; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); color: #1f2328;
+  font-family: 'KFGQPC Hafs', 'Geeza Pro', 'Traditional Arabic', serif; font-size: 30px; line-height: 1.6; cursor: pointer;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, .03); transition: transform .08s ease, background-color .15s ease; touch-action: manipulation; }
+.head .tile { min-width: 78px; font-size: 44px; color: var(--em); background: #fff; border-color: #d9e5dc; }
+.tile:active { transform: scale(.96); }
+.tile.on { background: var(--em-soft); border-color: var(--em); }
+.tile.flagged { border-color: #d9822b; box-shadow: inset 0 0 0 1px #d9822b; }
+.playrow { flex: none; align-self: center; width: 34px; height: 34px; border: 0; border-radius: 50%; background: var(--em-soft); color: var(--em); font-size: 13px; cursor: pointer; }
+
+.lnav { display: flex; justify-content: space-between; margin-top: 24px; }
+
+.now { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(var(--tab-h) + env(safe-area-inset-bottom) + 10px); z-index: 11;
+  display: flex; align-items: center; gap: 8px; padding: 6px 8px 6px 16px; max-width: calc(100% - 24px); box-sizing: border-box;
+  background: #fff; border: 1px solid var(--line); border-radius: 999px; box-shadow: 0 8px 24px rgba(0, 0, 0, .12); }
+.now[hidden] { display: none; }
+.now .ar { font-size: 26px; line-height: 1.5; color: var(--em); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nbtn { flex: none; border: 0; border-radius: 999px; padding: 8px 12px; background: var(--em-soft); color: var(--em); font: 600 14px system-ui, -apple-system, sans-serif; cursor: pointer; }
+.flagbtn.on { background: #d9822b; color: #fff; }
+.toast { position: fixed; left: 50%; transform: translateX(-50%); top: calc(14px + env(safe-area-inset-top)); z-index: 20; padding: 10px 16px;
+  border-radius: 12px; background: #1f2328; color: #fff; font-size: 14px; max-width: 90%; }
+.toast[hidden] { display: none; }
