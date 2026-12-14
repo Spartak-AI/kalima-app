@@ -1,0 +1,52 @@
+/* Калима: утренние и вечерние азкары (стеклянный стиль, body.glass) */
+@font-face { font-family: 'KFGQPC Hafs Book'; src: url(fonts/kfgqpc-hafs-book.ttf) format('truetype'); font-display: swap; }
+.zk { max-width: 600px; margin: 0 auto; padding: calc(14px + env(safe-area-inset-top)) 16px calc(110px + env(safe-area-inset-bottom)); box-sizing: border-box; }
+.zkHead { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+.zkHead h1 { margin: 0; font-size: 30px; line-height: 1.1; font-weight: 800; letter-spacing: -.025em; color: var(--ink); }
+.zkBack { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; text-decoration: none; font-size: 28px; line-height: 1; color: var(--em); padding-bottom: 3px; box-sizing: border-box;
+  background: var(--glass); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); border: 1px solid var(--edge); box-shadow: var(--lift); }
+
+/* Утро / Вечер */
+.zkSeg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 999px;
+  background: var(--glass); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); border: 1px solid var(--edge); box-shadow: var(--lift); }
+.zkSeg button { border: 0; border-radius: 999px; padding: 10px; background: transparent; font: inherit; font-size: 16px; font-weight: 600; color: var(--em); cursor: pointer; }
+.zkSeg button.on { background: var(--em); color: #fff; box-shadow: 0 8px 18px -8px rgba(31, 74, 56, .8); }
+
+.zkProg { margin: 14px 4px 10px; }
+.zkProg .line { font-size: 15px; color: var(--muted); margin-bottom: 7px; }
+.zkProg .bar { height: 6px; border-radius: 3px; background: rgba(255, 255, 255, .55); overflow: hidden; }
+.zkProg .bar i { display: block; height: 100%; background: var(--em); border-radius: 3px; transition: width .4s ease; }
+
+/* Показать транскрипцию / перевод */
+.zkShow { display: flex; gap: 8px; margin: 0 0 14px; }
+.zkShow button { border: 1px solid var(--edge); border-radius: 999px; padding: 7px 14px; background: rgba(255, 255, 255, .35); font: inherit; font-size: 14px; color: var(--muted); cursor: pointer; }
+.zkShow button.on { background: var(--glass-strong); color: var(--em); font-weight: 600; }
+.zkShow button::before { content: '○ '; }
+.zkShow button.on::before { content: '● '; }
+
+/* Карточка зикра */
+.zkCard { margin: 0 0 14px; padding: 16px 16px 12px; border-radius: 24px; scroll-margin-top: 14px;
+  background: rgba(255, 255, 255, .62); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); border: 1px solid var(--edge); box-shadow: var(--lift);
+  transition: opacity .3s; }
+.zkCard.done { opacity: .6; }
+.cHead { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
+.cTitle { font-size: 16px; color: var(--ink); }
+.cHead .times { margin-left: auto; flex: none; font-size: 13px; font-weight: 600; color: var(--em); background: rgba(31, 74, 56, .09); padding: 4px 10px; border-radius: 999px; }
+.pTitle { margin: 10px 0 0; font-size: 14px; font-weight: 600; color: var(--muted); }
+.zkCard .ar { margin: 8px 0 10px; font-family: 'KFGQPC Hafs Book', 'Geeza Pro', 'Traditional Arabic', serif; font-size: 25px; line-height: 2.05; color: #10201a; text-align: right; }
+.zkCard .ar .pn { font-family: 'Geeza Pro', 'Segoe UI', 'Arial', sans-serif; font-size: .8em; color: #6b7a72; }
+.zkCard .tr { margin: 0 0 8px; font-size: 15px; line-height: 1.5; font-style: italic; color: #2f4a3e; }
+.zkCard .ru { margin: 0 0 8px; font-size: 15px; line-height: 1.5; color: var(--ink); }
+.cFoot { display: flex; align-items: center; gap: 10px; margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(31, 74, 56, .1); }
+.cFoot .src { flex: 1; min-width: 0; font-size: 12px; color: var(--muted); }
+.cFoot .play { flex: none; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--edge); background: var(--glass-strong); color: var(--em); display: grid; place-items: center; cursor: pointer; padding: 0; }
+.cFoot .play svg { width: 20px; height: 20px; fill: currentColor; }
+.cFoot .play.on { background: var(--em); color: #fff; }
+.cFoot .cnt { flex: none; min-width: 96px; height: 44px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--em); color: #fff; font: inherit; font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; box-shadow: 0 8px 18px -8px rgba(31, 74, 56, .8); }
+.zkCard.done .cnt { background: rgba(31, 74, 56, .12); color: var(--em); box-shadow: none; }
+.cFoot .cnt svg { width: 18px; height: 18px; }
+
+.zkNote { margin: 18px 6px; font-size: 13px; line-height: 1.5; color: var(--muted); }
+#toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(90px + env(safe-area-inset-bottom)); z-index: 30; background: #1f2328; color: #fff; padding: 10px 16px; border-radius: 12px; font-size: 15px; max-width: 86vw; }
+#toast[hidden] { display: none; }

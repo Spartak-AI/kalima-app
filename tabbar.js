@@ -12,7 +12,7 @@
     ['read', 'Читать', 'read.html'],
     ['quran', 'Коран', 'quran.html'],
   ];
-  const page = /(home|home-glass|namaz)\.html/.test(location.pathname) ? 'home' : /quran\.html/.test(location.pathname) ? 'quran' : /(read|muallim)\.html/.test(location.pathname) ? 'read' : 'cards';
+  const page = /(home|home-glass|namaz|azkar)\.html/.test(location.pathname) ? 'home' : /quran\.html/.test(location.pathname) ? 'quran' : /(read|muallim)\.html/.test(location.pathname) ? 'read' : 'cards';
   // Стеклянный вариант: плавающая капсула с иконками Phosphor (icons.js).
   const PILL = document.body.classList.contains('glass') && window.KalimaIcons;
   const PH = { home: 'house', words: 'cards', read: 'book-open-text', quran: 'moon-stars' };

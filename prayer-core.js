@@ -93,5 +93,24 @@
     return { date: z, times: times(z.y, z.m, z.d, { ...s, tz: z.offset }) };
   }
 
-  root.KalimaPrayer = { METHODS, NAMES, ORDER, times, hhmm, zoned, forDay };
+  // Азкары: утренние (t 'm') с фаджра до асра, вечерние ('e') с асра до фаджра.
+  // ymd - день, к которому относится прогресс: после полуночи до фаджра это ещё вечер прошлого дня.
+  // Без города - по часам телефона (утро 04:00-15:00).
+  function azkarPart(s, date = new Date()) {
+    const pad = (n) => String(n).padStart(2, '0');
+    let evening, early, y, m, d;
+    if (s && s.tz) {
+      const { date: z, times: t } = forDay(s, date);
+      evening = z.min >= t.asr || z.min < t.fajr; early = z.min < t.fajr;
+      ({ y, m, d } = z);
+    } else {
+      const h = date.getHours();
+      evening = h >= 15 || h < 4; early = h < 4;
+      y = date.getFullYear(); m = date.getMonth() + 1; d = date.getDate();
+    }
+    if (evening && early) { const p = new Date(Date.UTC(y, m - 1, d - 1)); y = p.getUTCFullYear(); m = p.getUTCMonth() + 1; d = p.getUTCDate(); }
+    return { t: evening ? 'e' : 'm', ymd: `${y}-${pad(m)}-${pad(d)}` };
+  }
+
+  root.KalimaPrayer = { METHODS, NAMES, ORDER, times, hhmm, zoned, forDay, azkarPart };
 })(typeof self !== 'undefined' ? self : globalThis);

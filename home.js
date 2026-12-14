@@ -118,6 +118,25 @@
     box.append(el('h2', 'sec', 'Продолжить'), el('div', 'card list', ...rows));
   }
 
+  // ---------- Азкары: утренние или вечерние по времени, с прогрессом за сегодня ----------
+  let azkarData = null;
+  async function azkar() {
+    const box = $('azkar');
+    try { azkarData = azkarData || await (await fetch('azkar/azkar.json')).json(); } catch { box.innerHTML = ''; return; }
+    let p; try { p = P.azkarPart(LS('kalima-prayer', null)); } catch { p = P.azkarPart(null); }
+    const list = azkarData.items.filter((it) => it.when === 'both' || it.when === p.t);
+    const counts = LS(`azkar:${p.ymd}:${p.t}`, {});
+    const done = list.filter((it) => (counts[it.id] || 0) >= it.n).length;
+    const pct = Math.round((done / list.length) * 100);
+    const bar = el('div', 'prog', el('i')); bar.firstChild.style.width = `${pct}%`;
+    const name = p.t === 'm' ? 'Утренние азкары' : 'Вечерние азкары';
+    const sub = done === list.length ? 'Прочитаны. Да примет Аллах!' : done ? `Прочитано ${done} из ${list.length}` : `${list.length} ${plural(list.length, 'зикр', 'зикра', 'зикров')} · арабский, перевод и звук`;
+    const r = el('a', 'cRow', svg(ICON.quran, p.t === 'm' ? 'sun-horizon' : 'moon-stars', true),
+      el('div', 'txt', el('b', '', name), el('span', '', sub), done ? bar : null), GLASS ? svg('', 'caret-right') : el('span', 'go', '›'));
+    r.href = `azkar.html?t=${p.t}`;
+    box.innerHTML = ''; box.append(el('div', 'card list', r));
+  }
+
   // ---------- Слова на сегодня ----------
   function words() {
     const box = $('words'); box.innerHTML = '';
@@ -164,7 +183,7 @@
   if (GLASS) for (const e of document.querySelectorAll('[data-ic]')) e.innerHTML = KalimaIcons.svg(e.dataset.ic, e.hasAttribute('data-fill'));
   if (GLASS && $('me')) { $('me').title = signedIn ? 'Аккаунт' : 'Войти по почте'; $('me').firstElementChild.innerHTML = KalimaIcons.svg(signedIn ? 'user-circle' : 'sign-in'); }
 
-  function render() { dateLine(); prayer(); tiles(); cont(); words(); foot(); }
+  function render() { dateLine(); prayer(); azkar(); tiles(); cont(); words(); foot(); }
   render(); ayah();
   setInterval(prayer, 30000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) render(); });
