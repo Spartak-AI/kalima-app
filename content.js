@@ -1,4 +1,4 @@
-// Калима — скрипт страницы: ловит нажатие на арабское слово или выделение и показывает окошко.
+// Kalima - скрипт страницы: ловит нажатие на арабское слово или выделение и показывает окошко.
 (() => {
   if (window.__kalimaLoaded) return;
   window.__kalimaLoaded = true;
@@ -19,7 +19,7 @@
 
   const SKIP_TAGS = new Set(['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEXTAREA', 'INPUT', 'SELECT', 'RT', 'RP', 'svg']);
 
-  // Расширение и сайт Калимы дают одинаковый «транспорт»; на самом сайте Калимы окошко ведёт сайт, не расширение.
+  // Расширение и сайт Kalima дают одинаковый «транспорт»; на самом сайте Kalima окошко ведёт сайт, не расширение.
   const T = window.KalimaTransport;
   if (!T || (T.kind === 'ext' && document.querySelector('meta[name="kalima-site"]'))) return;
 
@@ -570,7 +570,7 @@
       paint();
       const login = LOGIN_CODES.includes(res?.code);
       top?.after(h('div', { class: 'starmsg' }, res?.error || 'Не удалось сохранить карточку.',
-        login ? h('button', { class: 'login', onclick: () => ask({ type: 'openOptions' }) }, 'Войти в Калиму') : null));
+        login ? h('button', { class: 'login', onclick: () => ask({ type: 'openOptions' }) }, 'Войти в Kalima') : null));
       place();
     });
     return btn;
@@ -584,8 +584,8 @@
     const login = LOGIN_CODES.includes(code);
     return [header(arabic), h('div', { class: 'err' }, message),
       login
-        ? h('button', { class: 'login', onclick: () => ask({ type: 'openOptions' }) }, 'Войти в Калиму')
-        : h('div', { class: 'small muted', style: 'margin-top:6px' }, 'Настройки: значок Калимы на панели браузера → «Настройки» (справа вверху).')];
+        ? h('button', { class: 'login', onclick: () => ask({ type: 'openOptions' }) }, 'Войти в Kalima')
+        : h('div', { class: 'small muted', style: 'margin-top:6px' }, 'Настройки: значок Kalima на панели браузера → «Настройки» (справа вверху).')];
   }
 
   function wordView(d, sentence = '') {

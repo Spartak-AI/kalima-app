@@ -1,4 +1,4 @@
-// Калима на сайте (телефон): вход по коду из письма и запросы к серверу.
+// Kalima на сайте (телефон): вход по коду из письма и запросы к серверу.
 // Тот же интерфейс, что у transport-ext.js в расширении: страница карточек не знает, где она работает.
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
@@ -18,7 +18,7 @@
   const API = `${SUPABASE_URL}/functions/v1/kalima`;
   const SESSION = 'kalimaSession';
   const LOGIN_CODES = ['signed_out', 'device_removed', 'no_access', 'expired'];
-  const NO_NET = 'Нет связи с сервером Калимы. Проверьте интернет.';
+  const NO_NET = 'Нет связи с сервером Kalima. Проверьте интернет.';
 
   class UserError extends Error {
     constructor(message, code = '') { super(message); this.code = code; }
@@ -28,7 +28,7 @@
     const msg = data?.msg || data?.message || data?.error_description || '';
     const code = data?.error_code || data?.code || '';
     if (/доступ не открыт/i.test(msg) || /hook/i.test(code) || /hook/i.test(msg)) {
-      return 'Для этой почты доступ не открыт. Напишите владельцу Калимы.';
+      return 'Для этой почты доступ не открыт. Напишите владельцу Kalima.';
     }
     if (code === 'otp_expired' || /expired|invalid/i.test(msg)) return 'Код неверный или устарел. Запросите новый.';
     if (status === 429 || /rate_limit/.test(code)) return 'Слишком часто. Подождите минуту и попробуйте снова.';
@@ -67,7 +67,7 @@
     let refreshing = null;
     async function accessToken() {
       const s = readSession();
-      if (!s) throw new UserError('Войдите в Калиму по почте.', 'signed_out');
+      if (!s) throw new UserError('Войдите в Kalima по почте.', 'signed_out');
       if (s.expires_at - now() > 60_000) return s.access_token;
       refreshing ??= (async () => {
         const r = await authFetch('token?grant_type=refresh_token', { refresh_token: s.refresh_token });
@@ -94,7 +94,7 @@
       if (data?.ok) return data.data;
       const code = data?.code || '';
       if (LOGIN_CODES.includes(code)) clearSession();
-      throw new UserError(data?.error || `Сервер Калимы не ответил (${res.status}). Попробуйте ещё раз.`, code);
+      throw new UserError(data?.error || `Сервер Kalima не ответил (${res.status}). Попробуйте ещё раз.`, code);
     }
 
     // Хранилище для кэша и «что уже сохранено» — localStorage (на телефоне его хватает: там только текст).

@@ -1,4 +1,4 @@
-// Калима — страница «Карточки»: коллекции, корни, повторение (Карточки / Тест / Написать).
+// Kalima - страница «Карточки»: коллекции, корни, повторение (Карточки / Тест / Написать).
 const C = KalimaCards;
 const LOGIN_CODES = ['signed_out', 'device_removed', 'no_access', 'expired'];
 const KEYBOARD = 'ا ب ت ث ج ح خ د ذ ر ز س ش ص ض ط ظ ع غ ف ق ك ل م ن ه و ي ة ى ء أ إ آ ؤ ئ'.split(' ');
@@ -139,7 +139,7 @@ function loginView(e) {
   return h('div', { class: 'review' }, h('div', { class: 'panel', style: 'text-align:center' },
     h('p', {}, e.message || 'Ошибка.'),
     login
-      ? h('button', { class: 'primary', onclick: () => send({ type: 'openOptions' }).catch(() => {}) }, 'Войти в Калиму')
+      ? h('button', { class: 'primary', onclick: () => send({ type: 'openOptions' }).catch(() => {}) }, 'Войти в Kalima')
       : h('button', { onclick: load }, 'Попробовать ещё раз'),
     login ? h('p', { class: 'hint' }, 'После входа обновите эту страницу.') : null));
 }
@@ -217,7 +217,7 @@ function homeView() {
   const n = dueCount();
   const today = !state.cards.length
     ? h('div', { class: 'hToday' }, h('div', { class: 'cap' }, 'Начало'),
-      h('p', { class: 'note' }, 'Карточек пока нет. Сохраняйте слова в расширении Калима или в разделе «Читать» — они появятся здесь.'))
+      h('p', { class: 'note' }, 'Карточек пока нет. Сохраняйте слова в расширении Kalima или в разделе «Читать» — они появятся здесь.'))
     : n
       ? h('div', { class: 'hToday' }, h('div', { class: 'cap' }, 'На сегодня'),
         h('div', { class: 'big' }, h('span', { class: 'num' }, String(n)), h('span', { class: 'lbl' }, `${plural(n, 'слово', 'слова', 'слов')} для повторения`)),
@@ -235,7 +235,7 @@ function homeView() {
   const noneN = count((c) => !c.collection_id);
   return h('div', { class: 'home' },
     h('header', { class: 'hHead' },
-      h('div', {}, h('div', { class: 'hi' }, greeting()), h('h1', {}, 'Калима')),
+      h('div', {}, h('div', { class: 'hi' }, greeting()), h('h1', {}, 'Kalima')),
       h('span', { class: 'ar logo' }, 'كَلِمَة')),
     prayerCard(),
     today,
@@ -298,7 +298,7 @@ function shelfView() {
   return h('div', { class: 'words shelf' },
     h('header', { class: 'wHead' }, h('h1', {}, 'Слова'),
       state.cards.length ? h('button', { class: 'wPlay', onclick: () => openSetup({ scope: 'all' }) }, due ? `Повторить · ${due}` : 'Повторить') : null),
-    !state.cards.length ? h('div', { class: 'empty' }, 'Слов пока нет. Сохраняйте слова в разделе «Читать» или в расширении Калима - они появятся здесь по книгам.') : [
+    !state.cards.length ? h('div', { class: 'empty' }, 'Слов пока нет. Сохраняйте слова в разделе «Читать» или в расширении Kalima - они появятся здесь по книгам.') : [
       h('div', { class: 'books' },
         cols.map((c) => book(c.id, c.name, (x) => x.collection_id === c.id)),
         book('none', 'Прочее', (x) => !x.collection_id)),

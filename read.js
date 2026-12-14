@@ -1,4 +1,4 @@
-// Калима на сайте: «Читать» — книги на телефоне (PDF и вставленный текст). Разбор слов делает content.js.
+// Kalima на сайте: «Читать» — книги на телефоне (PDF и вставленный текст). Разбор слов делает content.js.
 (function () {
   const T = window.KalimaTransport, Books = window.KalimaBooks;
   const $ = (id) => document.getElementById(id);
@@ -54,7 +54,7 @@
     document.body.classList.remove('reading', 'text-mode');
     $('empty').classList.remove('hidden');
     $('textView').hidden = true;
-    document.title = 'Калима — читать';
+    document.title = 'Kalima - читать';
     renderList();
   }
 
@@ -68,7 +68,7 @@
       $('empty').classList.add('hidden');
       $('ocrToggle').hidden = true;
       $('name').textContent = book.name;
-      document.title = `${book.name} — Калима`;
+      document.title = `${book.name} - Kalima`;
       const view = $('textView');
       view.replaceChildren(...book.data.split(/\n\s*\n|\r?\n/).filter((s) => s.trim()).map((s) => {
         const p = document.createElement('p'); p.textContent = s.trim(); return p;
@@ -96,7 +96,7 @@
     try {
       const isPdf = /pdf$/i.test(file.type) || /\.pdf$/i.test(file.name);
       const isText = /^text\//i.test(file.type) || /\.txt$/i.test(file.name);
-      if (!isPdf && !isText) return toast('Калима открывает PDF и текстовые файлы (.txt).');
+      if (!isPdf && !isText) return toast('Kalima открывает PDF и текстовые файлы (.txt).');
       const book = await Books.add(isPdf
         ? { name: file.name.replace(/\.pdf$/i, ''), kind: 'pdf', data: file }
         : { name: file.name.replace(/\.txt$/i, ''), kind: 'text', data: await file.text() });
@@ -122,7 +122,7 @@
     go(book.id);
   };
 
-  // «Поделиться → Калима»: service worker уже положил файл в книги — открываем самую свежую.
+  // «Поделиться → Kalima»: service worker уже положил файл в книги — открываем самую свежую.
   if (new URLSearchParams(location.search).has('shared')) {
     Books.list().then(([last]) => {
       if (last) { history.replaceState(null, '', `?book=${last.id}`); openBook(last.id); }

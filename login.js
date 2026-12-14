@@ -1,4 +1,4 @@
-// Калима на сайте: экран входа по коду из письма. После входа страница перезагружается и грузит карточки.
+// Kalima на сайте: экран входа по коду из письма. После входа страница перезагружается и грузит карточки.
 (function () {
   const api = window.KalimaTransport;
   const $ = (id) => document.getElementById(id);
@@ -33,7 +33,7 @@
   });
   $('back').addEventListener('click', () => { $('codeForm').hidden = true; $('emailForm').hidden = false; $('code').value = ''; error(''); });
   $('signOut').addEventListener('click', () => {
-    if (!confirm('Выйти из Калимы на этом устройстве?')) return;
+    if (!confirm('Выйти из Kalima на этом устройстве?')) return;
     api.signOut(); location.reload();
   });
 

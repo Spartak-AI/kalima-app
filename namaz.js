@@ -1,4 +1,4 @@
-// Калима: страница «Время намаза». Работает без входа; уведомления - через сервер (функция namaz).
+// Kalima: страница «Время намаза». Работает без входа; уведомления - через сервер (функция namaz).
 (function () {
   const P = window.KalimaPrayer;
   const SUPABASE_URL = 'https://qqwurnriskntghxfemwh.supabase.co';
@@ -149,7 +149,7 @@
   function renderNotify() {
     const box = $('notify'); box.innerHTML = '';
     if (isIos && !standalone) {
-      box.append(el('p', 'hint', 'На iPhone уведомления работают, когда Калима добавлена на экран «Домой»: в Safari нажмите «Поделиться», затем «На экран „Домой“», откройте Калиму оттуда и включите уведомления здесь.'));
+      box.append(el('p', 'hint', 'На iPhone уведомления работают, когда Kalima добавлена на экран «Домой»: в Safari нажмите «Поделиться», затем «На экран „Домой“», откройте Kalima оттуда и включите уведомления здесь.'));
       return;
     }
     if (!pushSupported) { box.append(el('p', 'hint', 'Этот браузер не поддерживает уведомления.')); return; }
@@ -162,7 +162,7 @@
     btn.onclick = () => (on ? pushOff() : pushOn());
     box.append(el('p', 'hint', on
       ? 'Уведомление придёт в начале времени каждого намаза, у которого включён колокольчик. Отдельный намаз выключается колокольчиком в списке.'
-      : 'Телефон напомнит о каждом намазе, даже если Калима закрыта.'), btn);
+      : 'Телефон напомнит о каждом намазе, даже если Kalima закрыта.'), btn);
   }
   const b64 = (s) => { const p = '='.repeat((4 - (s.length % 4)) % 4); const r = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(r, (c) => c.charCodeAt(0)); };
   async function post(body) {

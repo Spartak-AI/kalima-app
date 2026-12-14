@@ -33,13 +33,13 @@
     let u;
     try { u = new URL(url); } catch { u = null; }
     if (u && u.protocol === 'chrome-extension:' && /\/reader\.html$/.test(u.pathname)) {
-      const name = stripPdf(String(title || '').replace(/\s+—\s+Калима$/, '')) || 'PDF';
+      const name = stripPdf(String(title || '').replace(/\s+[—-]\s+(?:Калима|Kalima)$/, '')) || 'PDF';
       return { key: `pdf:${name}`, name };
     }
     // Читалка на сайте (телефон): книга называется в заголовке страницы «<книга> — Калима».
     if (u && /^https?:$/.test(u.protocol) && /\/read\.html$/.test(u.pathname)) {
       const t = String(title || '');
-      const name = /\s+—\s+Калима$/.test(t) ? stripPdf(t.replace(/\s+—\s+Калима$/, '')) : '';
+      const name = /\s+[—-]\s+(?:Калима|Kalima)$/.test(t) ? stripPdf(t.replace(/\s+[—-]\s+(?:Калима|Kalima)$/, '')) : '';
       return { key: `pdf:${name || 'Читалка'}`, name: name || 'Читалка' };
     }
     if (u && /\.pdf$/i.test(u.pathname)) {

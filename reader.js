@@ -1,4 +1,4 @@
-// Читалка PDF Калимы: pdf.js с текстовым слоем, поверх работает content.js.
+// Читалка PDF Kalima: pdf.js с текстовым слоем, поверх работает content.js.
 import * as pdfjsLib from './pdfjs/pdf.min.mjs';
 
 globalThis.pdfjsLib = pdfjsLib;
@@ -48,7 +48,7 @@ async function open(source, name, url = null, memory = url ? `pdfpos:${url}` : n
   showError('');
   $('empty').classList.add('hidden');
   $('name').textContent = name || '';
-  document.title = `${name || 'PDF'} — Калима`;
+  document.title = `${name || 'PDF'} - Kalima`;
   currentUrl = url;
   $('native').hidden = !url || !/^(https?|file):/i.test(url);
 
@@ -60,7 +60,7 @@ async function open(source, name, url = null, memory = url ? `pdfpos:${url}` : n
       source = { data: await readLocalFile(source.url) };
     } catch {
       $('empty').classList.remove('hidden');
-      showError('Нет доступа к файлам на компьютере. Откройте страницу расширений, в «Калима» нажмите «Подробнее» и включите «Разрешить открывать локальные файлы по ссылкам». Или перетащите файл сюда.');
+      showError('Нет доступа к файлам на компьютере. Откройте страницу расширений, в «Kalima» нажмите «Подробнее» и включите «Разрешить открывать локальные файлы по ссылкам». Или перетащите файл сюда.');
       return;
     }
   }
@@ -95,15 +95,15 @@ async function open(source, name, url = null, memory = url ? `pdfpos:${url}` : n
   textProblem(doc).then((problem) => {
     if (doc !== currentDoc || !problem) return;
     setOcr(true, problem === 'junk'
-      ? 'В этом PDF текст нельзя выделить, поэтому Калима распознаёт страницу сама. Нажимайте на слова здесь.'
-      : 'Это скан, поэтому Калима распознаёт страницу сама. Нажимайте на слова здесь.');
+      ? 'В этом PDF текст нельзя выделить, поэтому Kalima распознаёт страницу сама. Нажимайте на слова здесь.'
+      : 'Это скан, поэтому Kalima распознаёт страницу сама. Нажимайте на слова здесь.');
   });
 
   // Книга с телефона уже названа в списке книг — не подменяем внутренним названием файла.
   if (posKey?.startsWith('book:')) return;
   const meta = await currentDoc.getMetadata().catch(() => null);
   const title = meta?.info?.Title?.trim();
-  if (title) document.title = `${title} — Калима`;
+  if (title) document.title = `${title} - Kalima`;
 }
 
 eventBus.on('pagesinit', async () => {
@@ -193,7 +193,7 @@ async function showOcr(pageNumber, fresh = false) {
   if ($('ocrPrev')) { $('ocrPrev').disabled = pageNumber <= 1; $('ocrNext').disabled = pageNumber >= doc.numPages; }
   const note = $('ocrNote'), box = $('ocrText');
   note.className = 'ocr-note';
-  note.textContent = ocrDefaultNote || 'Калима распознала текст страницы. Нажимайте на слова здесь.';
+  note.textContent = ocrDefaultNote || 'Kalima распознала текст страницы. Нажимайте на слова здесь.';
   box.replaceChildren(Object.assign(document.createElement('div'), { className: 'wait', textContent: 'Распознаю страницу… (5–20 секунд, потом запомнится)' }));
   try {
     const { paragraphs } = await recognize(doc, pageNumber, fresh);
