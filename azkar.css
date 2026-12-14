@@ -50,3 +50,9 @@
 .zkNote { margin: 18px 6px; font-size: 13px; line-height: 1.5; color: var(--muted); }
 #toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(90px + env(safe-area-inset-bottom)); z-index: 30; background: #1f2328; color: #fff; padding: 10px 16px; border-radius: 12px; font-size: 15px; max-width: 86vw; }
 #toast[hidden] { display: none; }
+/* Заголовок суры с кнопкой «слушать» рядом. */
+.pTitle.pRow { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.pRow .play { flex: none; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--edge); background: var(--glass-strong); color: var(--em); display: grid; place-items: center; cursor: pointer; padding: 0; }
+.pRow .play svg { width: 18px; height: 18px; fill: currentColor; }
+.pRow .play.on { background: var(--em); color: #fff; }
+.zkNote a { color: inherit; }

@@ -92,8 +92,18 @@
     const head = el('div', 'cHead', el('span', 'times', times(it.n)));
     if (it.title) head.prepend(el('b', 'cTitle', it.title));
     c.append(head);
+    // Наша озвучка (a) или аяты чтеца с серверов Quran Foundation (qa).
+    const QF = 'https://verses.quran.com/Shatri/mp3/';
+    const urls = (p) => (p.a ? [`azkar/audio/${p.a}.mp3?v=${data.av}`] : (p.qa || []).map((k) => `${QF}${k}.mp3`));
+    const playBtn = (keys) => {
+      const pb = el('button', 'play'); pb.innerHTML = ICON.play; pb.setAttribute('aria-label', 'Слушать');
+      pb.addEventListener('click', () => play(pb, keys));
+      return pb;
+    };
+    // Несколько сур в одной карточке: у каждой своя кнопка.
+    const perPart = textsOf(it).length > 1 && textsOf(it).every((p) => p.qa);
     for (const p of textsOf(it)) {
-      if (p.title) c.append(el('div', 'pTitle', p.title));
+      if (p.title) c.append(perPart ? el('div', 'pTitle pRow', p.title, playBtn(urls(p))) : el('div', 'pTitle', p.title));
       // Шрифт мусхафа рисует «،» как знак конца аята, поэтому знаки препинания - обычным шрифтом.
       const ar = el('p', 'ar', ...p.ar.split(/([،؛.:*])/).map((s, i) => (i % 2 ? el('span', 'pn', s) : s)));
       ar.lang = 'ar'; ar.dir = 'rtl';
@@ -101,21 +111,10 @@
       if (show.tr) c.append(el('p', 'tr', p.tr));
       if (show.ru) c.append(el('p', 'ru', p.ru));
     }
-    // Наша озвучка (a) или аяты чтеца с серверов Quran Foundation (qa): играем подряд.
-    const QF = 'https://verses.quran.com/Shatri/mp3/';
-    const keys = textsOf(it).flatMap((p) => (p.a ? [`azkar/audio/${p.a}.mp3?v=${data.av}`] : (p.qa || []).map((k) => `${QF}${k}.mp3`)));
+    const keys = textsOf(it).flatMap(urls);
     const foot = el('div', 'cFoot');
-    if (keys.length) {
-      const pb = el('button', 'play'); pb.innerHTML = ICON.play; pb.setAttribute('aria-label', 'Слушать');
-      pb.addEventListener('click', () => play(pb, keys));
-      foot.append(pb);
-    }
-    const src = el('span', 'src', it.src);
-    if (it.reciter) {
-      const qf = el('a', '', 'Quran Foundation'); qf.href = 'https://quran.foundation/'; qf.target = '_blank'; qf.rel = 'noopener';
-      src.append(el('br'), `Чтец: ${it.reciter}. Quran data provided by `, qf, '.');
-    }
-    foot.append(src, counter(it, c));
+    if (keys.length && !perPart) foot.append(playBtn(keys));
+    foot.append(el('span', 'src', it.src), counter(it, c));
     c.append(foot);
     return c;
   }
