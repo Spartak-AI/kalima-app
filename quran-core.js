@@ -88,14 +88,30 @@
   // 2) лам и следующий за ним алиф — одна лигатура «لا»: Safari не соберёт её из двух цветов,
   //    поэтому оба получают один цвет (цвет того, у кого есть правило).
   const ALIF = /[آأإاٱ]/u;
+  const SMALL = /[ۥۦ]/u;
+  const DUAL = /[ئبت-خس-غـ-هىيکگی]/u;
   function forFont(segs) {
     const ch = [];
     for (const { t, rules } of segs) for (const c of t) ch.push({ c, rules });
-    for (let i = 0; i + 4 < ch.length; i++) {
-      if (ch[i].c === 'ل' && ch[i + 1].c === 'ْ' && ch[i + 2].c === 'ء' && ch[i + 3].c === 'َ' && ch[i + 4].c === 'ا') {
-        const h = ch[i + 2].rules;
-        ch.splice(i + 2, 2, { c: 'ـ', rules: h }, { c: 'َ', rules: h }, { c: 'ٔ', rules: h });
-      }
+    // 1) Хамза ء между соединяющейся буквой и следующей буквой того же слова - на зубчике «ـٔ», как в мусхафе:
+    //    لِءَادَمَ → لِـَٔادَمَ, لَءَايَٰتٍ → لَـَٔايَٰتٍ, ٱلْءَاخِرِ → ٱلْـَٔاخِرِ. После ا و د ر и в конце слова - как есть.
+    for (let i = 1; i < ch.length; i++) {
+      if (ch[i].c !== 'ء') continue;
+      let p = i - 1; while (p >= 0 && isMark(ch[p].c)) p--;
+      let n = i + 1; while (n < ch.length && isMark(ch[n].c)) n++;
+      if (p < 0 || !DUAL.test(ch[p].c) || n >= ch.length || !/\p{L}/u.test(ch[n].c) || SMALL.test(ch[n].c)) continue;
+      const h = ch[i].rules;
+      ch.splice(i, n - i, { c: 'ـ', rules: h }, ...ch.slice(i + 1, n), { c: 'ٔ', rules: h });
+      i = n;
+    }
+    // 2) Малые ۦ и ۥ для Unicode - буквы, а не огласовки, поэтому цвет отрезал их от своей буквы, и телефон
+    //    рисовал их отдельно с «хвостом». Буква с огласовками и малым знаком получают один цвет (цвет правила).
+    for (let i = 1; i < ch.length; i++) {
+      if (!SMALL.test(ch[i].c)) continue;
+      let b = i - 1; while (b > 0 && isMark(ch[b].c)) b--;
+      const rules = ch[i].rules.length ? ch[i].rules : ch[b].rules;
+      let e = i + 1; while (e < ch.length && isMark(ch[e].c)) e++;
+      for (let n = b; n < e; n++) ch[n] = { c: ch[n].c, rules };
     }
     for (let i = 0; i < ch.length; i++) {
       if (ch[i].c !== 'ل') continue;
@@ -118,7 +134,6 @@
     return out;
   }
 
-  const DUAL = /[ئبت-خس-غـ-هىيکگی]/u;
   const ZWJ = '‍';
   function joinFix(segs) {
     const out = segs.map((s) => ({ ...s }));
