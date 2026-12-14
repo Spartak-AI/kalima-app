@@ -4,8 +4,8 @@
   const $ = (id) => document.getElementById(id);
 
   // Вход — на главной странице; сюда возвращаемся по ссылке «Читать».
-  window.KalimaLogin = { show: () => location.replace('./') };
-  if (!T.session()) return void location.replace('./');
+  window.KalimaLogin = { show: () => location.replace('index.html#words') };
+  if (!T.session()) return void location.replace('index.html#words');
 
   const readerReady = new Promise((resolve) => {
     if (window.KalimaReader) resolve();

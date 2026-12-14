@@ -1,54 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru">
-<head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#c9d6cf">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Калима">
 <title>Калима</title>
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/icon-192.png">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="preload" href="fonts/playfair-display.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="theme.css">
-<link rel="stylesheet" href="home.css">
-<link rel="stylesheet" href="home-glass.css?v=2">
-</head>
-<body class="glass">
-<main class="hm">
-  <div class="gTop">
-    <span class="mark" aria-hidden="true">كَلِمَة</span>
-    <div class="gBtns">
-      <a class="round" href="namaz.html" title="Время намаза и уведомления"><span data-ic="bell"></span></a>
-      <a class="round" id="me" href="index.html#words" title="Аккаунт"><span data-ic="sign-in"></span></a>
-    </div>
-  </div>
-  <header class="hmHead">
-    <div>
-      <h1>Калима</h1>
-      <div class="date" id="date"></div>
-    </div>
-  </header>
-
-  <a class="pray" id="pray" href="namaz.html"></a>
-
-  <nav class="tiles" id="tiles"></nav>
-
-  <section id="continue"></section>
-  <section id="words"></section>
-  <section id="ayah"></section>
-
-  <footer class="hmFoot" id="foot"></footer>
-</main>
-
-<script src="prayer-core.js"></script>
-<script src="cards-core.js"></script>
-<script src="ops-core.js"></script>
-<script src="web-api.js"></script>
-<script src="icons.js"></script>
-<script src="home.js?v=2"></script>
-<script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});</script>
-<script src="tabbar.js?v=2"></script>
-</body>
-</html>
+<script>location.replace('home.html');</script>
+<a href="home.html">Калима</a>

@@ -13,8 +13,9 @@
 <link rel="stylesheet" href="reader.css">
 <link rel="stylesheet" href="read.css">
 <link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="glass.css?v=3">
 </head>
-<body>
+<body class="glass">
   <header id="bar">
     <button id="toLib" class="btn" title="Мои книги">‹ Книги</button>
     <span class="pdfonly">
@@ -83,9 +84,10 @@
   <script src="ops-core.js"></script>
   <script src="web-api.js"></script>
   <script src="content.js"></script>
-  <script src="read.js"></script>
+  <script src="read.js?v=3"></script>
   <script type="module" src="reader.js"></script>
   <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});</script>
-<script src="tabbar.js"></script>
+<script src="icons.js?v=3"></script>
+<script src="tabbar.js?v=3"></script>
 </body>
 </html>

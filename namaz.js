@@ -92,6 +92,8 @@
       if (k !== 'sunrise') {
         const on = S.notify[k] !== false;
         const bell = el('button', 'bell' + (on ? ' on' : ''), on ? '🔔' : '🔕');
+        // В стеклянном стиле - иконка вместо эмодзи (icons.js).
+        if (window.KalimaIcons) bell.innerHTML = KalimaIcons.svg(on ? 'bell' : 'bell-slash', on);
         bell.title = on ? 'Уведомление включено' : 'Уведомление выключено';
         bell.onclick = () => { S.notify[k] = !on; save(); render(); };
         row.append(bell);
@@ -159,7 +161,7 @@
     const btn = el('button', 'go' + (on ? ' ghost' : ''), on ? 'Выключить уведомления' : 'Включить уведомления');
     btn.onclick = () => (on ? pushOff() : pushOn());
     box.append(el('p', 'hint', on
-      ? 'Уведомление придёт в начале времени каждого намаза с 🔔. Отдельный намаз выключается колокольчиком в списке.'
+      ? 'Уведомление придёт в начале времени каждого намаза, у которого включён колокольчик. Отдельный намаз выключается колокольчиком в списке.'
       : 'Телефон напомнит о каждом намазе, даже если Калима закрыта.'), btn);
   }
   const b64 = (s) => { const p = '='.repeat((4 - (s.length % 4)) % 4); const r = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(r, (c) => c.charCodeAt(0)); };

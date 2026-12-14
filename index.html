@@ -15,8 +15,9 @@
 <link rel="stylesheet" href="cards.css">
 <link rel="stylesheet" href="login.css">
 <link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="glass.css?v=3">
 </head>
-<body>
+<body class="glass">
 <header class="bar">
   <div class="brand">Калима <span class="ar">كَلِمَة</span><span class="sub">карточки</span></div>
   <a class="link settings toRead" href="read.html">📖 Читать</a>
@@ -24,6 +25,7 @@
   <button class="link settings" id="signOut" hidden>Выйти</button>
 </header>
 <section id="login" hidden>
+  <a class="toHome" href="home.html">‹ Главная</a>
   <div class="panel">
     <h2>Вход в Калиму</h2>
     <p class="hint" id="loginNote">Введите почту, на которую открыт доступ, — пришлём код.</p>
@@ -48,6 +50,7 @@
 <script src="prayer-core.js"></script>
 <script src="cards.js"></script>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});</script>
-<script src="tabbar.js"></script>
+<script src="icons.js?v=3"></script>
+<script src="tabbar.js?v=3"></script>
 </body>
 </html>

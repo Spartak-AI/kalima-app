@@ -77,28 +77,3 @@ html:has(body.glass) { background: #c3d2c9; }
 .glass .ayah .ref { font-family: inherit; font-style: normal; font-size: 14px; color: var(--muted); }
 
 .glass .hmFoot .link { color: var(--muted); }
-
-/* Плавающая нижняя панель-капсула */
-.tabbar.pill {
-  left: 50%; right: auto; bottom: calc(10px + env(safe-area-inset-bottom)); transform: translateX(-50%);
-  width: auto; height: auto; padding: 6px; gap: 6px; border-radius: 999px; border-top: 1px solid var(--edge);
-  background: rgba(255, 255, 255, .55);
-}
-.tabbar.pill a { flex: none; width: 52px; height: 52px; border-radius: 999px; flex-direction: row; justify-content: center; gap: 8px; color: var(--em); background: rgba(255, 255, 255, .55); }
-.tabbar.pill a svg { width: 22px; height: 22px; stroke: none; fill: currentColor; }
-.tabbar.pill a span { display: none; }
-.tabbar.pill a.on { width: auto; padding: 0 20px 0 16px; background: var(--em); color: #fff; box-shadow: 0 8px 18px -8px rgba(31, 74, 56, .8); }
-.tabbar.pill a.on span { display: inline; font-size: 15px; font-weight: 600; }
-body.glass.has-tabbar .hm { padding-bottom: calc(100px + env(safe-area-inset-bottom)); }
-
-/* Где нет размытия (старые браузеры) или включено «Уменьшить прозрачность» - плотные светлые подложки */
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  body.glass { --glass: rgba(255, 255, 255, .82); }
-  .tabbar.pill { background: rgba(255, 255, 255, .92); }
-}
-@media (prefers-reduced-transparency: reduce) {
-  body.glass { --glass: rgba(255, 255, 255, .9); --glass-strong: #fff; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .glass a, .glass button { transition: none; }
-}

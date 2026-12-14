@@ -1,9 +1,9 @@
 // Калима: оболочка приложения работает из кэша, данные — всегда с сервера.
-const VERSION = 'kalima-1797223617423';
+const VERSION = 'kalima-1797223931538';
 importScripts('books-db.js');
 const SHELL = ['./', 'index.html', 'cards.css', 'login.css', 'web-api.js', 'login.js', 'cards-core.js', 'cards.js',
   'manifest.webmanifest', 'read.html', 'read.css', 'read.js', 'books-db.js', 'ops-core.js', 'content.js',
-  'reader.js', 'reader.css', 'quran.html', 'quran.css', 'quran.js', 'quran-core.js', 'theme.css', 'tabbar.js', 'muallim.html', 'muallim.css', 'muallim.js', 'muallim/book.json', 'namaz.html', 'namaz.css', 'namaz.js', 'prayer-core.js', 'home.html', 'home.css', 'home.js', 'quran/ayat.json', 'fonts/playfair-display.ttf',
+  'reader.js', 'reader.css', 'quran.html', 'quran.css', 'quran.js', 'quran-core.js', 'theme.css', 'tabbar.js', 'muallim.html', 'muallim.css', 'muallim.js', 'muallim/book.json', 'namaz.html', 'namaz.css', 'namaz.js', 'prayer-core.js', 'home.html', 'home.css', 'home.js', 'home-glass.css', 'glass.css', 'icons.js', 'quran/ayat.json', 'fonts/playfair-display.ttf',
   'quran/meta.json', 'fonts/kfgqpc-hafs.ttf', 'fonts/kfgqpc-hafs-book.ttf', 'icons/icon-192.png', 'icons/apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {
@@ -42,7 +42,7 @@ self.addEventListener('fetch', (e) => {
     const copy = res.clone();
     caches.open(VERSION).then((c) => c.put(e.request, copy));
     return res;
-  }).catch(() => caches.match(e.request).then((r) => r || caches.match('index.html'))));
+  }).catch(() => caches.match(e.request, { ignoreSearch: true }).then((r) => r || caches.match('home.html'))));
 });
 
 // «Поделиться → Калима» (Android): файл или текст кладём в книги на телефоне и открываем «Читать».
