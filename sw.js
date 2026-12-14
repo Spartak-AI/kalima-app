@@ -1,5 +1,5 @@
 // Калима: оболочка приложения работает из кэша (мгновенно), обновляется в фоне; данные - всегда с сервера.
-const VERSION = 'kalima-1797224587514';
+const VERSION = 'kalima-1797225143177';
 importScripts('books-db.js');
 const SHELL = ['./', 'index.html', 'cards.css', 'login.css', 'web-api.js', 'login.js', 'cards-core.js', 'cards.js',
   'manifest.webmanifest', 'read.html', 'read.css', 'read.js', 'books-db.js', 'ops-core.js', 'content.js',

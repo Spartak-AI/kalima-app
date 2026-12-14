@@ -130,3 +130,12 @@ body.glass #pages { padding-bottom: calc(100px + env(safe-area-inset-bottom)); }
 @media (prefers-reduced-motion: reduce) {
   .glass a, .glass button { transition: none; }
 }
+
+/* «Слова»: полка книг в стекле */
+.glass .book, .glass .allWords, .glass .lvl:not(.on) {
+  background: var(--glass); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur);
+  border: 1px solid var(--edge); box-shadow: var(--lift);
+}
+.glass .book { border-radius: 24px; transition: transform .25s cubic-bezier(.3, 1.4, .5, 1); }
+.glass .book:active, .glass .allWords:active, .glass .lvl:active { transform: scale(.97); }
+.glass .allWords { box-shadow: none; }
