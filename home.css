@@ -1,5 +1,5 @@
-/* Калима: Главная в новом стиле. Цвета - из theme.css; заголовки - Playfair Display (OFL). */
-@font-face { font-family: 'Playfair Display'; src: url(fonts/playfair-display.ttf) format('truetype'); font-weight: 400 900; font-display: swap; }
+/* Калима: Главная в новом стиле. Цвета - из theme.css; заголовок - Playfair Display Bold (OFL; урезан до кириллицы и латиницы). */
+@font-face { font-family: 'Playfair Display'; src: url(fonts/playfair-display-bold.ttf) format('truetype'); font-weight: 700; font-display: swap; }
 @font-face { font-family: 'KFGQPC Hafs'; src: url(fonts/kfgqpc-hafs.ttf) format('truetype'); font-display: swap; }
 :root { --serif: 'Playfair Display', Georgia, 'Times New Roman', serif; --ink: #1d2a23; --muted: #7d8079; --card: #fffefa; --ring: #ece6d6; --shadow: 0 1px 2px rgba(40, 50, 30, .04), 0 10px 30px -12px rgba(31, 74, 56, .18); }
 body { margin: 0; font: 16px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); -webkit-tap-highlight-color: transparent; }

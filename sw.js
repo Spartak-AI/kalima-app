@@ -1,13 +1,14 @@
-// Калима: оболочка приложения работает из кэша, данные — всегда с сервера.
-const VERSION = 'kalima-1797224134406';
+// Калима: оболочка приложения работает из кэша (мгновенно), обновляется в фоне; данные - всегда с сервера.
+const VERSION = 'kalima-1797224379870';
 importScripts('books-db.js');
 const SHELL = ['./', 'index.html', 'cards.css', 'login.css', 'web-api.js', 'login.js', 'cards-core.js', 'cards.js',
   'manifest.webmanifest', 'read.html', 'read.css', 'read.js', 'books-db.js', 'ops-core.js', 'content.js',
-  'reader.js', 'reader.css', 'quran.html', 'quran.css', 'quran.js', 'quran-core.js', 'theme.css', 'tabbar.js', 'muallim.html', 'muallim.css', 'muallim.js', 'muallim/book.json', 'namaz.html', 'namaz.css', 'namaz.js', 'prayer-core.js', 'home.html', 'home.css', 'home.js', 'home-glass.css', 'glass.css', 'icons.js', 'quran/ayat.json', 'fonts/playfair-display.ttf',
+  'reader.js', 'reader.css', 'quran.html', 'quran.css', 'quran.js', 'quran-core.js', 'theme.css', 'tabbar.js', 'muallim.html', 'muallim.css', 'muallim.js', 'muallim/book.json', 'namaz.html', 'namaz.css', 'namaz.js', 'prayer-core.js', 'home.html', 'home.css', 'home.js', 'home-glass.css', 'glass.css', 'icons.js', 'quran/ayat.json', 'fonts/playfair-display-bold.ttf',
   'quran/meta.json', 'fonts/kfgqpc-hafs.ttf', 'fonts/kfgqpc-hafs-book.ttf', 'icons/icon-192.png', 'icons/apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  // cache: 'reload' - мимо кэша браузера, иначе GitHub Pages до 10 минут отдаёт старые файлы.
+  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL.map((u) => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== VERSION).map((k) => caches.delete(k))))
@@ -37,12 +38,17 @@ self.addEventListener('fetch', (e) => {
     })));
     return;
   }
-  // no-cache: браузер всегда спрашивает сервер, нет ли новой версии (иначе телефон до 10 минут держит старые файлы).
-  e.respondWith(fetch(e.request, { cache: 'no-cache' }).then((res) => {
-    const copy = res.clone();
-    caches.open(VERSION).then((c) => c.put(e.request, copy));
-    return res;
-  }).catch(() => caches.match(e.request, { ignoreSearch: true }).then((r) => r || caches.match('home.html'))));
+  // Остальное своё (страницы, стили, скрипты, Коран): сразу из кэша телефона - переход между разделами мгновенный,
+  // а свежая версия тихо скачивается в фоне и будет при следующем открытии. Нет в кэше - из сети.
+  e.respondWith(caches.open(VERSION).then(async (c) => {
+    const hit = (await c.match(e.request)) || (await c.match(e.request, { ignoreSearch: true }));
+    const fresh = fetch(e.request, { cache: 'no-cache' }).then((res) => {
+      if (res.ok) c.put(e.request, res.clone());
+      return res;
+    });
+    if (hit) { e.waitUntil(fresh.catch(() => {})); return hit; }
+    return fresh.catch(() => c.match('home.html'));
+  }));
 });
 
 // «Поделиться → Калима» (Android): файл или текст кладём в книги на телефоне и открываем «Читать».
