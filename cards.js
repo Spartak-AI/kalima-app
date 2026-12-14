@@ -83,19 +83,44 @@ function dueCount(pred = () => true, now = Date.now()) {
 
 // ---------- Загрузка ----------
 
+// На сайте последний список слов хранится на телефоне (только для этой почты): «Слова» открываются сразу,
+// а свежий список с сервера приходит следом. «Загрузка…» - только когда показать нечего.
+const CACHE_KEY = 'kalimaCardsCache';
+const cacheOwner = () => { try { return (SITE && KalimaTransport.session?.()?.email) || ''; } catch { return ''; } };
+function readCache() {
+  const who = cacheOwner();
+  if (!who) return null;
+  try { const c = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null'); return c && c.email === who ? c.data : null; } catch { return null; }
+}
+function writeCache(data) {
+  const who = cacheOwner();
+  if (!who) return;
+  try { localStorage.setItem(CACHE_KEY, JSON.stringify({ email: who, data })); } catch { /* места нет - просто без кэша */ }
+}
+function applyData(data) {
+  state.collections = data.collections || [];
+  state.cards = data.cards || [];
+  if (state.view !== 'all' && state.view !== 'none' && !state.collections.some((c) => c.id === state.view)) state.view = 'all';
+}
+
 async function load() {
-  state.loading = true;
+  let shown = state.cards.length > 0 || state.collections.length > 0;
+  if (!shown) {
+    const cached = readCache();
+    if (cached) { applyData(cached); state.error = null; state.loading = false; render(); shown = true; }
+    else { state.loading = true; render(); }
+  }
   try {
     const data = await send({ type: 'cardsAll' });
-    state.collections = data.collections || [];
-    state.cards = data.cards || [];
+    applyData(data);
+    writeCache(data);
     state.error = null;
-    if (state.view !== 'all' && state.view !== 'none' && !state.collections.some((c) => c.id === state.view)) state.view = 'all';
   } catch (e) {
-    state.error = e;
+    // Нет связи, но список уже на экране - оставляем его; вход нужен - показываем вход.
+    if (!shown || LOGIN_CODES.includes(e.code)) state.error = e;
   }
   state.loading = false;
-  render();
+  if (!state.review) render();
 }
 
 // ---------- Отрисовка ----------

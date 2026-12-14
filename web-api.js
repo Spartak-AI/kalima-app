@@ -152,6 +152,7 @@
       const s = readSession();
       clearSession();
       storage.removeItem(STORE + 'cardKeys'); storage.removeItem(STORE + 'cardKeysAt'); // карточки — этого аккаунта
+      storage.removeItem('kalimaCardsCache'); // список слов на телефоне - тоже
       if (s?.access_token) {
         fetch(`${SUPABASE_URL}/auth/v1/logout?scope=local`, {
           method: 'POST', headers: { apikey: SUPABASE_KEY, authorization: `Bearer ${s.access_token}` },
