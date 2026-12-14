@@ -12,13 +12,17 @@
     ['read', 'Читать', 'read.html'],
     ['quran', 'Коран', 'quran.html'],
   ];
-  const page = /(home|namaz)\.html/.test(location.pathname) ? 'home' : /quran\.html/.test(location.pathname) ? 'quran' : /(read|muallim)\.html/.test(location.pathname) ? 'read' : 'cards';
+  const page = /(home|home-glass|namaz)\.html/.test(location.pathname) ? 'home' : /quran\.html/.test(location.pathname) ? 'quran' : /(read|muallim)\.html/.test(location.pathname) ? 'read' : 'cards';
+  // Стеклянный вариант: плавающая капсула с иконками Phosphor (icons.js).
+  const PILL = document.body.classList.contains('glass') && window.KalimaIcons;
+  const PH = { home: 'house', words: 'cards', read: 'book-open-text', quran: 'moon-stars' };
   const nav = document.createElement('nav');
-  nav.className = 'tabbar';
+  nav.className = PILL ? 'tabbar pill' : 'tabbar';
   for (const [id, label, href] of items) {
     const a = document.createElement('a');
     a.href = href; a.dataset.tab = id;
-    a.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${icon[id]}</svg><span>${label}</span>`;
+    a.innerHTML = PILL ? `${KalimaIcons.svg(PH[id])}<span>${label}</span>` : `<svg viewBox="0 0 24 24" aria-hidden="true">${icon[id]}</svg><span>${label}</span>`;
+    if (PILL) a.setAttribute('aria-label', label);
     // Главная ↔ Слова на одной странице — без перезагрузки, только меняем #.
     if (page === 'cards' && id === 'words') {
       a.addEventListener('click', (e) => { e.preventDefault(); location.hash = '#words'; scrollTo(0, 0); });
@@ -27,7 +31,10 @@
   }
   function mark() {
     const cur = page === 'cards' ? 'words' : page;
-    for (const a of nav.children) a.classList.toggle('on', a.dataset.tab === cur);
+    for (const a of nav.children) {
+      a.classList.toggle('on', a.dataset.tab === cur);
+      if (PILL) a.firstElementChild.outerHTML = KalimaIcons.svg(PH[a.dataset.tab], a.dataset.tab === cur);
+    }
   }
   mark();
   addEventListener('hashchange', mark);

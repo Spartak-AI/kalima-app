@@ -10,7 +10,14 @@
     for (const k of kids) if (k != null) e.append(k);
     return e;
   }
-  const svg = (paths) => { const s = document.createElement('span'); s.className = 'ico'; s.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${paths}</svg>`; return s; };
+  // Стеклянный вариант (home-glass.html) рисует иконки из набора Phosphor (icons.js), обычный - свои.
+  const GLASS = document.body.classList.contains('glass') && window.KalimaIcons;
+  const PH = { quran: 'moon-stars', muallim: 'chalkboard-teacher', words: 'cards', read: 'book-open-text', lock: 'lock-simple' };
+  const svg = (paths, id, fill) => {
+    const s = document.createElement('span'); s.className = 'ico';
+    s.innerHTML = GLASS && id ? KalimaIcons.svg(PH[id] || id, fill) : `<svg viewBox="0 0 24 24" aria-hidden="true">${paths}</svg>`;
+    return s;
+  };
   const plural = (n, a, b, c) => { const m10 = n % 10, m100 = n % 100; return m10 === 1 && m100 !== 11 ? a : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? b : c; };
 
   // ---------- Дата ----------
@@ -84,9 +91,9 @@
     ];
     for (const [id, label, href, paid] of list) {
       const locked = paid && !signedIn;
-      const a = el('a', 'tile' + (locked ? ' locked' : ''), svg(ICON[id]), el('span', 'lbl', label));
+      const a = el('a', 'tile' + (locked ? ' locked' : ''), svg(ICON[id], id, !locked), el('span', 'lbl', label));
       a.href = locked ? 'index.html#words' : href;
-      if (locked) { const l = svg(ICON.lock); l.className = 'lock'; a.append(l); a.title = 'По подписке'; }
+      if (locked) { const l = svg(ICON.lock, 'lock', true); l.className = 'lock'; a.append(l); a.title = 'По подписке'; }
       box.append(a);
     }
   }
@@ -99,12 +106,12 @@
     if (signedIn && (seen || last)) {
       const pct = Math.min(100, Math.round((seen / 34) * 100));
       const bar = el('div', 'prog', el('i')); bar.firstChild.style.width = `${pct}%`;
-      const r = el('a', 'cRow', svg(ICON.muallim), el('div', 'txt', el('b', '', 'Муаллим сани'), el('span', '', `Пройдено уроков: ${seen} из 34`), bar), el('span', 'pct', `${pct}%`));
+      const r = el('a', 'cRow', svg(ICON.muallim, 'muallim', true), el('div', 'txt', el('b', '', 'Муаллим сани'), el('span', '', `Пройдено уроков: ${seen} из 34`), bar), el('span', 'pct', `${pct}%`));
       r.href = 'muallim.html'; rows.push(r);
     }
     const page = LS('quran:page', 0);
     if (page > 1) {
-      const r = el('a', 'cRow', svg(ICON.quran), el('div', 'txt', el('b', '', 'Коран'), el('span', '', `Страница ${page} из 604`)), el('span', 'go', '›'));
+      const r = el('a', 'cRow', svg(ICON.quran, 'quran', true), el('div', 'txt', el('b', '', 'Коран'), el('span', '', `Страница ${page} из 604`)), GLASS ? svg('', 'caret-right') : el('span', 'go', '›'));
       r.href = 'quran.html'; rows.push(r);
     }
     if (!rows.length) return;
@@ -134,7 +141,7 @@
       const day = Math.floor((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - Date.UTC(now.getFullYear(), 0, 0)) / 86400000);
       const x = list[day % list.length];
       const ar = el('p', 'ar', x.t); ar.dir = 'rtl'; ar.lang = 'ar';
-      const a = el('a', 'ayah', el('span', 'q', '❝'), el('div', 'cap', 'Аят дня'), ar, el('div', 'ref', `${x.name}, ${x.a}`));
+      const a = el('a', 'ayah', GLASS ? svg('', 'quotes', true) : el('span', 'q', '❝'), el('div', 'cap', 'Аят дня'), ar, el('div', 'ref', `${x.name}, ${x.a}`));
       a.href = 'quran.html';
       a.onclick = () => { try { localStorage.setItem('quran:page', JSON.stringify(x.page)); } catch { /* приватный режим */ } };
       box.innerHTML = ''; box.append(a);
@@ -152,6 +159,10 @@
       const a = el('a', 'link', 'Войти по почте'); a.href = 'index.html#words'; box.append(a);
     }
   }
+
+  // Иконки в разметке стеклянной страницы: <span data-ic="bell">.
+  if (GLASS) for (const e of document.querySelectorAll('[data-ic]')) e.innerHTML = KalimaIcons.svg(e.dataset.ic, e.hasAttribute('data-fill'));
+  if (GLASS && $('me')) { $('me').title = signedIn ? 'Аккаунт' : 'Войти по почте'; $('me').firstElementChild.innerHTML = KalimaIcons.svg(signedIn ? 'user-circle' : 'sign-in'); }
 
   function render() { dateLine(); prayer(); tiles(); cont(); words(); foot(); }
   render(); ayah();
