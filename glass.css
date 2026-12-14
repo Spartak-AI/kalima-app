@@ -9,12 +9,10 @@ body.glass {
   --paper: rgba(255, 255, 255, .5); --line: rgba(255, 255, 255, .6);
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", sans-serif;
   color: var(--ink); min-height: 100vh;
-  background:
-    radial-gradient(90% 55% at 15% 0%, rgba(255, 255, 255, .75) 0%, transparent 60%),
-    radial-gradient(80% 60% at 100% 35%, rgba(126, 160, 142, .55) 0%, transparent 65%),
-    linear-gradient(170deg, #e4ebe6 0%, #c3d2c9 45%, #9db3a7 100%) fixed;
+  /* Сверху ровный цвет, как у строки состояния телефона (theme-color #e4ebe6), без перехода слева направо */
+  background: linear-gradient(180deg, #e4ebe6 0%, #e4ebe6 140px, #c9d7cf 55%, #a7bbb0 100%) fixed;
 }
-html:has(body.glass) { background: #c3d2c9; }
+html:has(body.glass) { background: #e4ebe6; }
 
 /* Стекло: общий рецепт для карточек и кнопок всех страниц */
 .glass .panel, .glass .side, .glass .flash, .glass .hColl, .glass .hPray,
@@ -110,12 +108,13 @@ body.glass .lib { padding-bottom: calc(110px + env(safe-area-inset-bottom)); }
 .glass .lib .hint, .glass .book small { color: var(--muted); }
 
 /* ---------- Коран: страницы остаются бумажными, чтобы текст хорошо читался ---------- */
-body.glass #qbar { background: rgba(240, 245, 241, .6); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); border-bottom: 1px solid var(--edge); }
+body.glass:has(#qbar) { background: #e4ebe6; }
+body.glass #qbar { background: rgba(228, 235, 230, .92); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); border-bottom: 1px solid var(--edge); }
 .glass .qbtn { border-radius: 999px; color: var(--ink); }
 .glass .qbtn.tog.on { background: var(--em); border-color: var(--em); color: #fff; }
 body.glass #scroller { bottom: 0; }
 body.glass #pages { padding-bottom: calc(100px + env(safe-area-inset-bottom)); }
-.glass .pg { border-radius: 22px; margin: 0 10px; box-shadow: 0 1px 0 rgba(255, 255, 255, .8) inset, 0 14px 34px -18px rgba(18, 44, 33, .45); }
+.glass .pg { background: #fbfaf6; border-radius: 22px; margin: 0 10px; box-shadow: 0 1px 0 rgba(255, 255, 255, .8) inset, 0 14px 34px -18px rgba(18, 44, 33, .45); }
 .glass #picker .sheet, .glass #rule { background: rgba(250, 252, 250, .88); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); border-radius: 28px 28px 0 0; }
 .glass .ptabs { background: rgba(31, 74, 56, .08); border-radius: 999px; }
 .glass .ptabs button { border-radius: 999px; }
