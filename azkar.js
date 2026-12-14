@@ -41,7 +41,7 @@
     const next = () => {
       if (playingBtn !== btn) return;
       if (i >= keys.length) { stop(); return; }
-      audio = new Audio(`azkar/audio/${keys[i++]}.mp3?v=${data.av}`);
+      audio = new Audio(keys[i++]);
       audio.onended = next;
       audio.onerror = () => { toast('Звук не загрузился. Проверьте интернет.'); stop(); };
       audio.play().catch(() => { toast('Звук не загрузился. Проверьте интернет.'); stop(); });
@@ -101,14 +101,21 @@
       if (show.tr) c.append(el('p', 'tr', p.tr));
       if (show.ru) c.append(el('p', 'ru', p.ru));
     }
-    const keys = textsOf(it).map((p) => p.a).filter(Boolean);
+    // Наша озвучка (a) или аяты чтеца с серверов Quran Foundation (qa): играем подряд.
+    const QF = 'https://verses.quran.com/Alafasy/mp3/';
+    const keys = textsOf(it).flatMap((p) => (p.a ? [`azkar/audio/${p.a}.mp3?v=${data.av}`] : (p.qa || []).map((k) => `${QF}${k}.mp3`)));
     const foot = el('div', 'cFoot');
     if (keys.length) {
       const pb = el('button', 'play'); pb.innerHTML = ICON.play; pb.setAttribute('aria-label', 'Слушать');
       pb.addEventListener('click', () => play(pb, keys));
       foot.append(pb);
     }
-    foot.append(el('span', 'src', it.src), counter(it, c));
+    const src = el('span', 'src', it.src);
+    if (it.reciter) {
+      const qf = el('a', '', 'Quran Foundation'); qf.href = 'https://quran.foundation/'; qf.target = '_blank'; qf.rel = 'noopener';
+      src.append(el('br'), `Чтец: ${it.reciter}. Quran data provided by `, qf, '.');
+    }
+    foot.append(src, counter(it, c));
     c.append(foot);
     return c;
   }
