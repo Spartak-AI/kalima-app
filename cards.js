@@ -157,6 +157,27 @@ function openWords(view) {
   if (location.hash !== '#words') location.hash = '#words'; else render();
 }
 
+// Время намаза на Главной: следующий намаз, нажатие открывает страницу намаза (namaz.html).
+function prayerCard() {
+  const P = window.KalimaPrayer;
+  if (!P) return null;
+  let s = null;
+  try { s = JSON.parse(localStorage.getItem('kalima-prayer')); } catch { /* нет настроек */ }
+  const go = () => { location.href = 'namaz.html'; };
+  if (!s || !s.tz) {
+    return h('button', { class: 'hPray', onclick: go },
+      h('span', { class: 'pName' }, 'Время намаза'), h('span', { class: 'pSub' }, 'Выбрать город ›'));
+  }
+  const { date, times } = P.forDay(s);
+  const order = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
+  let next = order.find((k) => times[k] > date.min), at = next ? times[next] : P.forDay(s, new Date(), 1).times.fajr + 1440;
+  if (!next) next = 'fajr';
+  const m = at - date.min, left = m >= 60 ? `через ${Math.floor(m / 60)} ч ${m % 60} мин` : `через ${m} мин`;
+  return h('button', { class: 'hPray', onclick: go },
+    h('span', { class: 'pName' }, `${P.NAMES[next]} · ${P.hhmm(at)}`),
+    h('span', { class: 'pSub' }, `${left} · ${s.city} ›`));
+}
+
 function homeView() {
   const n = dueCount();
   const today = !state.cards.length
@@ -181,6 +202,7 @@ function homeView() {
     h('header', { class: 'hHead' },
       h('div', {}, h('div', { class: 'hi' }, greeting()), h('h1', {}, 'Калима')),
       h('span', { class: 'ar logo' }, 'كَلِمَة')),
+    prayerCard(),
     today,
     h('h2', { class: 'hSec' }, 'Мои коллекции'),
     h('div', { class: 'hList' },

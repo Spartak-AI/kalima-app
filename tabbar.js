@@ -12,7 +12,7 @@
     ['read', 'Читать', 'read.html'],
     ['quran', 'Коран', 'quran.html'],
   ];
-  const page = /quran\.html/.test(location.pathname) ? 'quran' : /(read|muallim)\.html/.test(location.pathname) ? 'read' : 'cards';
+  const page = /namaz\.html/.test(location.pathname) ? 'namaz' : /quran\.html/.test(location.pathname) ? 'quran' : /(read|muallim)\.html/.test(location.pathname) ? 'read' : 'cards';
   const nav = document.createElement('nav');
   nav.className = 'tabbar';
   for (const [id, label, href] of items) {
@@ -26,7 +26,7 @@
     nav.append(a);
   }
   function mark() {
-    const cur = page === 'cards' ? (location.hash === '#words' ? 'words' : 'home') : page;
+    const cur = page === 'cards' ? (location.hash === '#words' ? 'words' : 'home') : page === 'namaz' ? 'home' : page;
     for (const a of nav.children) a.classList.toggle('on', a.dataset.tab === cur);
   }
   mark();

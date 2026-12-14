@@ -1,9 +1,9 @@
 // Калима: оболочка приложения работает из кэша, данные — всегда с сервера.
-const VERSION = 'kalima-1797094411000';
+const VERSION = 'kalima-1797221486253';
 importScripts('books-db.js');
 const SHELL = ['./', 'index.html', 'cards.css', 'login.css', 'web-api.js', 'login.js', 'cards-core.js', 'cards.js',
   'manifest.webmanifest', 'read.html', 'read.css', 'read.js', 'books-db.js', 'ops-core.js', 'content.js',
-  'reader.js', 'reader.css', 'quran.html', 'quran.css', 'quran.js', 'quran-core.js', 'theme.css', 'tabbar.js', 'muallim.html', 'muallim.css', 'muallim.js', 'muallim/book.json',
+  'reader.js', 'reader.css', 'quran.html', 'quran.css', 'quran.js', 'quran-core.js', 'theme.css', 'tabbar.js', 'muallim.html', 'muallim.css', 'muallim.js', 'muallim/book.json', 'namaz.html', 'namaz.css', 'namaz.js', 'prayer-core.js',
   'quran/meta.json', 'fonts/kfgqpc-hafs.ttf', 'fonts/kfgqpc-hafs-book.ttf', 'icons/icon-192.png', 'icons/apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {
@@ -64,3 +64,21 @@ async function acceptShare(request) {
   } catch { /* не приняли — страница скажет об этом */ }
   return Response.redirect('read.html?shared=1', 303);
 }
+
+// Уведомление о намазе (присылает сервер, функция namaz).
+self.addEventListener('push', (e) => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch { d = { title: e.data && e.data.text() }; }
+  e.waitUntil(self.registration.showNotification(d.title || 'Время намаза', {
+    body: d.body || '', tag: d.tag || 'namaz', renotify: true, icon: 'icons/icon-192.png', badge: 'icons/icon-192.png',
+    data: { url: d.url || 'namaz.html' },
+  }));
+});
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  const url = new URL(e.notification.data?.url || 'namaz.html', self.registration.scope).href;
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+    const w = list.find((c) => c.url.startsWith(self.registration.scope));
+    return w ? w.navigate(url).then((c) => (c || w).focus()) : self.clients.openWindow(url);
+  }));
+});
