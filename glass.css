@@ -139,3 +139,7 @@ body.glass #pages { padding-bottom: calc(100px + env(safe-area-inset-bottom)); }
 .glass .book { border-radius: 24px; transition: transform .25s cubic-bezier(.3, 1.4, .5, 1); }
 .glass .book:active, .glass .allWords:active, .glass .lvl:active { transform: scale(.97); }
 .glass .allWords { box-shadow: none; }
+
+/* Слоган Kalima на экране входа. */
+@font-face { font-family: "Kalima Playfair"; src: url(fonts/playfair-display.ttf) format("truetype"); font-display: swap; }
+.slogan { margin: -4px 0 12px; font-family: "Kalima Playfair", Georgia, serif; font-style: italic; font-size: 17px; color: var(--gold-ink, #7a6330); }
