@@ -1,10 +1,8 @@
 // Калима — раздел «Коран»: лента страниц мусхафа с цветным таджвидом.
 // Страницы подгружаются по джузам (quran/jNN.json) по мере прокрутки; в ленте держим только страницы рядом с экраном.
 (function () {
-  const Q = window.KalimaQuran, T = window.KalimaTransport;
+  const Q = window.KalimaQuran;
   const $ = (id) => document.getElementById(id);
-  window.KalimaLogin = { show: () => location.replace('./') };
-  if (!T.session()) return void location.replace('./');
 
   const scroller = $('scroller'), pagesEl = $('pages');
   const KEEP = 9;                       // сколько страниц держать в ленте

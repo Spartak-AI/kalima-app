@@ -1,9 +1,9 @@
 // Калима: оболочка приложения работает из кэша, данные — всегда с сервера.
-const VERSION = 'kalima-1797221486253';
+const VERSION = 'kalima-1797222911896';
 importScripts('books-db.js');
 const SHELL = ['./', 'index.html', 'cards.css', 'login.css', 'web-api.js', 'login.js', 'cards-core.js', 'cards.js',
   'manifest.webmanifest', 'read.html', 'read.css', 'read.js', 'books-db.js', 'ops-core.js', 'content.js',
-  'reader.js', 'reader.css', 'quran.html', 'quran.css', 'quran.js', 'quran-core.js', 'theme.css', 'tabbar.js', 'muallim.html', 'muallim.css', 'muallim.js', 'muallim/book.json', 'namaz.html', 'namaz.css', 'namaz.js', 'prayer-core.js',
+  'reader.js', 'reader.css', 'quran.html', 'quran.css', 'quran.js', 'quran-core.js', 'theme.css', 'tabbar.js', 'muallim.html', 'muallim.css', 'muallim.js', 'muallim/book.json', 'namaz.html', 'namaz.css', 'namaz.js', 'prayer-core.js', 'home.html', 'home.css', 'home.js', 'quran/ayat.json', 'fonts/playfair-display.ttf',
   'quran/meta.json', 'fonts/kfgqpc-hafs.ttf', 'fonts/kfgqpc-hafs-book.ttf', 'icons/icon-192.png', 'icons/apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {

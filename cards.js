@@ -135,6 +135,8 @@ function visibleCards() {
 }
 
 function libraryView() {
+  // Для новой Главной (home.html): сколько слов ждёт повторения - она сама карточки не загружает.
+  if (SITE) try { localStorage.setItem('kalimaDue', JSON.stringify({ n: dueCount(), total: state.cards.length, at: Date.now() })); } catch { /* приватный режим */ }
   if (SITE) return siteTab() === 'words' ? wordsView() : homeView();
   return [todayBanner(), h('div', { class: 'layout' }, sideView(), h('section', { class: 'panel' }, listView()))];
 }

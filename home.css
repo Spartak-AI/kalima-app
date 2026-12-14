@@ -1,0 +1,78 @@
+/* Калима: Главная в новом стиле. Цвета - из theme.css; заголовки - Playfair Display (OFL). */
+@font-face { font-family: 'Playfair Display'; src: url(fonts/playfair-display.ttf) format('truetype'); font-weight: 400 900; font-display: swap; }
+@font-face { font-family: 'KFGQPC Hafs'; src: url(fonts/kfgqpc-hafs.ttf) format('truetype'); font-display: swap; }
+:root { --serif: 'Playfair Display', Georgia, 'Times New Roman', serif; --ink: #1d2a23; --muted: #7d8079; --card: #fffefa; --ring: #ece6d6; --shadow: 0 1px 2px rgba(40, 50, 30, .04), 0 10px 30px -12px rgba(31, 74, 56, .18); }
+body { margin: 0; font: 16px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); -webkit-tap-highlight-color: transparent; }
+a { color: inherit; text-decoration: none; }
+.hm { max-width: 560px; margin: 0 auto; padding: calc(20px + env(safe-area-inset-top)) 18px calc(var(--tab-h) + env(safe-area-inset-bottom) + 28px); box-sizing: border-box; }
+
+/* Шапка */
+.hmHead { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
+.hmHead h1 { margin: 0; font-family: var(--serif); font-weight: 700; font-size: 40px; line-height: 1.05; color: var(--em); letter-spacing: -.01em; }
+.hmHead .date { margin-top: 6px; color: var(--muted); font-size: 14.5px; }
+.hmHead .mark { flex: none; width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; background: var(--em); color: var(--gold); font-family: 'KFGQPC Hafs', 'Amiri', serif; font-size: 19px; box-shadow: var(--shadow); }
+
+/* Карточка намаза */
+.pray { position: relative; display: block; overflow: hidden; border-radius: 28px; padding: 20px 20px 16px; color: #fff; box-shadow: 0 14px 34px -14px rgba(20, 50, 38, .55); isolation: isolate; }
+.pray.day { background: linear-gradient(150deg, #2b6a50 0%, #1f4a38 55%, #173a2c 100%); }
+.pray.dawn { background: linear-gradient(160deg, #5b6f8f 0%, #8a6f7d 45%, #c28e6a 100%); }
+.pray.eve { background: linear-gradient(160deg, #2f5f4a 0%, #5d6b45 55%, #a7834a 100%); }
+.pray.dusk { background: linear-gradient(165deg, #3b3f5c 0%, #7a4f55 55%, #c07a4e 100%); }
+.pray.night { background: linear-gradient(165deg, #142a25 0%, #17322b 50%, #0f211c 100%); }
+.pray .scene { position: absolute; right: 16px; top: 14px; width: 22px; opacity: .7; z-index: -1; pointer-events: none; }
+.pray .scene svg { display: block; width: 100%; }
+.pray .scene .moon { fill: var(--gold); }
+.pray .cap { font-size: 14px; opacity: .8; padding-right: 30px; }
+.pray .row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-top: 4px; }
+.pray .name { font-family: var(--serif); font-size: 38px; font-weight: 700; line-height: 1.1; }
+.pray .time { font-size: 44px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; color: var(--gold); letter-spacing: -.01em; }
+.pray .left { font-size: 15px; opacity: .85; margin-top: 2px; }
+.pray.empty .name { font-size: 30px; }
+.strip { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 16px; }
+.chip { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 2px 7px; border-radius: 14px; background: rgba(255, 255, 255, .1); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.chip .n { font-size: 11.5px; opacity: .85; }
+.chip .t { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.chip.on { background: var(--milk); color: var(--em); box-shadow: 0 6px 16px -6px rgba(0, 0, 0, .35); }
+.chip.on .n { opacity: 1; font-weight: 600; }
+
+/* Плитки разделов */
+.tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 18px 0 6px; }
+.tile { position: relative; display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 14px 4px 11px; border-radius: 20px; background: var(--card); border: 1px solid var(--ring); box-shadow: var(--shadow); }
+.tile .ico { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; background: var(--em-soft); color: var(--em); }
+.tile .ico svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.tile .lbl { font-size: 13px; font-weight: 600; color: var(--ink); }
+.tile .lock { position: absolute; top: 7px; right: 7px; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; background: var(--gold); color: #5c4a1f; }
+.tile .lock svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+.tile.locked .ico { background: #f1eee6; color: #9a968a; }
+
+/* Секции */
+.sec { margin: 26px 4px 12px; font-family: var(--serif); font-size: 24px; font-weight: 700; color: var(--em); }
+.card { background: var(--card); border: 1px solid var(--ring); border-radius: 22px; box-shadow: var(--shadow); }
+.card.list { overflow: hidden; }
+.cRow { display: flex; align-items: center; gap: 14px; padding: 15px 16px; }
+.cRow + .cRow { border-top: 1px solid #f1ecdf; }
+.cRow .ico { flex: none; width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; background: var(--em-soft); color: var(--em); }
+.cRow .ico svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.cRow .txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.cRow .txt b { font-size: 16.5px; }
+.cRow .txt span { font-size: 14px; color: var(--muted); }
+.cRow .prog { height: 6px; border-radius: 6px; background: #ece8dc; margin-top: 7px; overflow: hidden; }
+.cRow .prog i { display: block; height: 100%; border-radius: 6px; background: var(--em); }
+.cRow .pct { font-weight: 700; color: var(--em); font-size: 15px; }
+.cRow .go { font-size: 26px; color: #b9b4a5; line-height: 1; }
+
+.wCard { display: flex; align-items: center; gap: 14px; margin-top: 14px; padding: 18px; border-radius: 22px; background: var(--em); color: #fff; box-shadow: 0 14px 30px -16px rgba(20, 50, 38, .6); }
+.wCard .txt { flex: 1; display: flex; flex-direction: column; gap: 3px; }
+.wCard b { font-family: var(--serif); font-size: 22px; font-weight: 700; }
+.wCard .txt span { font-size: 14px; opacity: .8; }
+.wCard .btn { flex: none; padding: 11px 18px; border-radius: 14px; background: var(--gold); color: #2a3a2f; font-weight: 700; font-size: 15px; }
+
+/* Аят дня */
+.ayah { position: relative; display: block; margin-top: 14px; padding: 18px 20px 16px; border-radius: 22px; background: #e4ebe2; color: var(--ink); }
+.ayah .q { position: absolute; left: 16px; top: 6px; font-family: var(--serif); font-size: 46px; line-height: 1; color: #9db3a2; }
+.ayah .cap { padding-left: 34px; font-size: 13.5px; font-weight: 600; color: #5b7564; letter-spacing: .02em; }
+.ayah .ar { margin: 12px 0 8px; font-family: 'KFGQPC Hafs', 'Traditional Arabic', serif; font-size: 25px; line-height: 2; text-align: center; color: #1f3b2e; }
+.ayah .ref { font-family: var(--serif); font-size: 15px; font-style: italic; color: #4e6657; text-align: center; }
+
+.hmFoot { text-align: center; margin-top: 26px; }
+.hmFoot .link { border: 0; background: none; color: #9a968a; font: inherit; font-size: 13.5px; padding: 8px; }

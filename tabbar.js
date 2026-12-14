@@ -1,4 +1,4 @@
-// Калима на сайте: нижняя панель разделов — Главная · Слова · Читать · Коран.
+// Калима на сайте: нижняя панель разделов: Главная (home.html) · Слова · Читать · Коран.
 (function () {
   const icon = {
     home: '<path d="M4 11.5 12 5l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/>',
@@ -7,12 +7,12 @@
     quran: '<path d="M14.5 4.5a7.5 7.5 0 1 0 5 13 6 6 0 1 1-5-13z"/><path d="m17 7 .6 1.4 1.4.6-1.4.6L17 11l-.6-1.4L15 9l1.4-.6z"/>',
   };
   const items = [
-    ['home', 'Главная', './'],
-    ['words', 'Слова', './#words'],
+    ['home', 'Главная', 'home.html'],
+    ['words', 'Слова', 'index.html#words'],
     ['read', 'Читать', 'read.html'],
     ['quran', 'Коран', 'quran.html'],
   ];
-  const page = /namaz\.html/.test(location.pathname) ? 'namaz' : /quran\.html/.test(location.pathname) ? 'quran' : /(read|muallim)\.html/.test(location.pathname) ? 'read' : 'cards';
+  const page = /(home|namaz)\.html/.test(location.pathname) ? 'home' : /quran\.html/.test(location.pathname) ? 'quran' : /(read|muallim)\.html/.test(location.pathname) ? 'read' : 'cards';
   const nav = document.createElement('nav');
   nav.className = 'tabbar';
   for (const [id, label, href] of items) {
@@ -20,13 +20,13 @@
     a.href = href; a.dataset.tab = id;
     a.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${icon[id]}</svg><span>${label}</span>`;
     // Главная ↔ Слова на одной странице — без перезагрузки, только меняем #.
-    if (page === 'cards' && (id === 'home' || id === 'words')) {
-      a.addEventListener('click', (e) => { e.preventDefault(); location.hash = id === 'words' ? '#words' : '#home'; scrollTo(0, 0); });
+    if (page === 'cards' && id === 'words') {
+      a.addEventListener('click', (e) => { e.preventDefault(); location.hash = '#words'; scrollTo(0, 0); });
     }
     nav.append(a);
   }
   function mark() {
-    const cur = page === 'cards' ? (location.hash === '#words' ? 'words' : 'home') : page === 'namaz' ? 'home' : page;
+    const cur = page === 'cards' ? 'words' : page;
     for (const a of nav.children) a.classList.toggle('on', a.dataset.tab === cur);
   }
   mark();
