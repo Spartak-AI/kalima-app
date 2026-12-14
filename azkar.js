@@ -102,7 +102,7 @@
       if (show.ru) c.append(el('p', 'ru', p.ru));
     }
     // Наша озвучка (a) или аяты чтеца с серверов Quran Foundation (qa): играем подряд.
-    const QF = 'https://verses.quran.com/Alafasy/mp3/';
+    const QF = 'https://verses.quran.com/Shatri/mp3/';
     const keys = textsOf(it).flatMap((p) => (p.a ? [`azkar/audio/${p.a}.mp3?v=${data.av}`] : (p.qa || []).map((k) => `${QF}${k}.mp3`)));
     const foot = el('div', 'cFoot');
     if (keys.length) {
