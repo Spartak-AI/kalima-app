@@ -95,7 +95,7 @@
     for (const p of textsOf(it)) {
       if (p.title) c.append(el('div', 'pTitle', p.title));
       // Шрифт мусхафа рисует «،» как знак конца аята, поэтому знаки препинания - обычным шрифтом.
-      const ar = el('p', 'ar', ...p.ar.split(/([،؛.:])/).map((s, i) => (i % 2 ? el('span', 'pn', s) : s)));
+      const ar = el('p', 'ar', ...p.ar.split(/([،؛.:*])/).map((s, i) => (i % 2 ? el('span', 'pn', s) : s)));
       ar.lang = 'ar'; ar.dir = 'rtl';
       c.append(ar);
       if (show.tr) c.append(el('p', 'tr', p.tr));
