@@ -64,3 +64,10 @@
 .glass .ayah .ref { font-family: inherit; font-style: normal; font-size: 14px; color: var(--muted); }
 
 .glass .hmFoot .link { color: var(--muted); }
+
+/* Фирменный знак Kalima слева вверху вместо большого заголовка. */
+@font-face { font-family: "Kalima Playfair"; src: url(fonts/playfair-display.ttf) format("truetype"); font-display: swap; }
+.glass .mark.brand { width: auto; height: 46px; padding: 0 16px; border-radius: 23px; background: linear-gradient(160deg, var(--em-2, #2b5d48), var(--em, #1f4a38)); color: var(--gold, #e6d5a8); font-family: "Kalima Playfair", Georgia, serif; font-weight: 700; font-size: 19px; letter-spacing: .01em; text-decoration: none; }
+.vh { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.glass .hmHead { margin: 4px 0 14px; }
+.glass .hmHead .date { margin-top: 0; color: var(--ink); font-size: 17px; font-weight: 600; }
