@@ -134,7 +134,9 @@
     const r = el('a', 'cRow', svg(ICON.quran, p.t === 'm' ? 'sun-horizon' : 'moon-stars', true),
       el('div', 'txt', el('b', '', name), el('span', '', sub), done ? bar : null), GLASS ? svg('', 'caret-right') : el('span', 'go', '›'));
     r.href = `azkar.html?t=${p.t}`;
-    box.innerHTML = ''; box.append(el('div', 'card list', r));
+    const sr = el('a', 'cRow', svg('', 'salat', true), el('div', 'txt', el('b', '', 'Как совершать намаз'), el('span', '', 'По шагам: омовение, намаз, кибла')), GLASS ? svg('', 'caret-right') : el('span', 'go', '›'));
+    sr.href = 'salat.html';
+    box.innerHTML = ''; box.append(el('div', 'card list', r, sr));
   }
 
   // ---------- Слова на сегодня ----------

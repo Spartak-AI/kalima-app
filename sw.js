@@ -1,9 +1,9 @@
 // Калима: оболочка приложения работает из кэша (мгновенно), обновляется в фоне; данные - всегда с сервера.
-const VERSION = 'kalima-1797340343400';
+const VERSION = 'kalima-1797350999549';
 importScripts('books-db.js');
 const SHELL = ['./', 'index.html', 'cards.css', 'login.css', 'web-api.js', 'login.js', 'cards-core.js', 'cards.js',
   'manifest.webmanifest', 'read.html', 'read.css', 'read.js', 'books-db.js', 'ops-core.js', 'content.js',
-  'reader.js', 'reader.css', 'quran.html', 'quran.css', 'quran.js', 'quran-core.js', 'theme.css', 'tabbar.js', 'muallim.html', 'muallim.css', 'muallim.js', 'lesson-core.js', 'muallim/book.json', 'muallim/videos.json', 'azkar/azkar.json', 'namaz.html', 'namaz.css', 'namaz.js', 'prayer-core.js', 'azkar.html', 'azkar.css', 'azkar.js', 'home.html', 'home.css', 'home.js', 'home-glass.css', 'glass.css', 'icons.js', 'quran/ayat.json', 'fonts/playfair-display-bold.ttf',
+  'reader.js', 'reader.css', 'quran.html', 'quran.css', 'quran.js', 'quran-core.js', 'theme.css', 'tabbar.js', 'muallim.html', 'muallim.css', 'muallim.js', 'lesson-core.js', 'muallim/book.json', 'muallim/videos.json', 'azkar/azkar.json', 'namaz.html', 'namaz.css', 'namaz.js', 'prayer-core.js', 'azkar.html', 'azkar.css', 'azkar.js', 'salat.html', 'salat.css', 'salat.js', 'salat-data.js', 'salat/audio.json', 'home.html', 'home.css', 'home.js', 'home-glass.css', 'glass.css', 'icons.js', 'quran/ayat.json', 'fonts/playfair-display-bold.ttf',
   'quran/meta.json', 'fonts/kfgqpc-hafs.ttf', 'fonts/kfgqpc-hafs-book.ttf', 'icons/icon-192.png', 'icons/apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {
@@ -24,7 +24,7 @@ self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET' || url.origin !== location.origin) return;
   // Шрифт не меняется: отдаём из кэша сразу (быстро и без сбоев сети), сеть — только если его там нет.
   // Звуки — с учётом ?v= (новая озвучка = новая версия), шрифт — без.
-  if (url.pathname.includes('/muallim/audio/') || url.pathname.includes('/azkar/audio/')) {
+  if (url.pathname.includes('/muallim/audio/') || url.pathname.includes('/azkar/audio/') || url.pathname.includes('/salat/audio/')) {
     e.respondWith(caches.match(e.request).then((r) => r || fetch(e.request).then((res) => {
       if (res.ok) { const copy = res.clone(); caches.open(VERSION).then((c) => c.put(e.request, copy)); }
       return res;
