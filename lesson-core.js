@@ -181,9 +181,30 @@
   // until: до какого времени (мс) открыт доступ, или null.
   const isOpen = (key, until, now = Date.now()) => isFree(key) || (!!until && until > now);
 
+  // ---------- Открытое и платное содержимое книги ----------
+  // Открытый файл: бесплатные уроки целиком, платные только с названием (locked, без слогов и звуков).
+  // Платные уроки уходят в закрытую базу, их звуки в закрытое хранилище.
+  const keysOf = (l) => { const out = new Set(); JSON.stringify(l, (k, v) => { if (k === 'a' && typeof v === 'string') out.add(v); return v; }); return out; };
+  function splitBook(book) {
+    const freeKeys = new Set(), paidKeys = new Set(), paid = [];
+    const lessons = book.lessons.map((l, pos) => {
+      if (isFree(l.id)) { keysOf(l).forEach((k) => freeKeys.add(k)); return l; }
+      keysOf(l).forEach((k) => paidKeys.add(k));
+      paid.push({ lesson: l.id, pos, data: l });
+      return { id: l.id, title: l.title, ...(l.note ? { note: l.note } : {}), locked: true, blocks: [] };
+    });
+    const paidOnly = new Set([...paidKeys].filter((k) => !freeKeys.has(k)));
+    return { pub: { ...book, lessons }, paid, freeKeys, paidKeys, paidOnly };
+  }
+  // Подставляет полученные с сервера уроки ({lesson, data}) вместо заглушек.
+  function withPaid(lessons, rows) {
+    const by = new Map(rows.map((r) => [r.lesson, r.data]));
+    return lessons.map((l) => (l.locked && by.has(l.id) ? by.get(l.id) : l));
+  }
+
   function progress(done, lessons) {
     return { count: lessons.filter((l) => done[l.id]).length, total: lessons.length };
   }
 
-  return { poolOf, makeQuiz, similar, answer, progress, BLOCKS, blockAfter, makeBlockQuiz, dots, DOT_LABELS, merge, same, isFree, isOpen };
+  return { poolOf, makeQuiz, similar, answer, progress, BLOCKS, blockAfter, makeBlockQuiz, dots, DOT_LABELS, merge, same, isFree, isOpen, splitBook, withPaid, keysOf };
 });

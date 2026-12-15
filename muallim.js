@@ -15,6 +15,7 @@
   let curIdx = -1;
   let curBlock = null;
   const K = window.KalimaLesson;
+  const COURSE_ID = 'muallim';
   const T = window.KalimaTransport;            // вход и сервер Kalima (web-api.js); без входа прогресс только в браузере
   let until = LS.get('kalimaAccessUntil', null); // подписка: до какого времени открыты платные уроки (мс)
   const isOpen = (key) => K.isOpen(key, until);
@@ -32,14 +33,85 @@
       box.querySelector('.qRow').append(a);
     }
   }
-  function setLocked(locked) {
-    document.body.classList.toggle('lockedMode', locked);
-    $('lockBox').hidden = !locked;
-    if (locked) renderLock();
+  // Урок открыт подпиской, но ещё не скачан на устройство (первый раз без интернета).
+  function renderWait() {
+    $('lockBox').innerHTML = '<div class="lockI">⏳</div><b>Урок ещё не загружен</b><p>Подключитесь к интернету один раз: уроки сохранятся на устройстве и дальше будут работать без сети.</p>';
+  }
+  // mode: false — урок открыт, 'paid' — нужна подписка, 'wait' — открыт, но ещё не скачан.
+  function setLocked(mode) {
+    document.body.classList.toggle('lockedMode', !!mode);
+    $('lockBox').hidden = !mode;
+    if (mode === 'wait') renderWait(); else if (mode) renderLock();
+  }
+  const lockMode = (key, ls) => (!isOpen(key) ? 'paid' : ls.some((l) => !l || l.locked) ? 'wait' : false);
+
+  // ---------- Платные уроки на устройстве ----------
+  // Содержимое и звуки платных уроков приходят с сервера только с подпиской и хранятся в отдельном
+  // кэше устройства, чтобы работать без интернета. Подписка кончилась — кэш стирается.
+  const PAID = 'kalima-paid';
+  const hasCaches = 'caches' in window;
+  let pubLessons = [];       // уроки из открытого файла (платные — заглушки)
+  let publicKeys = new Set(); // звуки, которые лежат на открытом сайте
+  const paidReq = (name) => new Request(`paid/${COURSE_ID}/${name}`);
+  async function paidGet(name) {
+    if (!hasCaches) return null;
+    try { const r = await (await caches.open(PAID)).match(paidReq(name)); return r || null; } catch { return null; }
+  }
+  async function paidPut(name, body, type) {
+    if (!hasCaches) return;
+    try { await (await caches.open(PAID)).put(paidReq(name), new Response(body, { headers: { 'content-type': type } })); } catch { /* место кончилось */ }
+  }
+  function applyContent(rows) { lessons = K.withPaid(pubLessons, rows || []); }
+  async function loadSavedContent() {
+    if (!isOpenPaid()) return;
+    const r = await paidGet('content.json');
+    if (r) applyContent(await r.json().catch(() => []));
+  }
+  const isOpenPaid = () => !!until && until > Date.now();
+  // Звук платного урока: с устройства, иначе с сервера (и сразу сохраняем).
+  async function paidAudio(key) {
+    const hit = await paidGet(`${key}.mp3`);
+    if (hit) return hit.arrayBuffer();
+    if (!isOpenPaid() || !T?.lessons) return null;
+    const ab = await T.lessons.audio(COURSE_ID, key);
+    if (ab) await paidPut(`${key}.mp3`, ab.slice(0), 'audio/mpeg');
+    return ab;
+  }
+  // Подписка подтверждена: тихо сохраняем все платные уроки на устройство.
+  let saving = false;
+  async function saveAllPaid() {
+    if (saving || !isOpenPaid() || !hasCaches) return;
+    saving = true;
+    const keys = [...new Set(lessons.filter((l) => !K.isFree(l.id)).flatMap((l) => [...K.keysOf(l)]))].filter((k) => !publicKeys.has(k));
+    const c = await caches.open(PAID);
+    const need = [];
+    for (const k of keys) if (!(await c.match(paidReq(`${k}.mp3`)))) need.push(k);
+    const note = $('offNote');
+    let done = keys.length - need.length;
+    const show = () => { note.hidden = false; note.textContent = `Сохраняем уроки для работы без интернета: ${done} из ${keys.length}`; };
+    if (need.length) show();
+    let i = 0, fails = 0;
+    await Promise.all(Array.from({ length: 4 }, async () => {
+      while (i < need.length && isOpenPaid()) {
+        const k = need[i++];
+        const ab = await T.lessons.audio(COURSE_ID, k).catch(() => null);
+        if (ab) { await paidPut(`${k}.mp3`, ab, 'audio/mpeg'); done++; } else fails++;
+        if (done % 20 === 0) show();
+      }
+    }));
+    if (need.length) {
+      note.textContent = fails ? 'Часть уроков не сохранилась, докачаем при следующем открытии.' : 'Все уроки сохранены на устройстве и работают без интернета.';
+      setTimeout(() => { note.hidden = true; }, 5000);
+    }
+    saving = false;
+  }
+  async function dropPaid() {
+    if (hasCaches) await caches.delete(PAID).catch(() => {});
+    lessons = pubLessons;
   }
 
   // ---------- Прогресс в аккаунте: один и тот же на телефоне и компьютере ----------
-  const COURSE = 'muallim';
+  const COURSE = COURSE_ID;
   const snapshot = () => ({ done, review, seen: [...seen], last: LS.get('muallimLast', ''), lastAt: LS.get('muallimLastAt', 0) });
   function applySnap(m) {
     for (const k of Object.keys(done)) delete done[k];
@@ -90,9 +162,11 @@
     await Promise.race([c.resume().catch(() => {}), new Promise((ok) => setTimeout(ok, 400))]);
     return c.state === 'running';
   }
+  // Звук: бесплатный с открытого сайта, платный — с устройства или закрытого сервера.
+  const bytes = (key) => (publicKeys.has(key) ? fetch(url(key)).then((r) => (r.ok ? r.arrayBuffer() : null)) : paidAudio(key));
   function load(key) {
     if (!buffers.has(key)) {
-      buffers.set(key, fetch(url(key)).then((r) => (r.ok ? r.arrayBuffer() : null))
+      buffers.set(key, bytes(key)
         .then((ab) => (ab && audioCtx() ? new Promise((ok) => ctx.decodeAudioData(ab, ok, () => ok(null))) : null))
         .catch(() => null));
     }
@@ -107,12 +181,18 @@
     let c = audioCtx();
     if (c && !(await awake(c))) c = null;
     const buf = c ? await load(key) : null;
+    let src = url(key);
+    if (!buf && !publicKeys.has(key)) {
+      const ab = await paidAudio(key);
+      src = ab ? URL.createObjectURL(new Blob([ab], { type: 'audio/mpeg' })) : null;
+    }
     return new Promise((done) => {
       if (buf) {
         const src = c.createBufferSource(); src.buffer = buf; src.connect(c.destination);
         src.onended = () => done(); src.start(); playing = src;
       } else {
-        const a = new Audio(url(key)); a.onended = a.onerror = () => done();
+        if (!src) { toast('Звук не загрузился — проверьте интернет.'); done(); return; }
+        const a = new Audio(src); a.onended = a.onerror = () => done();
         a.play().catch(() => { toast('Звук не загрузился — проверьте интернет.'); done(); }); playing = a;
       }
     });
@@ -195,12 +275,17 @@
 
   // ---------- Тесты: короткий к уроку и большой к блоку, «услышь и выбери» ----------
   // Цель теста: { key — под этим ключом запоминаем результат, make() — вопросы, lessonId — куда относить ошибки, next }.
+  // Ошибки для повторения берём только из уроков, которые сейчас открыты и есть на устройстве.
+  function openReview() {
+    const ok = new Set(lessons.filter((l) => !l.locked && isOpen(l.id)).map((l) => l.id));
+    return Object.fromEntries(Object.entries(review).filter(([, r]) => ok.has(r.lesson)));
+  }
   function lessonTarget(i) {
     const l = lessons[i];
     const b = K.blockAfter(l.id);
     return {
       key: l.id, lessonId: l.id, intro: 'Послушайте слог и выберите, как он пишется. Около двух минут.',
-      make: () => K.makeQuiz(l, lessons, review),
+      make: () => K.makeQuiz(l, lessons, openReview()),
       next: b ? { label: 'Большой тест блока ›', hash: `test-${b.id}` }
         : i < lessons.length - 1 ? { label: 'Следующий урок ›', hash: lessons[i + 1].id } : null,
     };
@@ -210,7 +295,7 @@
     const nb = K.BLOCKS[bi + 1];
     return {
       key: `test-${b.id}`, lessonId: null, intro: `15 вопросов вперемешку по всем урокам блока. Около пяти минут.`,
-      make: () => K.makeBlockQuiz(b, lessons, review),
+      make: () => K.makeBlockQuiz(b, lessons, openReview()),
       next: nb ? { label: 'Следующий урок ›', hash: nb.lessons[0] } : null,
     };
   }
@@ -301,7 +386,7 @@
   function renderBlock(b) {
     seq++; stop();
     document.body.classList.add('blockMode');
-    setLocked(!isOpen(`test-${b.id}`));
+    setLocked(lockMode(`test-${b.id}`, b.lessons.map((id) => lessons.find((l) => l.id === id))));
     const bi = K.BLOCKS.indexOf(b);
     $('lnum').textContent = `Большой тест ${bi + 1} из ${K.BLOCKS.length}`;
     $('ltitle').textContent = `Проверка: ${b.title}`;
@@ -416,7 +501,7 @@
     $('ltitle').textContent = l.title;
     $('lnote').textContent = l.note;
     document.body.classList.remove('blockMode');
-    setLocked(!isOpen(l.id));
+    setLocked(lockMode(l.id, [l]));
     renderVideo(l);
     renderQuizIntro(lessonTarget(i));
     $('lbody').replaceChildren(...l.blocks.map((blk) => {
@@ -485,6 +570,19 @@
     if (T.access) {
       const u = await T.access.until();
       if (u !== undefined && u !== until) { until = u; LS.set('kalimaAccessUntil', u); changed = true; }
+      if (u !== undefined && !isOpenPaid()) {
+        // Подписки нет или кончилась — стираем платные уроки с устройства.
+        if (lessons !== pubLessons) changed = true;
+        await dropPaid();
+      } else if (isOpenPaid() && T.lessons) {
+        const rows = await T.lessons.content(COURSE_ID);
+        if (rows && rows.length) {
+          const before = JSON.stringify(lessons);
+          applyContent(rows);
+          await paidPut('content.json', JSON.stringify(rows), 'application/json');
+          if (JSON.stringify(lessons) !== before) changed = true;
+        }
+      }
     }
     const sv = await T.videos(COURSE);
     if (sv && Object.keys(sv).length) {
@@ -495,13 +593,15 @@
     return changed;
   }
   fetch('muallim/book.json').then((r) => r.json()).then(async (data) => {
-    lessons = data.lessons || [];
+    pubLessons = lessons = data.lessons || [];
+    publicKeys = new Set(pubLessons.filter((l) => !l.locked).flatMap((l) => [...K.keysOf(l)]));
     av = data.av || 1;
-    await vids;
+    await Promise.all([vids, loadSavedContent()]);
     route();
     // Подтягиваем подписку, видео и прогресс из аккаунта; перерисовываем, если что-то изменилось
     // (но не посреди теста, чтобы не сбросить ответы).
     const [a, b] = await Promise.all([refreshServer(), pullProgress()]);
     if ((a || b) && !document.querySelector('#quizBox .qOpts')) route();
+    saveAllPaid();
   }).catch(() => toast('Не удалось загрузить уроки — проверьте интернет.'));
 })();

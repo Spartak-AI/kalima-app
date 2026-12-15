@@ -229,6 +229,31 @@
       } catch { return null; }
     }
 
-    return { kind: 'web', send, sendCode, verifyCode, signOut, session: readSession, prefs, settings, store, progress, access, videos };
+    // Платные уроки: содержимое из закрытой таблицы, звуки из закрытого хранилища.
+    // Сервер отдаёт их только ученику с подпиской. Не бросает: нет входа, сети или доступа — null.
+    const lessons = {
+      async content(course) {
+        if (!readSession()) return null;
+        try {
+          const token = await accessToken();
+          const r = await fetch(`${SUPABASE_URL}/rest/v1/lesson_content?course=eq.${encodeURIComponent(course)}&select=lesson,data&order=pos`, {
+            headers: { apikey: SUPABASE_KEY, authorization: `Bearer ${token}` },
+          });
+          return r.ok ? await r.json() : null;
+        } catch { return null; }
+      },
+      async audio(course, key) {
+        if (!readSession() || !/^[0-9a-f]{8}$/.test(key) || !/^[a-z0-9-]+$/.test(course)) return null;
+        try {
+          const token = await accessToken();
+          const r = await fetch(`${SUPABASE_URL}/storage/v1/object/authenticated/lessons/${course}/${key}.mp3`, {
+            headers: { apikey: SUPABASE_KEY, authorization: `Bearer ${token}` },
+          });
+          return r.ok ? await r.arrayBuffer() : null;
+        } catch { return null; }
+      },
+    };
+
+    return { kind: 'web', send, sendCode, verifyCode, signOut, session: readSession, prefs, settings, store, progress, access, videos, lessons };
   };
 });
