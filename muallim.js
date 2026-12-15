@@ -13,6 +13,7 @@
   let review = LS.get('muallimReview', {});   // ключ звука → { lesson, t }: ошибки для повторения
   let videos = {};                             // id урока → { src, min }: видеоурок (muallim/videos.json)
   let curIdx = -1;
+  let curBlock = null;
   const K = window.KalimaLesson;
 
   function toast(text) {
@@ -143,27 +144,47 @@
     b.onclick = () => $(b.dataset.go).scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
 
-  // ---------- Тест к уроку: «услышь и выбери» ----------
-  function renderQuizIntro(i) {
-    const l = lessons[i], box = $('quizBox'), d = done[l.id];
+  // ---------- Тесты: короткий к уроку и большой к блоку, «услышь и выбери» ----------
+  // Цель теста: { key — под этим ключом запоминаем результат, make() — вопросы, lessonId — куда относить ошибки, next }.
+  function lessonTarget(i) {
+    const l = lessons[i];
+    const b = K.blockAfter(l.id);
+    return {
+      key: l.id, lessonId: l.id, intro: 'Послушайте слог и выберите, как он пишется. Около двух минут.',
+      make: () => K.makeQuiz(l, lessons, review),
+      next: b ? { label: 'Большой тест блока ›', hash: `test-${b.id}` }
+        : i < lessons.length - 1 ? { label: 'Следующий урок ›', hash: lessons[i + 1].id } : null,
+    };
+  }
+  function blockTarget(b) {
+    const bi = K.BLOCKS.indexOf(b);
+    const nb = K.BLOCKS[bi + 1];
+    return {
+      key: `test-${b.id}`, lessonId: null, intro: `15 вопросов вперемешку по всем урокам блока. Около пяти минут.`,
+      make: () => K.makeBlockQuiz(b, lessons, review),
+      next: nb ? { label: 'Следующий урок ›', hash: nb.lessons[0] } : null,
+    };
+  }
+  function renderQuizIntro(tg) {
+    const box = $('quizBox'), d = done[tg.key];
     box.innerHTML = '<h3 class="secT">Тест</h3><p class="secS"></p><div class="qRow"></div>';
     box.querySelector('.secS').textContent = d
       ? `Пройден: ${d.score} из ${d.total}. Можно пройти ещё раз, вопросы будут другие.`
-      : 'Послушайте слог и выберите, как он пишется. Около двух минут.';
+      : tg.intro;
     const go = document.createElement('button'); go.className = 'pill';
     go.textContent = d ? 'Пройти ещё раз' : 'Начать тест';
-    go.onclick = () => startQuiz(i);
+    go.onclick = () => startQuiz(tg);
     box.querySelector('.qRow').append(go);
   }
-  function startQuiz(i) {
-    const l = lessons[i];
-    const qs = K.makeQuiz(l, lessons, review);
+  function startQuiz(tg) {
+    const qs = tg.make();
     if (!qs.length) { toast('Для этого урока теста нет.'); return; }
     seq++; stop(); $('now').hidden = true;
-    const st = { i, qs, n: 0, score: 0, wrong: [] };
-    showQ(st);
+    showQ({ tg, qs, n: 0, score: 0, wrong: [] });
     $('quizBox').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
+  // Урок, к которому относится слог: для ошибок в большом тесте.
+  const lessonOf = (a) => (lessons.find((l) => K.poolOf(l).some((it) => it.a === a)) || {}).id;
   function showQ(st) {
     const q = st.qs[st.n], box = $('quizBox');
     box.innerHTML = `<div class="qTop"><b>Вопрос ${st.n + 1} из ${st.qs.length}</b><span class="qTag"></span></div>
@@ -183,7 +204,8 @@
         const ok = k === q.answer;
         b.classList.add(ok ? 'ok' : 'bad');
         box.querySelectorAll('.qOpt')[q.answer].classList.add('ok');
-        review = K.answer(review, q.item, q.review ? review[q.item.a]?.lesson || lessons[st.i].id : lessons[st.i].id, ok);
+        const from = (q.review && review[q.item.a]?.lesson) || st.tg.lessonId || lessonOf(q.item.a);
+        review = K.answer(review, q.item, from, ok);
         LS.set('muallimReview', review);
         if (ok) st.score++; else st.wrong.push(q.item);
         if (!ok) await play(q.item.a);
@@ -194,12 +216,12 @@
     playIt();
   }
   function finishQuiz(st) {
-    const l = lessons[st.i], box = $('quizBox');
-    done[l.id] = { score: st.score, total: st.qs.length, at: Date.now() };
+    const box = $('quizBox');
+    done[st.tg.key] = { score: st.score, total: st.qs.length, at: Date.now() };
     LS.set('muallimDone', done);
     const good = st.score / st.qs.length >= 0.8;
     box.innerHTML = `<div class="qRes ${good ? 'good' : ''}"><b>${st.score} из ${st.qs.length}</b><span></span></div><div class="qWrong"></div><div class="qRow"></div>`;
-    box.querySelector('.qRes span').textContent = good ? 'Отлично! Урок пройден.' : 'Урок отмечен. Слоги с ошибками повторим в следующих тестах.';
+    box.querySelector('.qRes span').textContent = good ? 'Отлично! Пройдено.' : 'Отмечено. Слоги с ошибками повторим в следующих тестах.';
     if (st.wrong.length) {
       const w = box.querySelector('.qWrong');
       const p = document.createElement('p'); p.className = 'secS'; p.textContent = 'Повторите эти слоги, нажмите, чтобы послушать:';
@@ -209,14 +231,32 @@
     }
     const row = box.querySelector('.qRow');
     const again = document.createElement('button'); again.className = 'pill light'; again.textContent = 'Ещё раз';
-    again.onclick = () => startQuiz(st.i);
+    again.onclick = () => startQuiz(st.tg);
     row.append(again);
-    if (st.i < lessons.length - 1) {
-      const nx = document.createElement('button'); nx.className = 'pill'; nx.textContent = 'Следующий урок ›';
-      nx.onclick = () => { location.hash = lessons[st.i + 1].id; };
+    if (st.tg.next) {
+      const nx = document.createElement('button'); nx.className = 'pill'; nx.textContent = st.tg.next.label;
+      nx.onclick = () => { location.hash = st.tg.next.hash; };
       row.append(nx);
     }
     renderList();
+  }
+
+  // Страница большого теста блока: без видео и практики, только тест.
+  function renderBlock(b) {
+    seq++; stop();
+    document.body.classList.add('blockMode');
+    const bi = K.BLOCKS.indexOf(b);
+    $('lnum').textContent = `Большой тест ${bi + 1} из ${K.BLOCKS.length}`;
+    $('ltitle').textContent = `Проверка: ${b.title}`;
+    const names = b.lessons.map((id) => lessons.find((l) => l.id === id)).filter(Boolean).map((l) => l.title.replace(/^Букв[аы] /, ''));
+    $('lnote').textContent = `Повторяем уроки: ${names.map((n) => `\u2068${n}\u2069`).join(', ')}.`;
+    renderQuizIntro(blockTarget(b));
+    const last = b.lessons[b.lessons.length - 1];
+    const nb = K.BLOCKS[bi + 1];
+    $('prev').disabled = false;
+    $('prev').onclick = () => { location.hash = last; };
+    $('next').textContent = nb ? 'Дальше ›' : 'К урокам';
+    $('next').onclick = () => { location.hash = nb ? nb.lessons[0] : ''; };
   }
 
   // ---------- Список уроков ----------
@@ -235,8 +275,20 @@
       b.querySelector('.g').textContent = head ? head.items[0].t : '';
       b.onclick = () => { location.hash = l.id; };
       li.append(b);
-      return li;
-    }));
+      const blk = K.blockAfter(l.id);
+      if (!blk) return [li];
+      const bl = document.createElement('li');
+      const bb = document.createElement('button');
+      const bd = done[`test-${blk.id}`];
+      bb.className = 'blk' + (bd ? ' done' : '') + (curBlock === blk.id ? ' cur' : '');
+      bb.innerHTML = '<span class="n"></span><span class="t"></span><span class="sc"></span>';
+      bb.querySelector('.n').textContent = bd ? '✓' : '★';
+      bb.querySelector('.t').textContent = 'Большой тест блока';
+      bb.querySelector('.sc').textContent = bd ? `${bd.score}/${bd.total}` : '';
+      bb.onclick = () => { location.hash = `test-${blk.id}`; };
+      bl.append(bb);
+      return [li, bl];
+    }).flat());
     const last = lessons.findIndex((l) => l.id === LS.get('muallimLast', ''));
     const c = $('continue');
     if (last >= 0) {
@@ -304,7 +356,8 @@
     $('ltitle').textContent = l.title;
     $('lnote').textContent = l.note;
     renderVideo(l);
-    renderQuizIntro(i);
+    document.body.classList.remove('blockMode');
+    renderQuizIntro(lessonTarget(i));
     $('lbody').replaceChildren(...l.blocks.map((blk) => {
       if (blk.type === 'note') { const p = document.createElement('p'); p.className = 'mnote'; p.textContent = blk.text; return p; }
       const div = document.createElement('div');
@@ -326,10 +379,13 @@
     layoutRows();
     // Заранее подгружаем звуки урока, чтобы нажатие звучало сразу (и они легли в кэш для офлайна).
     for (const blk of l.blocks) for (const it of blk.items || []) load(it.a);
+    const ab = K.blockAfter(l.id), bb = K.BLOCKS.find((b) => b.lessons[0] === l.id && K.BLOCKS.indexOf(b) > 0);
+    const nextHash = ab ? `test-${ab.id}` : i === lessons.length - 1 ? '' : lessons[i + 1].id;
+    const prevHash = bb ? `test-${K.BLOCKS[K.BLOCKS.indexOf(bb) - 1].id}` : i > 0 ? lessons[i - 1].id : '';
+    $('next').textContent = nextHash ? 'Дальше ›' : 'К урокам';
     $('prev').disabled = i === 0;
-    $('next').textContent = i === lessons.length - 1 ? 'К урокам' : 'Дальше ›';
-    $('prev').onclick = () => { location.hash = lessons[i - 1].id; };
-    $('next').onclick = () => { location.hash = i === lessons.length - 1 ? '' : lessons[i + 1].id; };
+    $('prev').onclick = () => { location.hash = prevHash; };
+    $('next').onclick = () => { location.hash = nextHash; };
     seen.add(l.id); LS.set('muallimSeen', [...seen]); LS.set('muallimLast', l.id);
   }
 
@@ -338,8 +394,13 @@
     const i = lessons.findIndex((l) => l.id === id);
     $('now').hidden = true; current = null;
     curIdx = i;
-    document.body.classList.toggle('inLesson', i >= 0);
-    if (i >= 0) {
+    const blk = id.startsWith('test-') ? K.BLOCKS.find((b) => `test-${b.id}` === id) : null;
+    curBlock = blk ? blk.id : null;
+    document.body.classList.toggle('inLesson', i >= 0 || !!blk);
+    if (blk) {
+      $('list').hidden = true; $('lesson').hidden = false;
+      renderBlock(blk); renderList(); scrollTo(0, 0);
+    } else if (i >= 0) {
       $('list').hidden = true; $('lesson').hidden = false;
       renderLesson(i); renderList(); scrollTo(0, 0);
     } else {

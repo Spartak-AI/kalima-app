@@ -115,3 +115,11 @@ h2 { margin: 4px 0 6px; font-size: 26px; line-height: 1.2; color: var(--em); }
   body.inLesson #lesson { max-width: 820px; margin-left: calc(max(16px, calc(50% - 590px)) + 330px); margin-right: auto; }
   .qOpts { grid-template-columns: repeat(4, 1fr); }
 }
+
+/* Большой тест блока: в списке и на своей странице */
+.lessons .blk { background: #fbf6e8; border-color: #ecdcae; }
+.lessons .blk .n { background: var(--gold, #e6d5a8); color: var(--em); }
+.lessons .blk.done .n { background: var(--em); color: #fff; }
+.lessons .blk .t { font-weight: 700; color: var(--gold-ink, #7a6330); }
+.lessons .blk .sc { font-size: 13px; color: var(--muted, #64736b); }
+body.blockMode #video, body.blockMode .steps, body.blockMode #practice, body.blockMode #practice + .secS, body.blockMode #lbody { display: none; }

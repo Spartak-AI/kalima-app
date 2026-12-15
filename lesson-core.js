@@ -99,9 +99,43 @@
     return r;
   }
 
+  // Блоки книги для большого теста. Деление по темам: буквы группами по 5-6 уроков, потом мадд, потом ташдид и танвин.
+  const BLOCKS = [
+    { id: 'b1', title: 'Алфавит и первые буквы', lessons: ['alphabet', 'hamza', 'ra', 'za', 'mim', 'ta'] },
+    { id: 'b2', title: 'Буквы ن ي ب ك ل و', lessons: ['nun', 'ya', 'ba', 'kaf', 'lam', 'waw'] },
+    { id: 'b3', title: 'Буквы ه ف ق ش س ث', lessons: ['ha', 'fa', 'qaf', 'shin', 'sin', 'tha'] },
+    { id: 'b4', title: 'Буквы ص ط ج خ ح غ', lessons: ['sad', 'tta', 'jim', 'kha', 'hha', 'ghayn'] },
+    { id: 'b5', title: 'Буквы ع د ض ذ ظ', lessons: ['ayn', 'dal', 'dad', 'dhal', 'zha'] },
+    { id: 'b6', title: 'Мадд: долгие гласные', lessons: ['madd', 'ex1'] },
+    { id: 'b7', title: 'Ташдид и танвин', lessons: ['shadda', 'tanwin', 'shadda-tanwin'] },
+  ];
+  const BLOCK_Q = 15;
+
+  // Блок, чей большой тест стоит сразу после этого урока (или null).
+  function blockAfter(lessonId) {
+    return BLOCKS.find((b) => b.lessons[b.lessons.length - 1] === lessonId) || null;
+  }
+
+  // Большой тест блока: вопросы поровну из всех уроков блока, варианты из всего блока,
+  // поэтому рядом оказываются похожие буквы из разных уроков.
+  function makeBlockQuiz(block, lessons, review = {}, rand = Math.random) {
+    const bl = block.lessons.map((id) => lessons.find((l) => l.id === id)).filter(Boolean);
+    const seenT = new Set(), seenA = new Set();
+    const pools = bl.map((l) => shuffle(poolOf(l).filter((it) => {
+      if (seenT.has(it.t) || seenA.has(it.a)) return false;
+      seenT.add(it.t); seenA.add(it.a); return true;
+    }), rand));
+    const all = pools.flat();
+    const targets = [];
+    for (let round = 0; targets.length < BLOCK_Q && pools.some((p) => p.length > round); round++) {
+      for (const p of shuffle(pools, rand)) if (p[round] && targets.length < BLOCK_Q) targets.push(p[round]);
+    }
+    return targets.map((it) => question(it, all, [], rand, false)).filter((q) => q.options.length >= 3);
+  }
+
   function progress(done, lessons) {
     return { count: lessons.filter((l) => done[l.id]).length, total: lessons.length };
   }
 
-  return { poolOf, makeQuiz, similar, answer, progress };
+  return { poolOf, makeQuiz, similar, answer, progress, BLOCKS, blockAfter, makeBlockQuiz };
 });
