@@ -168,6 +168,37 @@
     // Окошко разбора: на сайте всегда включено и открывается нажатием (настроек, как в расширении, нет).
     const settings = { get: async (defaults) => ({ ...defaults, enabled: true, trigger: 'click' }), onChange() {} };
 
-    return { kind: 'web', send, sendCode, verifyCode, signOut, session: readSession, prefs, settings, store };
+    // Прогресс уроков в аккаунте (таблица lesson_progress, ученик видит только свою строку).
+    // Не бросает: без входа или без сети возвращает null / false, урок работает дальше по памяти браузера.
+    const REST = `${SUPABASE_URL}/rest/v1/lesson_progress`;
+    const progress = {
+      async get(course) {
+        if (!readSession()) return null;
+        try {
+          const token = await accessToken();
+          const r = await fetch(`${REST}?course=eq.${encodeURIComponent(course)}&select=data`, {
+            headers: { apikey: SUPABASE_KEY, authorization: `Bearer ${token}` },
+          });
+          if (!r.ok) return null;
+          const rows = await r.json();
+          return rows[0]?.data || {};
+        } catch { return null; }
+      },
+      async put(course, data) {
+        if (!readSession()) return false;
+        try {
+          const token = await accessToken();
+          const r = await fetch(`${REST}?on_conflict=user_id,course`, {
+            method: 'POST',
+            headers: { apikey: SUPABASE_KEY, authorization: `Bearer ${token}`, 'content-type': 'application/json',
+              prefer: 'resolution=merge-duplicates,return=minimal' },
+            body: JSON.stringify([{ course, data, updated_at: new Date(now()).toISOString() }]),
+          });
+          return r.ok;
+        } catch { return false; }
+      },
+    };
+
+    return { kind: 'web', send, sendCode, verifyCode, signOut, session: readSession, prefs, settings, store, progress };
   };
 });

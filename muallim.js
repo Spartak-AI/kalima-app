@@ -15,6 +15,34 @@
   let curIdx = -1;
   let curBlock = null;
   const K = window.KalimaLesson;
+  const T = window.KalimaTransport;            // вход и сервер Kalima (web-api.js); без входа прогресс только в браузере
+
+  // ---------- Прогресс в аккаунте: один и тот же на телефоне и компьютере ----------
+  const COURSE = 'muallim';
+  const snapshot = () => ({ done, review, seen: [...seen], last: LS.get('muallimLast', ''), lastAt: LS.get('muallimLastAt', 0) });
+  function applySnap(m) {
+    for (const k of Object.keys(done)) delete done[k];
+    Object.assign(done, m.done);
+    review = m.review; seen.clear(); m.seen.forEach((x) => seen.add(x));
+    LS.set('muallimDone', done); LS.set('muallimReview', review); LS.set('muallimSeen', [...seen]);
+    if (m.last) { LS.set('muallimLast', m.last); LS.set('muallimLastAt', m.lastAt || 0); }
+  }
+  let pushT = 0;
+  function pushSoon() {
+    if (!T?.progress || !T.session()) return;
+    clearTimeout(pushT);
+    pushT = setTimeout(() => T.progress.put(COURSE, snapshot()), 1500);
+  }
+  async function pullProgress() {
+    if (!T?.progress || !T.session()) return false;
+    const remote = await T.progress.get(COURSE);
+    if (remote === null) return false;
+    const m = K.merge(snapshot(), remote);
+    applySnap(m);
+    if (!K.same(m, remote)) T.progress.put(COURSE, m);
+    return true;
+  }
+  addEventListener('pagehide', () => { if (pushT) { clearTimeout(pushT); T?.progress?.put(COURSE, snapshot()); } });
 
   function toast(text) {
     const t = $('toast'); t.textContent = text; t.hidden = false;
@@ -225,6 +253,7 @@
     const box = $('quizBox');
     done[st.tg.key] = { score: st.score, total: st.qs.length, at: Date.now() };
     LS.set('muallimDone', done);
+    pushSoon();
     const good = st.score / st.qs.length >= 0.8;
     box.innerHTML = `<div class="qRes ${good ? 'good' : ''}"><b>${st.score} из ${st.qs.length}</b><span></span></div><div class="qWrong"></div><div class="qRow"></div>`;
     box.querySelector('.qRes span').textContent = good ? 'Отлично! Пройдено.' : 'Отмечено. Слоги с ошибками повторим в следующих тестах.';
@@ -303,6 +332,7 @@
       c.querySelector('small').textContent = `Урок ${last + 1}: ${lessons[last].title}`;
       c.onclick = () => { location.hash = lessons[last].id; };
     } else c.hidden = true;
+    $('syncNote').hidden = !!(T?.session && T.session());
     const pr = K.progress(done, lessons);
     $('prog').hidden = false;
     $('progN').textContent = `${pr.count} из ${pr.total}`;
@@ -392,7 +422,8 @@
     $('prev').disabled = i === 0;
     $('prev').onclick = () => { location.hash = prevHash; };
     $('next').onclick = () => { location.hash = nextHash; };
-    seen.add(l.id); LS.set('muallimSeen', [...seen]); LS.set('muallimLast', l.id);
+    seen.add(l.id); LS.set('muallimSeen', [...seen]); LS.set('muallimLast', l.id); LS.set('muallimLastAt', Date.now());
+    pushSoon();
   }
 
   function route() {
@@ -427,5 +458,7 @@
     av = data.av || 1;
     await vids;
     route();
+    // Подтягиваем прогресс из аккаунта и перерисовываем, если он что-то добавил.
+    if (await pullProgress()) route();
   }).catch(() => toast('Не удалось загрузить уроки — проверьте интернет.'));
 })();

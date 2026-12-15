@@ -9,7 +9,7 @@
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="stylesheet" href="theme.css">
-<link rel="stylesheet" href="muallim.css?v=4">
+<link rel="stylesheet" href="muallim.css?v=5">
 <link rel="stylesheet" href="glass.css?v=5">
 </head>
 <body class="glass">
@@ -24,6 +24,7 @@
       <p>Скопируйте список и пришлите его в чат — исправлю озвучку или текст.</p>
       <div class="row"><button id="copyFlags" class="pill">Скопировать список</button><button id="clearFlags" class="link">Очистить</button></div>
     </section>
+    <p id="syncNote" class="sync" hidden><a href="index.html#words">Войдите в аккаунт</a>, чтобы пройденные уроки были видны и на телефоне, и на компьютере.</p>
     <ol id="lessons" class="lessons"></ol>
     <p class="foot">Порядок уроков — по книге «Муаллим сани» (Ахмад Хади Максуди). Пояснения и озвучка - Kalima.</p>
   </main>
@@ -56,8 +57,9 @@
   </div>
   <div id="toast" class="toast" hidden></div>
 
-  <script src="lesson-core.js?v=3"></script>
-  <script src="muallim.js?v=4"></script>
+  <script src="web-api.js?v=8"></script>
+  <script src="lesson-core.js?v=4"></script>
+  <script src="muallim.js?v=5"></script>
   <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});</script>
   <script src="icons.js?v=5"></script>
   <script src="tabbar.js?v=5"></script>

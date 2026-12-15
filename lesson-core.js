@@ -152,9 +152,31 @@
     return qs.filter((q) => q.options.length >= 3);
   }
 
+  // ---------- Прогресс с двух устройств: телефон и компьютер ----------
+  // Вид: { done: {key: {score,total,at}}, review: {a: {lesson,t}}, seen: [id], last, lastAt }.
+  function merge(x, y) {
+    x = x || {}; y = y || {};
+    const done = { ...(x.done || {}) };
+    for (const [k, v] of Object.entries(y.done || {})) if (!done[k] || (v.at || 0) > (done[k].at || 0)) done[k] = v;
+    const ly = (y.lastAt || 0) > (x.lastAt || 0);
+    return {
+      done,
+      review: { ...(x.review || {}), ...(y.review || {}) },
+      seen: [...new Set([...(x.seen || []), ...(y.seen || [])])],
+      last: (ly ? y.last : x.last) || x.last || y.last || '',
+      lastAt: Math.max(x.lastAt || 0, y.lastAt || 0),
+    };
+  }
+  // Одинаковы ли два прогресса (чтобы не отправлять на сервер то, что там уже есть).
+  function same(x, y) {
+    const norm = (p) => JSON.stringify({ d: Object.keys(p.done).sort().map((k) => [k, p.done[k].score, p.done[k].at || 0]),
+      r: Object.keys(p.review).sort(), s: [...p.seen].sort(), l: p.last });
+    return norm(merge(x, {})) === norm(merge(y, {}));
+  }
+
   function progress(done, lessons) {
     return { count: lessons.filter((l) => done[l.id]).length, total: lessons.length };
   }
 
-  return { poolOf, makeQuiz, similar, answer, progress, BLOCKS, blockAfter, makeBlockQuiz, dots, DOT_LABELS };
+  return { poolOf, makeQuiz, similar, answer, progress, BLOCKS, blockAfter, makeBlockQuiz, dots, DOT_LABELS, merge, same };
 });

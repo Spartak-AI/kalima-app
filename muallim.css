@@ -126,3 +126,6 @@ body.blockMode #video, body.blockMode .steps, body.blockMode #practice, body.blo
 .qBig { text-align: center; font-size: 96px; line-height: 1.5; color: var(--em); margin: 0 0 4px; }
 .qOpts.qText { direction: ltr; }
 .qOpts.qText .qOpt { font: 600 17px system-ui, -apple-system, sans-serif; padding: 16px 8px; }
+.sync { margin: 0 0 14px; padding: 12px 14px; border-radius: 16px; background: var(--em-soft); color: var(--em); font-size: 14px; }
+.sync a { color: var(--em); font-weight: 700; }
+.sync[hidden] { display: none; }
