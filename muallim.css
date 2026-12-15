@@ -123,3 +123,6 @@ h2 { margin: 4px 0 6px; font-size: 26px; line-height: 1.2; color: var(--em); }
 .lessons .blk .t { font-weight: 700; color: var(--gold-ink, #7a6330); }
 .lessons .blk .sc { font-size: 13px; color: var(--muted, #64736b); }
 body.blockMode #video, body.blockMode .steps, body.blockMode #practice, body.blockMode #practice + .secS, body.blockMode #lbody { display: none; }
+.qBig { text-align: center; font-size: 96px; line-height: 1.5; color: var(--em); margin: 0 0 4px; }
+.qOpts.qText { direction: ltr; }
+.qOpts.qText .qOpt { font: 600 17px system-ui, -apple-system, sans-serif; padding: 16px 8px; }

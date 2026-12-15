@@ -88,7 +88,23 @@
       qs.push(question(it, fp, before.concat(pool), rand, true));
       added++;
     }
+    if (isAlpha(lesson)) qs.push(...dotQuestions(pool, 2, rand));
     return qs.filter((q) => q.options.length >= 3);
+  }
+
+  // ---------- Вопросы на точки (уроки алфавита) ----------
+  const DOTS = { 'ب': 1, 'ت': 2, 'ث': 3, 'ج': 1, 'خ': 1, 'ذ': 1, 'ز': 1, 'ش': 3, 'ض': 1, 'ظ': 1, 'غ': 1, 'ف': 1, 'ق': 2, 'ن': 1, 'ي': 2 };
+  const DOT_LABELS = ['без точек', 'одна точка', 'две точки', 'три точки'];
+  const dots = (t) => DOTS[letters(t)[0]] || 0;
+  const isAlpha = (l) => /^alpha\d/.test(l.id);
+  // «Сколько точек у этой буквы?» Чаще спрашиваем про буквы с точками.
+  function dotQuestions(pool, k, rand) {
+    const withDots = shuffle(pool.filter((it) => letters(it.t).length === 1 && dots(it.t) > 0), rand);
+    const plain = shuffle(pool.filter((it) => letters(it.t).length === 1 && dots(it.t) === 0), rand);
+    return withDots.concat(plain).slice(0, k).map((it) => {
+      const options = DOT_LABELS.map((t) => ({ t, a: `dots:${t}` }));
+      return { kind: 'dots', item: it, options, answer: dots(it.t), review: false };
+    });
   }
 
   // Ответ: ошибка уходит в повторение, верный ответ убирает слог оттуда.
@@ -101,7 +117,8 @@
 
   // Блоки книги для большого теста. Деление по темам: буквы группами по 5-6 уроков, потом мадд, потом ташдид и танвин.
   const BLOCKS = [
-    { id: 'b1', title: 'Алфавит и первые буквы', lessons: ['alphabet', 'hamza', 'ra', 'za', 'mim', 'ta'] },
+    { id: 'b1', title: 'Арабский алфавит', lessons: ['alpha1', 'alpha2', 'alpha3', 'alpha4', 'alpha5', 'alpha6'] },
+    { id: 'b1r', title: 'Хамза и первые буквы', lessons: ['hamza', 'ra', 'za', 'mim', 'ta'] },
     { id: 'b2', title: 'Буквы ن ي ب ك ل و', lessons: ['nun', 'ya', 'ba', 'kaf', 'lam', 'waw'] },
     { id: 'b3', title: 'Буквы ه ف ق ش س ث', lessons: ['ha', 'fa', 'qaf', 'shin', 'sin', 'tha'] },
     { id: 'b4', title: 'Буквы ص ط ج خ ح غ', lessons: ['sad', 'tta', 'jim', 'kha', 'hha', 'ghayn'] },
@@ -130,12 +147,14 @@
     for (let round = 0; targets.length < BLOCK_Q && pools.some((p) => p.length > round); round++) {
       for (const p of shuffle(pools, rand)) if (p[round] && targets.length < BLOCK_Q) targets.push(p[round]);
     }
-    return targets.map((it) => question(it, all, [], rand, false)).filter((q) => q.options.length >= 3);
+    const qs = targets.map((it) => question(it, all, [], rand, false));
+    if (bl.length && bl.every(isAlpha)) qs.push(...dotQuestions(all, 3, rand));
+    return qs.filter((q) => q.options.length >= 3);
   }
 
   function progress(done, lessons) {
     return { count: lessons.filter((l) => done[l.id]).length, total: lessons.length };
   }
 
-  return { poolOf, makeQuiz, similar, answer, progress, BLOCKS, blockAfter, makeBlockQuiz };
+  return { poolOf, makeQuiz, similar, answer, progress, BLOCKS, blockAfter, makeBlockQuiz, dots, DOT_LABELS };
 });

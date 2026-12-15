@@ -192,12 +192,18 @@
       <button class="qPlay" title="Послушать ещё раз"><span>▶</span> Послушать</button>
       <p class="secS">Какой слог прозвучал?</p><div class="qOpts"></div>`;
     if (q.review) box.querySelector('.qTag').textContent = 'повторение';
-    const playIt = () => { audioCtx(); play(q.item.a); };
-    box.querySelector('.qPlay').onclick = playIt;
+    const dotsQ = q.kind === 'dots';
+    const playIt = () => { if (!dotsQ) { audioCtx(); play(q.item.a); } };
+    if (dotsQ) {
+      const big = document.createElement('div'); big.className = 'qBig ar'; big.dir = 'rtl'; big.lang = 'ar'; big.textContent = q.item.t;
+      box.querySelector('.qPlay').replaceWith(big);
+      box.querySelector('.secS').textContent = 'Сколько точек у этой буквы?';
+      box.querySelector('.qOpts').classList.add('qText');
+    } else box.querySelector('.qPlay').onclick = playIt;
     let answered = false;
     box.querySelector('.qOpts').append(...q.options.map((o, k) => {
       const b = document.createElement('button');
-      b.className = 'qOpt ar'; b.dir = 'rtl'; b.lang = 'ar'; b.textContent = o.t;
+      if (dotsQ) { b.className = 'qOpt'; b.textContent = o.t; } else { b.className = 'qOpt ar'; b.dir = 'rtl'; b.lang = 'ar'; b.textContent = o.t; }
       b.onclick = async () => {
         if (answered) return;
         answered = true;
@@ -208,7 +214,7 @@
         review = K.answer(review, q.item, from, ok);
         LS.set('muallimReview', review);
         if (ok) st.score++; else st.wrong.push(q.item);
-        if (!ok) await play(q.item.a);
+        if (!ok || dotsQ) await play(q.item.a);
         setTimeout(() => { st.n++; if (st.n < st.qs.length) showQ(st); else finishQuiz(st); }, ok ? 650 : 900);
       };
       return b;
