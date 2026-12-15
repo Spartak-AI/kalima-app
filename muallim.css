@@ -68,3 +68,50 @@ h2 { margin: 4px 0 6px; font-size: 26px; line-height: 1.2; color: var(--em); }
 .toast { position: fixed; left: 50%; transform: translateX(-50%); top: calc(14px + env(safe-area-inset-top)); z-index: 20; padding: 10px 16px;
   border-radius: 12px; background: #1f2328; color: #fff; font-size: 14px; max-width: 90%; }
 .toast[hidden] { display: none; }
+
+/* ---------- Урок: видео, шаги, практика, тест ---------- */
+.video { position: relative; aspect-ratio: 16 / 9; margin: 6px 0 16px; border-radius: 22px; overflow: hidden; background: #12301f; }
+.video iframe, .video video { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; background: #000; }
+.video.soon { display: grid; place-items: center; align-content: center; gap: 4px;
+  background: radial-gradient(120% 90% at 30% 20%, #3a7a5e 0%, var(--em) 55%, #12301f 100%); color: #fff; }
+.video .big { font-size: 72px; line-height: 1.25; color: var(--gold, #e6d5a8); text-shadow: 0 6px 30px rgba(0,0,0,.25); }
+.video .soonT { font-size: 14px; opacity: .85; }
+.steps { display: flex; gap: 8px; flex-wrap: wrap; margin: 4px 0 6px; }
+.steps button { border: 0; border-radius: 16px; padding: 7px 12px; background: var(--em-soft); color: var(--em); font: 600 13px system-ui, -apple-system, sans-serif; cursor: pointer; }
+.secT { margin: 22px 0 2px; font-size: 20px; color: var(--em); scroll-margin-top: 12px; }
+.secS { margin: 0 0 12px; color: #5d5a50; font-size: 14.5px; }
+.quiz { margin-top: 28px; padding: 16px; border-radius: 22px; background: var(--paper); border: 1px solid var(--line); scroll-margin-top: 12px; }
+.quiz .secT { margin-top: 0; }
+.qRow { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+.qTop { display: flex; justify-content: space-between; align-items: center; font-size: 15px; }
+.qTag { font-size: 12px; font-weight: 700; color: var(--gold-ink, #7a6330); text-transform: uppercase; letter-spacing: .04em; }
+.bar { height: 6px; border-radius: 3px; background: var(--em-soft); margin: 8px 0 12px; overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--em); border-radius: 3px; transition: width .3s ease; }
+.qPlay { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; padding: 16px; margin: 4px 0 12px; border: 0; border-radius: 18px;
+  background: var(--em); color: #fff; font: 700 17px system-ui, -apple-system, sans-serif; cursor: pointer; }
+.qPlay span { font-size: 14px; }
+.qOpts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; direction: rtl; }
+.qOpt { padding: 8px 6px 14px; border: 2px solid var(--line); border-radius: 18px; background: #fff; color: #1f2328; font-size: 36px; line-height: 1.6; cursor: pointer; touch-action: manipulation; }
+.qOpt.ok { border-color: #3f9a6a; background: #e8f5ed; }
+.qOpt.bad { border-color: #c9543c; background: #fbeae6; }
+.qRes { display: flex; flex-direction: column; gap: 2px; padding: 14px 16px; border-radius: 18px; background: var(--em-soft); color: var(--em); margin-bottom: 12px; }
+.qRes b { font-size: 28px; }
+.qRes.good { background: #e3f2e8; }
+.prog { margin: 0 0 14px; }
+.progT { display: flex; justify-content: space-between; font-size: 14px; color: #5d5a50; }
+.progT b { color: var(--em); font-weight: 600; }
+.prog[hidden] { display: none; }
+.lessons .done .n { background: var(--em); color: #fff; }
+.lessons .cur { border-color: var(--em); box-shadow: inset 0 0 0 1px var(--em); }
+
+/* ---------- Компьютер: слева список уроков, справа урок ---------- */
+@media (min-width: 1000px) {
+  body.inLesson #list[hidden] { display: block; position: fixed; top: 0; bottom: 0; left: max(16px, calc(50% - 590px)); width: 310px; max-width: none; margin: 0;
+    padding: 18px 6px 40px 0; overflow-y: auto; }
+  body.inLesson #list h1 { font-size: 24px; }
+  body.inLesson #list .back, body.inLesson #list .sub, body.inLesson #list .foot, body.inLesson #list .cont, body.inLesson #list .flags { display: none; }
+  body.inLesson #list .lessons button { padding: 9px 12px; }
+  body.inLesson #list .lessons .g { font-size: 22px; }
+  body.inLesson #lesson { max-width: 820px; margin-left: calc(max(16px, calc(50% - 590px)) + 330px); margin-right: auto; }
+  .qOpts { grid-template-columns: repeat(4, 1fr); }
+}

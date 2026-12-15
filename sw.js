@@ -1,9 +1,9 @@
 // Калима: оболочка приложения работает из кэша (мгновенно), обновляется в фоне; данные - всегда с сервера.
-const VERSION = 'kalima-1797276262536';
+const VERSION = 'kalima-1797338218013';
 importScripts('books-db.js');
 const SHELL = ['./', 'index.html', 'cards.css', 'login.css', 'web-api.js', 'login.js', 'cards-core.js', 'cards.js',
   'manifest.webmanifest', 'read.html', 'read.css', 'read.js', 'books-db.js', 'ops-core.js', 'content.js',
-  'reader.js', 'reader.css', 'quran.html', 'quran.css', 'quran.js', 'quran-core.js', 'theme.css', 'tabbar.js', 'muallim.html', 'muallim.css', 'muallim.js', 'muallim/book.json', 'azkar/azkar.json', 'namaz.html', 'namaz.css', 'namaz.js', 'prayer-core.js', 'azkar.html', 'azkar.css', 'azkar.js', 'home.html', 'home.css', 'home.js', 'home-glass.css', 'glass.css', 'icons.js', 'quran/ayat.json', 'fonts/playfair-display-bold.ttf',
+  'reader.js', 'reader.css', 'quran.html', 'quran.css', 'quran.js', 'quran-core.js', 'theme.css', 'tabbar.js', 'muallim.html', 'muallim.css', 'muallim.js', 'lesson-core.js', 'muallim/book.json', 'muallim/videos.json', 'azkar/azkar.json', 'namaz.html', 'namaz.css', 'namaz.js', 'prayer-core.js', 'azkar.html', 'azkar.css', 'azkar.js', 'home.html', 'home.css', 'home.js', 'home-glass.css', 'glass.css', 'icons.js', 'quran/ayat.json', 'fonts/playfair-display-bold.ttf',
   'quran/meta.json', 'fonts/kfgqpc-hafs.ttf', 'fonts/kfgqpc-hafs-book.ttf', 'icons/icon-192.png', 'icons/apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {

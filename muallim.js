@@ -9,6 +9,11 @@
   let lessons = [];
   let flags = LS.get('muallimFlags', {});
   const seen = new Set(LS.get('muallimSeen', []));
+  const done = LS.get('muallimDone', {});     // id урока → { score, total, at }: тест пройден
+  let review = LS.get('muallimReview', {});   // ключ звука → { lesson, t }: ошибки для повторения
+  let videos = {};                             // id урока → { src, min }: видеоурок (muallim/videos.json)
+  let curIdx = -1;
+  const K = window.KalimaLesson;
 
   function toast(text) {
     const t = $('toast'); t.textContent = text; t.hidden = false;
@@ -103,16 +108,129 @@
     toast(flags[it.a] ? 'Отмечено. Список — на странице уроков.' : 'Отметка снята.');
   };
 
+  // ---------- Видео урока ----------
+  // Ссылка из videos.json: YouTube, Kinescope, Bunny или прямой mp4. Видео лежит на хостинге, не у нас.
+  function embedSrc(src) {
+    const yt = src.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([\w-]{11})/);
+    if (yt) return `https://www.youtube-nocookie.com/embed/${yt[1]}?rel=0&playsinline=1`;
+    const kn = src.match(/kinescope\.io\/(?:embed\/)?([\w-]+)/);
+    if (kn) return `https://kinescope.io/embed/${kn[1]}`;
+    return src;
+  }
+  function renderVideo(l) {
+    const box = $('video');
+    const v = videos[l.id];
+    if (v && v.src) {
+      if (/\.(mp4|webm|m3u8)(\?|$)/i.test(v.src)) {
+        const el = document.createElement('video');
+        el.src = v.src; el.controls = true; el.playsInline = true; el.preload = 'metadata';
+        box.replaceChildren(el);
+      } else {
+        const f = document.createElement('iframe');
+        f.src = embedSrc(v.src); f.allow = 'autoplay; fullscreen; picture-in-picture; encrypted-media';
+        f.allowFullscreen = true; f.title = `Видеоурок: ${l.title}`;
+        box.replaceChildren(f);
+      }
+      box.classList.remove('soon');
+    } else {
+      const head = l.blocks.find((x) => x.type === 'head') || l.blocks.find((x) => x.items);
+      box.innerHTML = '<span class="big ar" dir="rtl" lang="ar"></span><span class="soonT">Видеоурок скоро появится</span>';
+      box.querySelector('.big').textContent = head ? head.items.slice(0, 2).map((x) => x.t).join(' ') : '';
+      box.classList.add('soon');
+    }
+  }
+  document.querySelectorAll('.steps [data-go]').forEach((b) => {
+    b.onclick = () => $(b.dataset.go).scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
+  // ---------- Тест к уроку: «услышь и выбери» ----------
+  function renderQuizIntro(i) {
+    const l = lessons[i], box = $('quizBox'), d = done[l.id];
+    box.innerHTML = '<h3 class="secT">Тест</h3><p class="secS"></p><div class="qRow"></div>';
+    box.querySelector('.secS').textContent = d
+      ? `Пройден: ${d.score} из ${d.total}. Можно пройти ещё раз, вопросы будут другие.`
+      : 'Послушайте слог и выберите, как он пишется. Около двух минут.';
+    const go = document.createElement('button'); go.className = 'pill';
+    go.textContent = d ? 'Пройти ещё раз' : 'Начать тест';
+    go.onclick = () => startQuiz(i);
+    box.querySelector('.qRow').append(go);
+  }
+  function startQuiz(i) {
+    const l = lessons[i];
+    const qs = K.makeQuiz(l, lessons, review);
+    if (!qs.length) { toast('Для этого урока теста нет.'); return; }
+    seq++; stop(); $('now').hidden = true;
+    const st = { i, qs, n: 0, score: 0, wrong: [] };
+    showQ(st);
+    $('quizBox').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  function showQ(st) {
+    const q = st.qs[st.n], box = $('quizBox');
+    box.innerHTML = `<div class="qTop"><b>Вопрос ${st.n + 1} из ${st.qs.length}</b><span class="qTag"></span></div>
+      <div class="bar"><i style="width:${Math.round((st.n / st.qs.length) * 100)}%"></i></div>
+      <button class="qPlay" title="Послушать ещё раз"><span>▶</span> Послушать</button>
+      <p class="secS">Какой слог прозвучал?</p><div class="qOpts"></div>`;
+    if (q.review) box.querySelector('.qTag').textContent = 'повторение';
+    const playIt = () => { audioCtx(); play(q.item.a); };
+    box.querySelector('.qPlay').onclick = playIt;
+    let answered = false;
+    box.querySelector('.qOpts').append(...q.options.map((o, k) => {
+      const b = document.createElement('button');
+      b.className = 'qOpt ar'; b.dir = 'rtl'; b.lang = 'ar'; b.textContent = o.t;
+      b.onclick = async () => {
+        if (answered) return;
+        answered = true;
+        const ok = k === q.answer;
+        b.classList.add(ok ? 'ok' : 'bad');
+        box.querySelectorAll('.qOpt')[q.answer].classList.add('ok');
+        review = K.answer(review, q.item, q.review ? review[q.item.a]?.lesson || lessons[st.i].id : lessons[st.i].id, ok);
+        LS.set('muallimReview', review);
+        if (ok) st.score++; else st.wrong.push(q.item);
+        if (!ok) await play(q.item.a);
+        setTimeout(() => { st.n++; if (st.n < st.qs.length) showQ(st); else finishQuiz(st); }, ok ? 650 : 900);
+      };
+      return b;
+    }));
+    playIt();
+  }
+  function finishQuiz(st) {
+    const l = lessons[st.i], box = $('quizBox');
+    done[l.id] = { score: st.score, total: st.qs.length, at: Date.now() };
+    LS.set('muallimDone', done);
+    const good = st.score / st.qs.length >= 0.8;
+    box.innerHTML = `<div class="qRes ${good ? 'good' : ''}"><b>${st.score} из ${st.qs.length}</b><span></span></div><div class="qWrong"></div><div class="qRow"></div>`;
+    box.querySelector('.qRes span').textContent = good ? 'Отлично! Урок пройден.' : 'Урок отмечен. Слоги с ошибками повторим в следующих тестах.';
+    if (st.wrong.length) {
+      const w = box.querySelector('.qWrong');
+      const p = document.createElement('p'); p.className = 'secS'; p.textContent = 'Повторите эти слоги, нажмите, чтобы послушать:';
+      const g = document.createElement('div'); g.className = 'qOpts';
+      g.append(...st.wrong.map((it) => { const b = document.createElement('button'); b.className = 'qOpt ar'; b.dir = 'rtl'; b.lang = 'ar'; b.textContent = it.t; b.onclick = () => { audioCtx(); play(it.a); }; return b; }));
+      w.append(p, g);
+    }
+    const row = box.querySelector('.qRow');
+    const again = document.createElement('button'); again.className = 'pill light'; again.textContent = 'Ещё раз';
+    again.onclick = () => startQuiz(st.i);
+    row.append(again);
+    if (st.i < lessons.length - 1) {
+      const nx = document.createElement('button'); nx.className = 'pill'; nx.textContent = 'Следующий урок ›';
+      nx.onclick = () => { location.hash = lessons[st.i + 1].id; };
+      row.append(nx);
+    }
+    renderList();
+  }
+
   // ---------- Список уроков ----------
   function renderList() {
     const ol = $('lessons');
     ol.replaceChildren(...lessons.map((l, i) => {
       const li = document.createElement('li');
       const b = document.createElement('button');
-      if (seen.has(l.id)) b.className = 'seen';
+      if (done[l.id]) b.className = 'done';
+      else if (seen.has(l.id)) b.className = 'seen';
+      if (i === curIdx) b.classList.add('cur');
       const head = l.blocks.find((x) => x.type === 'head') || l.blocks.find((x) => x.items);
       b.innerHTML = '<span class="n"></span><span class="t"></span><span class="g ar" dir="rtl" lang="ar"></span>';
-      b.querySelector('.n').textContent = i + 1;
+      b.querySelector('.n').textContent = done[l.id] ? '✓' : i + 1;
       b.querySelector('.t').textContent = l.title;
       b.querySelector('.g').textContent = head ? head.items[0].t : '';
       b.onclick = () => { location.hash = l.id; };
@@ -127,6 +245,10 @@
       c.querySelector('small').textContent = `Урок ${last + 1}: ${lessons[last].title}`;
       c.onclick = () => { location.hash = lessons[last].id; };
     } else c.hidden = true;
+    const pr = K.progress(done, lessons);
+    $('prog').hidden = false;
+    $('progN').textContent = `${pr.count} из ${pr.total}`;
+    $('progBar').style.width = `${Math.round((pr.count / pr.total) * 100)}%`;
     const n = Object.keys(flags).length;
     $('flags').hidden = !n;
     $('flagCount').textContent = n;
@@ -181,6 +303,8 @@
     $('lnum').textContent = `Урок ${i + 1} из ${lessons.length}`;
     $('ltitle').textContent = l.title;
     $('lnote').textContent = l.note;
+    renderVideo(l);
+    renderQuizIntro(i);
     $('lbody').replaceChildren(...l.blocks.map((blk) => {
       if (blk.type === 'note') { const p = document.createElement('p'); p.className = 'mnote'; p.textContent = blk.text; return p; }
       const div = document.createElement('div');
@@ -213,9 +337,11 @@
     const id = decodeURIComponent(location.hash.slice(1));
     const i = lessons.findIndex((l) => l.id === id);
     $('now').hidden = true; current = null;
+    curIdx = i;
+    document.body.classList.toggle('inLesson', i >= 0);
     if (i >= 0) {
       $('list').hidden = true; $('lesson').hidden = false;
-      renderLesson(i); scrollTo(0, 0);
+      renderLesson(i); renderList(); scrollTo(0, 0);
     } else {
       seq++; stop();
       $('lesson').hidden = true; $('list').hidden = false;
@@ -228,9 +354,11 @@
   addEventListener('pointerdown', () => audioCtx());
   document.addEventListener('visibilitychange', () => { if (!document.hidden && ctx) audioCtx(); });
 
-  fetch('muallim/book.json').then((r) => r.json()).then((data) => {
+  const vids = fetch('muallim/videos.json').then((r) => (r.ok ? r.json() : {})).then((d) => { videos = d.videos || {}; }).catch(() => {});
+  fetch('muallim/book.json').then((r) => r.json()).then(async (data) => {
     lessons = data.lessons || [];
     av = data.av || 1;
+    await vids;
     route();
   }).catch(() => toast('Не удалось загрузить уроки — проверьте интернет.'));
 })();
