@@ -16,6 +16,27 @@
   let curBlock = null;
   const K = window.KalimaLesson;
   const T = window.KalimaTransport;            // вход и сервер Kalima (web-api.js); без входа прогресс только в браузере
+  let until = LS.get('kalimaAccessUntil', null); // подписка: до какого времени открыты платные уроки (мс)
+  const isOpen = (key) => K.isOpen(key, until);
+  const signedIn = () => !!(T?.session && T.session());
+
+  // Замок на платном уроке: без цены и без ссылки на оплату, только вход для участников.
+  function renderLock() {
+    const box = $('lockBox');
+    box.innerHTML = '<div class="lockI">🔒</div><b>Урок для участников Kalima</b><p></p><div class="qRow"></div>';
+    box.querySelector('p').textContent = signedIn()
+      ? 'Для вашей почты этот урок пока не открыт. Весь алфавит доступен бесплатно.'
+      : 'Весь алфавит доступен бесплатно. Уже участник? Войдите по почте, и уроки откроются.';
+    if (!signedIn()) {
+      const a = document.createElement('a'); a.className = 'pill'; a.href = 'index.html#words'; a.textContent = 'Войти';
+      box.querySelector('.qRow').append(a);
+    }
+  }
+  function setLocked(locked) {
+    document.body.classList.toggle('lockedMode', locked);
+    $('lockBox').hidden = !locked;
+    if (locked) renderLock();
+  }
 
   // ---------- Прогресс в аккаунте: один и тот же на телефоне и компьютере ----------
   const COURSE = 'muallim';
@@ -280,6 +301,7 @@
   function renderBlock(b) {
     seq++; stop();
     document.body.classList.add('blockMode');
+    setLocked(!isOpen(`test-${b.id}`));
     const bi = K.BLOCKS.indexOf(b);
     $('lnum').textContent = `Большой тест ${bi + 1} из ${K.BLOCKS.length}`;
     $('ltitle').textContent = `Проверка: ${b.title}`;
@@ -305,7 +327,8 @@
       if (i === curIdx) b.classList.add('cur');
       const head = l.blocks.find((x) => x.type === 'head') || l.blocks.find((x) => x.items);
       b.innerHTML = '<span class="n"></span><span class="t"></span><span class="g ar" dir="rtl" lang="ar"></span>';
-      b.querySelector('.n').textContent = done[l.id] ? '✓' : i + 1;
+      b.querySelector('.n').textContent = done[l.id] ? '✓' : isOpen(l.id) ? i + 1 : '🔒';
+      if (!isOpen(l.id)) b.classList.add('locked');
       b.querySelector('.t').textContent = l.title;
       b.querySelector('.g').textContent = head ? head.items[0].t : '';
       b.onclick = () => { location.hash = l.id; };
@@ -317,7 +340,8 @@
       const bd = done[`test-${blk.id}`];
       bb.className = 'blk' + (bd ? ' done' : '') + (curBlock === blk.id ? ' cur' : '');
       bb.innerHTML = '<span class="n"></span><span class="t"></span><span class="sc"></span>';
-      bb.querySelector('.n').textContent = bd ? '✓' : '★';
+      bb.querySelector('.n').textContent = bd ? '✓' : isOpen(`test-${blk.id}`) ? '★' : '🔒';
+      if (!isOpen(`test-${blk.id}`)) bb.classList.add('locked');
       bb.querySelector('.t').textContent = 'Большой тест блока';
       bb.querySelector('.sc').textContent = bd ? `${bd.score}/${bd.total}` : '';
       bb.onclick = () => { location.hash = `test-${blk.id}`; };
@@ -391,8 +415,9 @@
     $('lnum').textContent = `Урок ${i + 1} из ${lessons.length}`;
     $('ltitle').textContent = l.title;
     $('lnote').textContent = l.note;
-    renderVideo(l);
     document.body.classList.remove('blockMode');
+    setLocked(!isOpen(l.id));
+    renderVideo(l);
     renderQuizIntro(lessonTarget(i));
     $('lbody').replaceChildren(...l.blocks.map((blk) => {
       if (blk.type === 'note') { const p = document.createElement('p'); p.className = 'mnote'; p.textContent = blk.text; return p; }
@@ -414,7 +439,7 @@
     }));
     layoutRows();
     // Заранее подгружаем звуки урока, чтобы нажатие звучало сразу (и они легли в кэш для офлайна).
-    for (const blk of l.blocks) for (const it of blk.items || []) load(it.a);
+    if (isOpen(l.id)) for (const blk of l.blocks) for (const it of blk.items || []) load(it.a);
     const ab = K.blockAfter(l.id), bb = K.BLOCKS.find((b) => b.lessons[0] === l.id && K.BLOCKS.indexOf(b) > 0);
     const nextHash = ab ? `test-${ab.id}` : i === lessons.length - 1 ? '' : lessons[i + 1].id;
     const prevHash = bb ? `test-${K.BLOCKS[K.BLOCKS.indexOf(bb) - 1].id}` : i > 0 ? lessons[i - 1].id : '';
@@ -453,12 +478,30 @@
   document.addEventListener('visibilitychange', () => { if (!document.hidden && ctx) audioCtx(); });
 
   const vids = fetch('muallim/videos.json').then((r) => (r.ok ? r.json() : {})).then((d) => { videos = d.videos || {}; }).catch(() => {});
+  // С сервера: подписка и видео (платные ссылки сервер отдаёт только с доступом).
+  async function refreshServer() {
+    if (!T?.videos) return false;
+    let changed = false;
+    if (T.access) {
+      const u = await T.access.until();
+      if (u !== undefined && u !== until) { until = u; LS.set('kalimaAccessUntil', u); changed = true; }
+    }
+    const sv = await T.videos(COURSE);
+    if (sv && Object.keys(sv).length) {
+      const before = JSON.stringify(videos);
+      videos = { ...videos, ...sv };
+      if (JSON.stringify(videos) !== before) changed = true;
+    }
+    return changed;
+  }
   fetch('muallim/book.json').then((r) => r.json()).then(async (data) => {
     lessons = data.lessons || [];
     av = data.av || 1;
     await vids;
     route();
-    // Подтягиваем прогресс из аккаунта и перерисовываем, если он что-то добавил.
-    if (await pullProgress()) route();
+    // Подтягиваем подписку, видео и прогресс из аккаунта; перерисовываем, если что-то изменилось
+    // (но не посреди теста, чтобы не сбросить ответы).
+    const [a, b] = await Promise.all([refreshServer(), pullProgress()]);
+    if ((a || b) && !document.querySelector('#quizBox .qOpts')) route();
   }).catch(() => toast('Не удалось загрузить уроки — проверьте интернет.'));
 })();

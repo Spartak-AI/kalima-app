@@ -129,3 +129,15 @@ body.blockMode #video, body.blockMode .steps, body.blockMode #practice, body.blo
 .sync { margin: 0 0 14px; padding: 12px 14px; border-radius: 16px; background: var(--em-soft); color: var(--em); font-size: 14px; }
 .sync a { color: var(--em); font-weight: 700; }
 .sync[hidden] { display: none; }
+
+/* Платный урок без доступа: замок вместо видео, практики и теста */
+.lockBox { margin: 8px 0 18px; padding: 22px 18px; border-radius: 22px; background: var(--paper); border: 1px solid var(--line); text-align: center; }
+.lockBox[hidden] { display: none; }
+.lockBox .lockI { font-size: 34px; }
+.lockBox b { display: block; font-size: 19px; color: var(--em); margin: 4px 0 6px; }
+.lockBox p { margin: 0 auto; max-width: 420px; color: #5d5a50; font-size: 15px; }
+.lockBox .qRow { justify-content: center; }
+.lockBox .pill { text-decoration: none; }
+body.lockedMode #video, body.lockedMode .steps, body.lockedMode #practice, body.lockedMode #practice + .secS, body.lockedMode #lbody, body.lockedMode #quizBox { display: none; }
+.lessons .locked { opacity: .72; }
+.lessons .locked .n { background: transparent; font-size: 14px; }

@@ -199,6 +199,36 @@
       },
     };
 
-    return { kind: 'web', send, sendCode, verifyCode, signOut, session: readSession, prefs, settings, store, progress };
+    // Подписка: до какого времени (мс) открыты платные уроки. null — доступа нет или не вошёл,
+    // undefined — не удалось спросить сервер (нет сети), тогда страница берёт сохранённое значение.
+    const access = {
+      async until() {
+        if (!readSession()) return null;
+        try {
+          const token = await accessToken();
+          const r = await fetch(`${SUPABASE_URL}/rest/v1/access?select=until`, {
+            headers: { apikey: SUPABASE_KEY, authorization: `Bearer ${token}` },
+          });
+          if (!r.ok) return undefined;
+          const rows = await r.json();
+          return rows[0]?.until ? Date.parse(rows[0].until) : null;
+        } catch { return undefined; }
+      },
+    };
+
+    // Видео уроков курса. Сервер сам решает, какие ссылки отдать: бесплатные всем, платные — с доступом.
+    async function videos(course) {
+      try {
+        const headers = { apikey: SUPABASE_KEY };
+        if (readSession()) headers.authorization = `Bearer ${await accessToken()}`;
+        const r = await fetch(`${SUPABASE_URL}/rest/v1/lesson_videos?course=eq.${encodeURIComponent(course)}&select=lesson,src,minutes`, { headers });
+        if (!r.ok) return null;
+        const out = {};
+        for (const v of await r.json()) out[v.lesson] = { src: v.src, min: v.minutes || undefined };
+        return out;
+      } catch { return null; }
+    }
+
+    return { kind: 'web', send, sendCode, verifyCode, signOut, session: readSession, prefs, settings, store, progress, access, videos };
   };
 });

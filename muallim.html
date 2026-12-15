@@ -9,7 +9,7 @@
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="stylesheet" href="theme.css">
-<link rel="stylesheet" href="muallim.css?v=5">
+<link rel="stylesheet" href="muallim.css?v=6">
 <link rel="stylesheet" href="glass.css?v=5">
 </head>
 <body class="glass">
@@ -37,6 +37,7 @@
     <div id="video" class="video"></div>
     <h2 id="ltitle"></h2>
     <p id="lnote" class="lnote"></p>
+    <section id="lockBox" class="lockBox" hidden></section>
     <nav class="steps" aria-label="Шаги урока">
       <button data-go="video">1 Видео</button><button data-go="practice">2 Практика</button><button data-go="quizBox">3 Тест</button>
     </nav>
@@ -57,9 +58,9 @@
   </div>
   <div id="toast" class="toast" hidden></div>
 
-  <script src="web-api.js?v=8"></script>
-  <script src="lesson-core.js?v=4"></script>
-  <script src="muallim.js?v=5"></script>
+  <script src="web-api.js?v=9"></script>
+  <script src="lesson-core.js?v=5"></script>
+  <script src="muallim.js?v=6"></script>
   <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});</script>
   <script src="icons.js?v=5"></script>
   <script src="tabbar.js?v=5"></script>

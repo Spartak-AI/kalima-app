@@ -174,9 +174,16 @@
     return norm(merge(x, {})) === norm(merge(y, {}));
   }
 
+  // ---------- Что бесплатно ----------
+  // Бесплатно весь алфавит (первый блок) и его большой тест; остальное открывает подписка.
+  const FREE = new Set([...BLOCKS[0].lessons, `test-${BLOCKS[0].id}`]);
+  const isFree = (key) => FREE.has(key);
+  // until: до какого времени (мс) открыт доступ, или null.
+  const isOpen = (key, until, now = Date.now()) => isFree(key) || (!!until && until > now);
+
   function progress(done, lessons) {
     return { count: lessons.filter((l) => done[l.id]).length, total: lessons.length };
   }
 
-  return { poolOf, makeQuiz, similar, answer, progress, BLOCKS, blockAfter, makeBlockQuiz, dots, DOT_LABELS, merge, same };
+  return { poolOf, makeQuiz, similar, answer, progress, BLOCKS, blockAfter, makeBlockQuiz, dots, DOT_LABELS, merge, same, isFree, isOpen };
 });
