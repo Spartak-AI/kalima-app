@@ -67,7 +67,7 @@
   function photo(pose, o, f) {
     const g = f ? 'f' : 'm', key = pose === 'fold' ? 'fold_' + (o.hands || 'chest') : pose;
     const img = el('img');
-    img.src = `salat/img/${g}_${PH[g][key] || 'stand'}.jpg?v=3`; // v: менять при замене фото (кэш в sw.js)
+    img.src = `salat/img/${g}_${PH[g][key] || 'stand'}.jpg?v=4`; // v: менять при замене фото (кэш в sw.js)
     img.alt = ''; img.loading = 'lazy'; img.decoding = 'async';
     return img;
   }
