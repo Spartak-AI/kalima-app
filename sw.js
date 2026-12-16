@@ -1,5 +1,5 @@
 // Калима: оболочка приложения работает из кэша (мгновенно), обновляется в фоне; данные - всегда с сервера.
-const VERSION = 'kalima-1797350999549';
+const VERSION = 'kalima-1797389935905';
 importScripts('books-db.js');
 const SHELL = ['./', 'index.html', 'cards.css', 'login.css', 'web-api.js', 'login.js', 'cards-core.js', 'cards.js',
   'manifest.webmanifest', 'read.html', 'read.css', 'read.js', 'books-db.js', 'ops-core.js', 'content.js',
@@ -24,7 +24,7 @@ self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET' || url.origin !== location.origin) return;
   // Шрифт не меняется: отдаём из кэша сразу (быстро и без сбоев сети), сеть — только если его там нет.
   // Звуки — с учётом ?v= (новая озвучка = новая версия), шрифт — без.
-  if (url.pathname.includes('/muallim/audio/') || url.pathname.includes('/azkar/audio/') || url.pathname.includes('/salat/audio/')) {
+  if (url.pathname.includes('/muallim/audio/') || url.pathname.includes('/azkar/audio/') || url.pathname.includes('/salat/audio/') || url.pathname.includes('/salat/img/')) {
     e.respondWith(caches.match(e.request).then((r) => r || fetch(e.request).then((res) => {
       if (res.ok) { const copy = res.clone(); caches.open(VERSION).then((c) => c.put(e.request, copy)); }
       return res;

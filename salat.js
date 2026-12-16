@@ -55,40 +55,21 @@
     clearTimeout(toast.t); toast.t = setTimeout(() => { t.hidden = true; }, 2600);
   }
 
-  // ---------- Картинки поз (своя простая фигура без лица) ----------
-  // Вид сбоку, лицом вправо (к кибле). Туловище толще, рука светлее и поверх тела, чтобы её было видно.
-  const HANDS = { navel: [[62, 33], [61, 56], [71, 62]], under: [[62, 33], [61, 52], [71, 50]], chest: [[62, 33], [61, 47], [71, 41]] };
-  function fig(pose, o = {}) {
-    let head = [60, 15], torso = [], legs = [], arm = [], robe = [], extra = '';
-    const stand = () => { torso = [[60, 28], [60, 63]]; legs = [[[60, 63], [60, 106], [69, 106]]]; robe = [[[60, 30], [60, 64], [60, 102]]]; };
-    switch (pose) {
-      case 'takbir': stand(); arm = o.low ? [[62, 33], [67, 45], [70, 33]] : [[62, 33], [69, 43], [69, 20]]; break;
-      case 'fold': stand(); arm = HANDS[o.hands || 'chest']; break;
-      case 'qunut': stand(); arm = [[62, 33], [63, 50], [74, 41]]; break;
-      case 'ruku': head = [93, 60]; torso = [[47, 62], [83, 62]];
-        legs = [[[47, 62], [47, 106], [56, 106]]]; arm = [[80, 64], [64, 73], [50, 84]];
-        robe = [[[80, 62], [47, 62], [47, 102]]]; break;
-      case 'sujud': head = [84, 100]; torso = [[44, 79], [74, 94]];
-        legs = [[[44, 79], [57, 104], [34, 104], [30, 106]]];
-        arm = o.f ? [[72, 95], [70, 103], [82, 106]] : [[72, 95], [79, 98], [90, 106]];
-        robe = [[[72, 94], [44, 80], [56, 102], [36, 102]]]; break;
-      case 'sit': case 'sitTash': case 'salamR': case 'salamL': head = [45, 45]; torso = [[43, 96], [45, 58]];
-        legs = [[[43, 96], [65, 103], [41, 105]], [[41, 106], [36, 95]]]; arm = [[47, 62], [53, 80], [64, 95]];
-        robe = [[[45, 60], [43, 96], [64, 102], [42, 102]]]; break;
-      case 'taw': case 'tawTash': case 'sitf': case 'sitfTash': head = [43, 50]; torso = [[39, 102], [42, 63]];
-        legs = [[[39, 102], [64, 104], [76, 106]]]; arm = [[44, 67], [50, 85], [63, 98]];
-        if (pose.startsWith('taw')) legs.push([[35, 106], [31, 95]]);
-        robe = [[[42, 65], [39, 102], [64, 102]]]; break;
-      default: stand(); arm = [[62, 33], [63, 48], [64, 63]];
-    }
-    if (pose.endsWith('Tash')) { const [x, y] = arm[2]; extra += `<polyline class="fin" points="${x},${y} ${x + 5},${y - 10}"/>`; }
-    if (pose === 'salamR') extra += '<g class="arw"><polyline points="56,28 72,28"/><polyline points="66,22 72,28 66,34"/></g>';
-    if (pose === 'salamL') extra += '<g class="arw"><polyline points="34,28 18,28"/><polyline points="24,22 18,28 24,34"/></g>';
-    const L = (pts) => `<polyline points="${pts.map((p) => p.join(',')).join(' ')}"/>`;
-    return `<svg class="fig" viewBox="0 0 120 120" aria-hidden="true"><line class="gr" x1="8" y1="110" x2="112" y2="110"/>`
-      + (o.f ? `<g class="robe">${robe.map(L).join('')}</g><circle class="scarf" cx="${head[0]}" cy="${head[1]}" r="13"/>` : '')
-      + `<g class="lg">${legs.map(L).join('')}</g><g class="ts">${L(torso)}</g><circle class="hd" cx="${head[0]}" cy="${head[1]}" r="9"/>`
-      + `<g class="am">${L(arm)}</g>${extra}</svg>`;
+  // ---------- Фото поз ----------
+  // Сгенерированные фото, лицо размыто. Вид сбоку, лицом вправо (к кибле).
+  // Где точного фото нет, берётся ближайшее, а разницу объясняет текст шага.
+  const PH = {
+    m: { stand: 'stand', takbir: 'takbir', fold_navel: 'fold_under', fold_under: 'fold_under', fold_chest: 'fold_chest', qunut: 'qunut', ruku: 'ruku', sujud: 'sujud',
+      sit: 'sit', sitTash: 'sitTash', taw: 'taw', tawTash: 'tawTash', sitf: 'sit', sitfTash: 'sitTash', salamR: 'sit', salamL: 'salamL' },
+    f: { stand: 'stand', takbir: 'takbir', fold_navel: 'fold_chest', fold_under: 'fold_chest', fold_chest: 'fold_chest', qunut: 'qunut', ruku: 'ruku', sujud: 'sujud',
+      sit: 'sit', sitTash: 'sit', taw: 'taw', tawTash: 'taw', sitf: 'sitf', sitfTash: 'sitf', salamR: 'sit', salamL: 'sit' },
+  };
+  function photo(pose, o, f) {
+    const g = f ? 'f' : 'm', key = pose === 'fold' ? 'fold_' + (o.hands || 'chest') : pose;
+    const img = el('img');
+    img.src = `salat/img/${g}_${PH[g][key] || 'stand'}.jpg`;
+    img.alt = ''; img.loading = 'lazy'; img.decoding = 'async';
+    return img;
   }
 
   // ---------- Тексты и различия ----------
@@ -284,7 +265,7 @@
     const bar = el('div', 'sBar', el('i')); bar.firstChild.style.width = `${Math.round(((i + 1) / steps.length) * 100)}%`;
     put(m, bar, banner());
     const card = el('section', 'step');
-    card.append(html('div', 'pic', fig(s.pose, { ...(s.po || {}), f: fem() })));
+    card.append(el('div', 'pic', photo(s.pose, s.po || {}, fem())));
     card.append(el('div', 'stepNo', `Шаг ${i + 1} из ${steps.length}`), el('h2', '', s.title), el('p', 'x', s.x));
     if (s.uth) card.append(el('div', 'uth', el('b', '', 'Дополнение: шейх Ибн Усаймин'), el('p', '', 'Кунут в витре - сунна, лучше после поясного поклона. Начинают с «Аллахумма инна наста‘инука...», затем «Аллахумма-хдини...».')));
     m.append(card);

@@ -51,22 +51,12 @@ ol.steps li + li { margin-top: 6px; }
 .sBar { height: 5px; border-radius: 3px; background: rgba(255, 255, 255, .55); overflow: hidden; margin: -4px 2px 12px; }
 .sBar i { display: block; height: 100%; background: var(--em); border-radius: 3px; transition: width .3s ease; }
 .step { border-radius: 26px; padding: 12px 18px 16px; margin-bottom: 12px; text-align: center; }
-.step .pic { width: 170px; height: 170px; margin: 0 auto; color: var(--em); }
+.step .pic { width: 100%; max-width: 360px; aspect-ratio: 1; margin: 4px auto 8px; border-radius: 18px; overflow: hidden; background: rgba(255, 255, 255, .4); }
+.step .pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .step .stepNo { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
 .step h2 { margin: 4px 0 6px; font-size: 22px; letter-spacing: -.015em; }
 .step .x { margin: 0; font-size: 16px; line-height: 1.5; text-align: left; }
 .step .uth { text-align: left; }
-.fig { width: 100%; height: 100%; display: block; }
-.fig polyline, .fig line { fill: none; stroke-linecap: round; stroke-linejoin: round; }
-.fig .gr { stroke: rgba(31, 74, 56, .25); stroke-width: 2; }
-.fig .ts polyline { stroke: currentColor; stroke-width: 13; }
-.fig .lg polyline { stroke: currentColor; stroke-width: 9; }
-.fig .am polyline { stroke: #4f8a70; stroke-width: 6.5; }
-.fig .hd { fill: currentColor; }
-.fig .robe polyline { stroke: #6c8a7c; stroke-width: 22; opacity: .35; }
-.fig .scarf { fill: #6c8a7c; opacity: .35; }
-.fig .fin { stroke: #b8862b; stroke-width: 4; }
-.fig .arw polyline { stroke: #b8862b; stroke-width: 3.5; }
 
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
 .chip { border: 1px solid var(--edge); border-radius: 999px; padding: 8px 13px; background: rgba(255, 255, 255, .45); font: inherit; font-size: 14px; color: var(--ink); cursor: pointer; }
