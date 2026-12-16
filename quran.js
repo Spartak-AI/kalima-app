@@ -41,12 +41,18 @@
     const out = [];
     for (const seg of Q.joinFix(Q.forFont(Q.segments(text, anns)))) {
       if (!seg.rules.length) { out.push(document.createTextNode(Q.display(seg.t))); continue; }
-      const s = document.createElement('span');
-      s.className = 'tj'; s.textContent = Q.display(seg.t);
-      s.style.color = Q.RULES[Q.primary(seg.rules)].color;
-      s.dataset.r = seg.rules.join(',');
-      if (key) s.dataset.k = key;
-      out.push(s);
+      // Пробел внутри цветного куска Safari не растягивает при выравнивании по ширине - слова слипаются
+      // («صُمٌّۢ بُكْمٌ»). Поэтому пробелы всегда идут обычным текстом, а цветные куски - между ними.
+      for (const part of Q.display(seg.t).split(/( +)/)) {
+        if (!part) continue;
+        if (part[0] === ' ') { out.push(document.createTextNode(part)); continue; }
+        const s = document.createElement('span');
+        s.className = 'tj'; s.textContent = part;
+        s.style.color = Q.RULES[Q.primary(seg.rules)].color;
+        s.dataset.r = seg.rules.join(',');
+        if (key) s.dataset.k = key;
+        out.push(s);
+      }
     }
     return out;
   }
