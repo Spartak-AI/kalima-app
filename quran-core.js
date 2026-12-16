@@ -118,7 +118,12 @@
     for (let i = 0; i < ch.length; i++) {
       if (!SINGLE[ch[i].c]) continue;
       let n = i + 1; while (n < ch.length && ch[n].c === '\u0651') n++;
-      if (n < ch.length && /[\u06E2\u06ED]/u.test(ch[n].c)) ch[i] = { c: SINGLE[ch[i].c], rules: ch[i].rules };
+      if (n >= ch.length || !/[\u06E2\u06ED]/u.test(ch[n].c)) continue;
+      // iPhone ставит шадду первой, и тогда мим садился прямо на огласовку. Порядок «шадда, мим, огласовка»
+      // iPhone не переставляет, и мим встаёт над шаддой, как на компьютере.
+      const h = { c: SINGLE[ch[i].c], rules: ch[i].rules };
+      if (n === i + 1) ch[i] = h;                           // без шадды порядок не трогаем
+      else ch.splice(i, n - i + 1, ...ch.slice(i + 1, n), ch[n], h);
     }
     // 4) Малое «ۦ» внутри слова (ٱلنَّبِيِّۦنَ, إِبْرَٰهِۦمَ) - на соединительной черте: «ـۧ», как у quran.com.
     //    Как букву его iPhone рисовал отдельно, с разрывом.
@@ -199,7 +204,9 @@
 
   // Шрифт Комплекса короля Фахда рисует кружок над нечитаемой буквой под кодом U+06E0, а в тексте Tanzil он U+06DF.
   // Подставляем только при показе — сам текст Корана не меняется.
-  const display = (t) => t.replace(/۟/g, '۠');
+  // Знак остановки (после невидимого разделителя U+200C) - в промежуток между словами, как в мусхафе:
+  // неразрывный пробел вместо разделителя, иначе знак висел над последней буквой и наезжал на огласовки.
+  const display = (t) => t.replace(/۟/g, '۠').replace(/\u200C(?=[\u06D6-\u06DB\u06E9])/g, '\u00A0');
 
   const api = { naturalMadd, forFont, joinFix, display, RULE_IDS, RULES, PRIORITY, primary, segments, pageOf, juzOf, arabicNum, SURA_RU, suraOfPage, clampSize };
   if (typeof module === 'object' && module.exports) module.exports = api;
