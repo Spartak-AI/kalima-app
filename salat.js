@@ -60,9 +60,9 @@
   // Где точного фото нет, берётся ближайшее, а разницу объясняет текст шага.
   const PH = {
     m: { stand: 'stand', takbir: 'takbir', fold_navel: 'fold_navel', fold_under: 'fold_under', fold_chest: 'fold_chest', qunut: 'qunut', ruku: 'ruku', sujud: 'sujud',
-      sit: 'sit', sitTash: 'sitTash', taw: 'taw', tawTash: 'tawTash', sitf: 'sit', sitfTash: 'sitTash', salamR: 'salamR', salamL: 'salamL' },
+      sit: 'sit', sitTash: 'sitTash', taw: 'taw', tawTash: 'tawTash', sitf: 'sit', sitfTash: 'sitTash', salamR: 'salamR', salamL: 'salamL', tawSalamR: 'tawSalamR', tawSalamL: 'tawSalamL' },
     f: { stand: 'stand', takbir: 'takbir', fold_navel: 'fold_navel', fold_under: 'fold_chest', fold_chest: 'fold_chest', qunut: 'qunut', ruku: 'ruku', sujud: 'sujud',
-      sit: 'sit', sitTash: 'sitTash', taw: 'taw', tawTash: 'tawTash', sitf: 'sitf', sitfTash: 'sitfTash', salamR: 'sit', salamL: 'sit', sitfSalamR: 'sitfSalamR', sitfSalamL: 'sitfSalamL' },
+      sit: 'sit', sitTash: 'sitTash', taw: 'taw', tawTash: 'tawTash', sitf: 'sitf', sitfTash: 'sitfTash', salamR: 'sit', salamL: 'sit', sitfSalamR: 'sitfSalamR', sitfSalamL: 'sitfSalamL', tawSalamR: 'tawSalamR', tawSalamL: 'tawSalamL' },
   };
   function photo(pose, o, f) {
     const g = f ? 'f' : 'm', key = pose === 'fold' ? 'fold_' + (o.hands || 'chest') : pose;
@@ -185,8 +185,9 @@
         add({ pose: pose + 'Tash', title: 'Последнее сидение', x: 'Со словами «Аллаху акбар» сядьте, руки на бёдрах, и прочитайте ташаххуд.', say: [tash], d: ['R10', 'R11', 'R12'] });
         add({ pose, title: 'Салават', x: 'Благословите Пророка ﷺ.', say: ['salawat'] });
         add({ pose, title: 'Дуа', x: 'Попросите Аллаха, например одним из этих дуа.', say: ['dua_a', 'dua_b'] });
-        add({ pose: f && k !== 's' ? 'sitfSalamR' : 'salamR', title: 'Салям направо', x: 'Поверните голову направо и скажите:', say: ['salam'], d: ['R16'] });
-        add({ pose: f && k !== 's' ? 'sitfSalamL' : 'salamL', title: 'Салям налево', x: 'Поверните голову налево и скажите то же.', say: ['salam'] });
+        const sp = pose === 'taw' ? 'tawSalam' : pose === 'sitf' ? 'sitfSalam' : 'salam'; // салям в той же посадке, что и последнее сидение
+        add({ pose: sp + 'R', title: 'Салям направо', x: 'Поверните голову направо и скажите:', say: ['salam'], d: ['R16'] });
+        add({ pose: sp + 'L', title: 'Салям налево', x: 'Поверните голову налево и скажите то же.', say: ['salam'] });
         if (o.last) add({ pose: f && k !== 's' ? 'sitf' : 'sit', title: 'После намаза', x: 'Намаз окончен. По желанию: «Астагфиру-Ллах» 3 раза, затем «Аллахумма анта-с-салям...», затем тасбих: «Субхана-Ллах» 33 раза, «аль-хамду ли-Ллях» 33 раза, «Аллаху акбар» 34 раза.', say: ['astaghfir', 'antassalam'], done: 1 });
       } else if (r === 2) {
         const pose = k !== 's' && f ? 'sitf' : 'sit';
