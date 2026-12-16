@@ -59,13 +59,13 @@
   // Сгенерированные фото, лицо размыто. Вид сбоку, лицом вправо (к кибле).
   // Где точного фото нет, берётся ближайшее, а разницу объясняет текст шага.
   const PH = {
-    m: { stand: 'stand', takbir: 'takbir', fold_navel: 'fold_navel', fold_under: 'fold_under', fold_chest: 'fold_chest', qunut: 'qunut', ruku: 'ruku', sujud: 'sujud',
+    m: { stand: 'stand', takbir: 'takbir', takbirLow: 'takbirLow', fold_navel: 'fold_navel', fold_under: 'fold_under', fold_chest: 'fold_chest', qunut: 'qunut', ruku: 'ruku', sujud: 'sujud',
       sit: 'sit', sitTash: 'sitTash', taw: 'taw', tawTash: 'tawTash', sitf: 'sit', sitfTash: 'sitTash', salamR: 'salamR', salamL: 'salamL', tawSalamR: 'tawSalamR', tawSalamL: 'tawSalamL' },
-    f: { stand: 'stand', takbir: 'takbir', fold_navel: 'fold_navel', fold_under: 'fold_chest', fold_chest: 'fold_chest', qunut: 'qunut', ruku: 'ruku', sujud: 'sujud',
+    f: { stand: 'stand', takbir: 'takbir', takbirLow: 'takbirLow', fold_navel: 'fold_navel', fold_under: 'fold_chest', fold_chest: 'fold_chest', qunut: 'qunut', ruku: 'ruku', sujud: 'sujud',
       sit: 'sit', sitTash: 'sitTash', taw: 'taw', tawTash: 'tawTash', sitf: 'sitf', sitfTash: 'sitfTash', salamR: 'sit', salamL: 'sit', sitfSalamR: 'sitfSalamR', sitfSalamL: 'sitfSalamL', tawSalamR: 'tawSalamR', tawSalamL: 'tawSalamL' },
   };
   function photo(pose, o, f) {
-    const g = f ? 'f' : 'm', key = pose === 'fold' ? 'fold_' + (o.hands || 'chest') : pose;
+    const g = f ? 'f' : 'm', key = pose === 'fold' ? 'fold_' + (o.hands || 'chest') : pose === 'takbir' && o.low ? 'takbirLow' : pose; // low: руки до плеч
     const img = el('img');
     img.src = `salat/img/${g}_${PH[g][key] || 'stand'}.jpg?v=5`; // v: менять при замене фото (кэш в sw.js)
     img.alt = ''; img.loading = 'lazy'; img.decoding = 'async';
@@ -147,7 +147,7 @@
       const fold = { pose: 'fold', po: { hands } };
       if (r === 1) {
         add({ pose: 'stand', title: 'Намерение', x: `Встаньте лицом к кибле, взгляд на место земного поклона. Намерение в сердце: совершаю ${o.intent}.`, w: ['stand'] });
-        add({ pose: 'takbir', po: { low: f && k === 'h' }, title: 'Начальный такбир', x: 'Поднимите руки и скажите «Аллаху акбар». С этого момента вы в намазе.', say: ['takbir'], d: ['R1'] });
+        add({ pose: 'takbir', po: { low: k === 'm' || (f && k === 'h') }, title: 'Начальный такбир', x: 'Поднимите руки и скажите «Аллаху акбар». С этого момента вы в намазе.', say: ['takbir'], d: ['R1'] });
         add({ ...fold, title: 'Руки сложены', x: 'Опустите руки и положите правую руку на левую.', d: ['R2'] });
         add({ ...fold, title: 'Начальное дуа', x: 'Прочитайте начальное дуа про себя.', say: k === 's' ? ['wajjahtu'] : ['sana'], d: ['R3'] });
         add({ ...fold, title: 'А‘узу билляхи', x: 'Попросите защиты у Аллаха, про себя.', say: ['taawwuz'], d: ['R4'] });
