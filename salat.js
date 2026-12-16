@@ -1,5 +1,5 @@
 // Kalima: «Как совершать намаз» - обучение по шагам. Данные в salat-data.js (window.SALAT).
-// Настройки на телефоне: localStorage 'kalima-salat' = { mz: 'h'|'s'|'m'|'x', g: 'm'|'f' }, 'x' - «не знаю» (показываем «Аль-Муяссар»).
+// Настройки на телефоне: localStorage 'kalima-salat' = { mz: 'h'|'s'|'m'|'x', g: 'm'|'f' }, 'x' - «не знаю» (показываем ханбалитский). 'm' - ханбалитский («ар-Рауд»).
 // Экраны по адресу: #p=<намаз>&i=<шаг>, #wudu, #break, #ghusl, #tay, #cond, #qibla, #sunnah, #witr, #diffs, #suras, #about.
 (function () {
   const S = window.SALAT;
@@ -94,11 +94,13 @@
     }
     return c;
   }
-  // Значение различия: строка или { b, u } (по книге / дополнение Ибн Усаймина).
+  // Пометка из «аль-Мугни»: свёрнута, раскрывается по нажатию.
+  const mugni = (t) => el('details', 'mugni', el('summary', '', 'Другое мнение в мазхабе: «аль-Мугни»'), el('p', '', t));
+  // Значение различия: строка или { r, mg } (по «ар-Рауд» / пометка из «аль-Мугни»).
   function val(v) {
     if (v == null) return [el('p', '', 'Как у мужчин.')];
     if (typeof v === 'string') return [el('p', '', v)];
-    return [el('p', '', v.b), el('div', 'uth', el('b', '', 'Дополнение: шейх Ибн Усаймин'), el('p', '', v.u))];
+    return [el('p', '', v.r), mugni(v.mg)];
   }
   const pick = (d, k) => (fem() && d.f && d.f[k] !== undefined ? d.f[k] : d[k]);
   function wayBox(d, open, k = z()) {
@@ -120,8 +122,7 @@
       sh.body.append(c);
     }
   }
-  // Различие для женщин: у «Аль-Муяссар» отличий нет (Ибн Усаймин).
-  const womanDiff = (w) => ({ t: S.W[w].t, h: S.W[w].h || 'Как у мужчин.', s: S.W[w].s || 'Как у мужчин.', m: S.WOMAN_M });
+  const womanDiff = (w) => ({ t: S.W[w].t, h: S.W[w].h || 'Как у мужчин.', s: S.W[w].s || 'Как у мужчин.', m: S.W[w].m || 'Как у мужчин.' });
 
   // ---------- Шаги намаза ----------
   function build(pid) {
@@ -138,7 +139,7 @@
   }
   function seq(out, o) {
     const k = z(), f = fem();
-    const hands = k === 'h' ? (f ? 'chest' : 'navel') : k === 's' ? 'under' : 'chest';
+    const hands = k === 'h' ? (f ? 'chest' : 'navel') : k === 's' ? 'under' : 'navel';
     for (let r = 1; r <= o.n; r++) {
       const R = o.off + r;
       const add = (s) => out.push({ rk: R, of: o.total, ...s });
@@ -148,11 +149,11 @@
         add({ pose: 'stand', title: 'Намерение', x: `Встаньте лицом к кибле, взгляд на место земного поклона. Намерение в сердце: совершаю ${o.intent}.`, w: ['stand'] });
         add({ pose: 'takbir', po: { low: f && k === 'h' }, title: 'Начальный такбир', x: 'Поднимите руки и скажите «Аллаху акбар». С этого момента вы в намазе.', say: ['takbir'], d: ['R1'] });
         add({ ...fold, title: 'Руки сложены', x: 'Опустите руки и положите правую руку на левую.', d: ['R2'] });
-        add({ ...fold, title: 'Начальное дуа', x: k === 'm' ? 'Прочитайте про себя одно из двух дуа. В разных намазах их можно чередовать.' : 'Прочитайте начальное дуа про себя.', say: k === 'h' ? ['sana'] : k === 's' ? ['wajjahtu'] : ['baid', 'sana'], d: ['R3'] });
+        add({ ...fold, title: 'Начальное дуа', x: 'Прочитайте начальное дуа про себя.', say: k === 's' ? ['wajjahtu'] : ['sana'], d: ['R3'] });
         add({ ...fold, title: 'А‘узу билляхи', x: 'Попросите защиты у Аллаха, про себя.', say: ['taawwuz'], d: ['R4'] });
       } else if (k === 's') add({ ...fold, title: 'А‘узу билляхи', x: 'Перед Фатихой снова попросите защиты у Аллаха, про себя.', say: ['taawwuz'], d: ['R4'] });
       const quiet = 'про себя';
-      const soft = f ? (k === 'h' ? quiet : k === 's' ? 'негромко' : 'вслух') : 'вслух';
+      const soft = f ? (k === 'h' ? quiet : k === 's' ? 'негромко' : 'вслух (если вас слышит посторонний мужчина, про себя)') : 'вслух';
       const basm = k === 's' && loud ? soft : quiet;
       add({ ...fold, title: 'Басмала', x: `Скажите «Бисмилляхи-р-рахмани-р-рахим» ${basm}.`, say: ['basmala'], d: ['R5'] });
       const withSura = o.suraAll || r <= 2;
@@ -171,16 +172,16 @@
       add({ pose: 'stand', title: 'Выпрямление', x: `Выпрямитесь${k !== 'h' ? ', поднимая руки,' : ''} и постойте спокойно.`, say: ['samia', 'rabbana', 'rabbana_mil'], note: follow, d: ['R7'] });
       if (o.fajrQunut && r === 2) add({ pose: 'stand', title: 'Кунут', x: 'Стоя после поясного поклона, прочитайте кунут.', say: ['qunut_s', 'qunut_add'], d: ['R9'] });
       if (o.qunutAfter && k === 's') add({ pose: 'stand', title: 'Кунут (во второй половине Рамадана)', x: 'Во второй половине Рамадана после поясного поклона читают кунут. В другое время этот шаг пропускают.', say: ['qunut_s', 'qunut_add'] });
-      if (o.qunutAfter && k === 'm') add({ pose: 'qunut', title: 'Кунут (по желанию)', x: 'Можно прочитать кунут после поясного поклона, подняв руки до груди. Каждую ночь его лучше не читать.', uth: 1, say: ['qunut_h', 'qunut_s'] });
+      if (o.qunutAfter && k === 'm') add({ pose: 'qunut', title: 'Кунут', x: 'После поясного поклона поднимите руки до груди, ладонями к небу, и прочитайте кунут. Закончив, проведите ладонями по лицу.', mg: 'Проводить ладонями по лицу после кунута - мазхаб. В «аль-Мугни» (т. 2, с. 113-114) от имама Ахмада две передачи: это желательно; и не делать этого: Ахмад сказал, что не слышал об этом ничего.', say: ['qunut_s', 'qunut_rida', 'salla_short'] });
       const sj = k === 's' ? 'sujud_s' : 'sujud';
       add({ pose: 'sujud', po: { f }, title: 'Земной поклон (суджуд)', x: 'Со словами «Аллаху акбар» опуститесь: сначала колени, потом руки, потом лоб и нос. Пальцы ног обращены к кибле. Скажите 3 раза:', say: [sj], d: ['R14'], w: ['sujud'] });
-      add({ pose: k === 'h' && f ? 'sitf' : 'sit', title: 'Сидение между поклонами', x: 'Со словами «Аллаху акбар» сядьте и посидите спокойно.', say: [k === 's' ? 'jalsa_s' : 'jalsa'], d: ['R14'] });
+      add({ pose: k !== 's' && f ? 'sitf' : 'sit', title: 'Сидение между поклонами', x: 'Со словами «Аллаху акбар» сядьте и посидите спокойно.', say: [k === 's' ? 'jalsa_s' : 'jalsa'], d: ['R14'] });
       add({ pose: 'sujud', po: { f }, title: 'Второй земной поклон', x: 'Со словами «Аллаху акбар» снова опуститесь в земной поклон и скажите 3 раза:', say: [sj] });
       const tash = k === 's' ? 'tash_ia' : 'tash_im';
       if (r === o.n) {
         // Последнее сидение: ханафиты - на левой стопе (женщина - на полу), шафииты - таваррук,
-        // «Аль-Муяссар» - таваррук только в намазе с двумя ташаххудами (Ибн Усаймин).
-        const pose = k === 'h' ? (f ? 'sitf' : 'sit') : k === 's' ? 'taw' : (o.n > 2 ? 'taw' : 'sit');
+        // ханбалиты - таваррук только в намазе с двумя ташаххудами, женщина сидит с ногами вправо («ар-Рауд», с. 135).
+        const pose = k === 's' ? 'taw' : f ? 'sitf' : k === 'h' ? 'sit' : (o.n > 2 ? 'taw' : 'sit');
         add({ pose: pose + 'Tash', title: 'Последнее сидение', x: 'Со словами «Аллаху акбар» сядьте, руки на бёдрах, и прочитайте ташаххуд.', say: [tash], d: ['R10', 'R11', 'R12'] });
         add({ pose, title: 'Салават', x: 'Благословите Пророка ﷺ.', say: ['salawat'] });
         add({ pose, title: 'Дуа', x: 'Попросите Аллаха, например одним из этих дуа.', say: ['dua_a', 'dua_b'] });
@@ -188,11 +189,11 @@
         add({ pose: 'salamL', title: 'Салям налево', x: 'Поверните голову налево и скажите то же.', say: ['salam'] });
         if (o.last) add({ pose: 'sit', title: 'После намаза', x: 'Намаз окончен. По желанию: «Астагфиру-Ллах» 3 раза, затем «Аллахумма анта-с-салям...», затем тасбих: «Субхана-Ллах» 33 раза, «аль-хамду ли-Ллях» 33 раза, «Аллаху акбар» 34 раза.', say: ['astaghfir', 'antassalam'], done: 1 });
       } else if (r === 2) {
-        const pose = k === 'h' && f ? 'sitf' : 'sit';
+        const pose = k !== 's' && f ? 'sitf' : 'sit';
         add({ pose: pose + 'Tash', title: 'Первое сидение', x: 'Со словами «Аллаху акбар» сядьте, руки на бёдрах, и прочитайте ташаххуд.', say: k === 's' ? [tash, 'salla_short'] : [tash], d: ['R10', 'R11', 'R12', 'R13'] });
-        add({ pose: k === 'h' ? 'stand' : 'takbir', title: 'Вставание на 3-й ракаат', x: `Со словами «Аллаху акбар» встаньте на 3-й ракаат${k !== 'h' ? ' и поднимите руки, как при начальном такбире' : ''}.`, d: ['R7'] });
+        add({ pose: k === 's' ? 'takbir' : 'stand', title: 'Вставание на 3-й ракаат', x: `Со словами «Аллаху акбар» встаньте на 3-й ракаат${k === 's' ? ' и поднимите руки, как при начальном такбире' : ''}.`, d: ['R7'] });
       } else {
-        const how = { h: ' Встаньте сразу, не садясь и не опираясь руками о пол.', s: ' Сначала ненадолго сядьте, затем встаньте, опираясь руками о пол.', m: ' Встаньте сразу.' }[k];
+        const how = { h: ' Встаньте сразу, не садясь и не опираясь руками о пол.', s: ' Сначала ненадолго сядьте, затем встаньте, опираясь руками о пол.', m: ' Встаньте сразу на носки стоп, опираясь руками на колени.' }[k];
         add({ pose: 'stand', title: `Вставание на ${R + 1}-й ракаат`, x: `Со словами «Аллаху акбар» встаньте.${how}`, d: ['R8'] });
       }
     }
@@ -211,14 +212,14 @@
   }
   function banner() {
     if (cfg.mz && cfg.mz !== 'x') return null;
-    return el('div', 'banner', el('span', '', 'Показан способ по книге «Аль-Муяссар». Можно выбрать другой в настройках'), btn('mini', 'Настройки', settings));
+    return el('div', 'banner', el('span', '', 'Показан ханбалитский способ. Можно выбрать другой в настройках'), btn('mini', 'Настройки', settings));
   }
 
   function home() {
     const m = el('main', 'sl');
     const top = link('back', '‹', 'home.html'); top.setAttribute('aria-label', 'На главную');
     m.append(el('header', 'sHead', top, el('h1', '', 'Как совершать намаз')));
-    const mzName = cfg.mz && cfg.mz !== 'x' ? S.MZ[cfg.mz].name : 'Не знаю (показываем «Аль-Муяссар»)';
+    const mzName = cfg.mz && cfg.mz !== 'x' ? S.MZ[cfg.mz].name : 'Не знаю (показываем ханбалитский)';
     const set = el('button', 'setCard', el('span', 'k', 'Способ'), el('b', '', mzName), el('span', 'k', 'Для кого'), el('b', '', fem() ? 'Женщина' : 'Мужчина'), el('span', 'chg', 'Изменить'));
     set.type = 'button'; set.addEventListener('click', settings);
     m.append(set);
@@ -267,14 +268,14 @@
     const card = el('section', 'step');
     card.append(el('div', 'pic', photo(s.pose, s.po || {}, fem())));
     card.append(el('div', 'stepNo', `Шаг ${i + 1} из ${steps.length}`), el('h2', '', s.title), el('p', 'x', s.x));
-    if (s.uth) card.append(el('div', 'uth', el('b', '', 'Дополнение: шейх Ибн Усаймин'), el('p', '', 'Кунут в витре - сунна, лучше после поясного поклона. Начинают с «Аллахумма инна наста‘инука...», затем «Аллахумма-хдини...».')));
+    if (s.mg) card.append(mugni(s.mg));
     m.append(card);
     if (s.sura) m.append(suraPick(s.sura));
     for (const id of s.say || []) m.append(textCard(id));
     if (s.sura) { const sid = surasSel()[s.sura] || 'ikhlas'; m.append(textCard(sid, S.SURAS[sid])); }
     if (s.note) m.append(el('p', 'note box', s.note));
     if (fem()) for (const w of s.w || []) {
-      if (z() === 'm' ? w !== 'stand' : !S.W[w][z()]) continue; // у «Аль-Муяссар» одна пометка: молится как мужчина
+      if (!S.W[w][z()]) continue;
       const d = womanDiff(w);
       m.append(wayBox(d, () => compare(d)));
     }
@@ -365,7 +366,7 @@
     const cardOf = (d, get) => { const c = el('div', 'card pad tRow', el('b', 'tHead', d.t)); for (const x of ORDER) c.append(el('div', 'tCell' + (x === z() ? ' mine' : ''), el('span', 'tag', S.MZ[x].name), ...val(get(x)))); return c; };
     for (const k of Object.keys(S.D)) kids.push(cardOf(S.D[k], (x) => S.D[k][x]));
     kids.push(el('h2', 'hSec', 'Отличия женщины'));
-    for (const k of ['R1', 'R2', 'R12']) { const d = S.D[k]; kids.push(cardOf({ t: `${d.t} (женщина)` }, (x) => (d.f && d.f[x]) || (x === 'm' ? S.WOMAN_M : 'Как у мужчин.'))); }
+    for (const k of ['R1', 'R2', 'R12']) { const d = S.D[k]; kids.push(cardOf({ t: `${d.t} (женщина)` }, (x) => (d.f && d.f[x]) || 'Как у мужчин.')); }
     for (const w of Object.keys(S.W)) { const d = womanDiff(w); kids.push(cardOf(d, (x) => d[x])); }
     kids.push(el('h2', 'hSec', 'Омовение'), ...['O1', 'O2', 'O3', 'O4', 'O5', 'O6', 'O7', 'O8'].map((k) => cardOf(S.WD[k], (x) => S.WD[k][x])));
     return page('Все различия', ...kids);
@@ -374,7 +375,7 @@
   const about = () => page('Об источниках',
     el('div', 'card pad', el('b', '', 'Ханафитский'), el('p', '', '«Нур аль-Идах» аш-Шурунбуляли.')),
     el('div', 'card pad', el('b', '', 'Шафиитский'), el('p', '', '«Аль-фикх аль-манхаджи» (аль-Хинн, аль-Буга, аш-Шарбаджи) и пособие ДУМ Дагестана «Намаз - опора религии» (2006).')),
-    el('div', 'card pad', el('b', '', 'Аль-Муяссар'), el('p', '', S.BOOK.about), el('p', '', S.BOOK.uth)),
+    el('div', 'card pad', el('b', '', 'Ханбалитский'), el('p', '', S.BOOK.about), el('p', '', S.BOOK.mug)),
     el('p', 'note', 'Пояснения написаны своими словами, из книг взят порядок действий. Смысл арабских текстов передан своими словами. Суры читает Абу Бакр аш-Шатри, Quran data provided by Quran Foundation.'));
 
   // ---------- Кибла ----------
@@ -452,8 +453,8 @@
       const opts = [
         ['h', 'Ханафитский', 'По «Нур аль-Идах»'],
         ['s', 'Шафиитский', 'По «Аль-фикх аль-манхаджи» и пособию ДУМД'],
-        ['m', 'Аль-Муяссар', S.BOOK.caption],
-        ['x', 'Не знаю', 'Покажем способ по книге «Аль-Муяссар». Выбрать другой можно в любой момент.'],
+        ['m', 'Ханбалитский', S.BOOK.caption],
+        ['x', 'Не знаю', 'Покажем ханбалитский способ. Выбрать другой можно в любой момент.'],
       ];
       for (const [k, name, sub] of opts) {
         const b = el('button', 'opt' + ((cfg.mz || 'x') === k ? ' on' : ''), el('b', '', name), el('span', '', sub));
@@ -465,14 +466,14 @@
       const seg = el('div', 'seg');
       for (const [g, name] of [['m', 'Мужчина'], ['f', 'Женщина']]) seg.append(btn(cfg.g === g ? 'on' : '', name, () => { setCfg({ g }); draw(); render(); }));
       sh.body.append(seg);
-      if (cfg.g === 'f' && z() === 'm') sh.body.append(el('p', 'note', 'По «Аль-Муяссар» (дополнение шейха Ибн Усаймина) женщина молится так же, как мужчина.'));
+      if (cfg.g === 'f' && z() === 'm') sh.body.append(el('p', 'note', S.WOMAN_M));
       sh.body.append(btn('go wide', 'Готово', () => { if (!cfg.mz) setCfg({ mz: 'x' }); sh.close(); render(); }));
     };
     draw();
   }
   function aboutBook() {
-    const sh = sheet('Книга «Аль-Муяссар»');
-    sh.body.append(el('p', '', S.BOOK.about), el('p', 'muted', S.BOOK.uth));
+    const sh = sheet('Книга «Ар-Рауд аль-мурби‘»');
+    sh.body.append(el('p', '', S.BOOK.about), el('p', 'muted', S.BOOK.mug));
   }
 
   // ---------- Отрисовка ----------

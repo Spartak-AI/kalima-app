@@ -148,3 +148,10 @@ body.noScroll { overflow: hidden; }
 
 #toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(140px + env(safe-area-inset-bottom)); z-index: 50; background: #1f2328; color: #fff; padding: 10px 16px; border-radius: 12px; font-size: 15px; max-width: 86vw; }
 #toast[hidden] { display: none; }
+/* Пометка из «аль-Мугни» (ханбалитский способ): свёрнута, раскрывается по нажатию. */
+.mugni { margin-top: 10px; padding: 8px 12px; border-radius: 14px; background: rgba(230, 213, 168, .35); border-left: 3px solid #b8862b; text-align: left; }
+.mugni summary { cursor: pointer; font-size: 13px; font-weight: 600; color: #6b5420; list-style: none; }
+.mugni summary::-webkit-details-marker { display: none; }
+.mugni summary::after { content: ' ›'; display: inline-block; transition: transform .2s; }
+.mugni[open] summary::after { transform: rotate(90deg); }
+.mugni p { margin: 6px 0 2px; font-size: 14.5px; line-height: 1.5; }
