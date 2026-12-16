@@ -113,6 +113,22 @@
       let e = i + 1; while (e < ch.length && isMark(ch[e].c)) e++;
       for (let n = b; n < e; n++) ch[n] = { c: ch[n].c, rules };
     }
+    // 3) Икляб: «танвин + малый мим» (صُمٌّۢ, شِقَاقٍۭ) - в мусхафе одна огласовка и мим; два знака на iPhone налезали.
+    const SINGLE = { '\u064B': '\u064E', '\u064C': '\u064F', '\u064D': '\u0650' };
+    for (let i = 0; i < ch.length; i++) {
+      if (!SINGLE[ch[i].c]) continue;
+      let n = i + 1; while (n < ch.length && ch[n].c === '\u0651') n++;
+      if (n < ch.length && /[\u06E2\u06ED]/u.test(ch[n].c)) ch[i] = { c: SINGLE[ch[i].c], rules: ch[i].rules };
+    }
+    // 4) Малое «ۦ» внутри слова (ٱلنَّبِيِّۦنَ, إِبْرَٰهِۦمَ) - на соединительной черте: «ـۧ», как у quran.com.
+    //    Как букву его iPhone рисовал отдельно, с разрывом.
+    for (let i = 1; i < ch.length; i++) {
+      if (ch[i].c !== 'ۦ') continue;
+      let b = i - 1; while (b > 0 && isMark(ch[b].c)) b--;
+      let n = i + 1; while (n < ch.length && isMark(ch[n].c)) n++;
+      if (!DUAL.test(ch[b].c) || n >= ch.length || !/[\u0621-\u064A\u0671-\u06D3]/u.test(ch[n].c)) continue;
+      ch.splice(i, 1, { c: 'ـ', rules: ch[i].rules }, { c: '\u06E7', rules: ch[i].rules });
+    }
     for (let i = 0; i < ch.length; i++) {
       if (ch[i].c !== 'ل') continue;
       let j = i + 1;
@@ -140,7 +156,8 @@
     for (let i = 0; i + 1 < out.length; i++) {
       const base = [...out[i].t].reverse().find((c) => /\p{L}/u.test(c) && c !== 'ۥ' && c !== 'ۦ');
       const ends = /[\p{L}\p{M}]$/u.test(out[i].t);
-      if (ends && base && DUAL.test(base) && /^\p{L}/u.test(out[i + 1].t)) {
+      // Справа должна быть буква, которая соединяется: перед «ء» соединитель ломал «ى» в зубчик (شَىْءٌ на iPhone).
+      if (ends && base && DUAL.test(base) && /^[\u0622-\u064A\u0671-\u06D3]/u.test(out[i + 1].t)) {
         out[i].t += ZWJ; out[i + 1].t = ZWJ + out[i + 1].t;
       }
     }
