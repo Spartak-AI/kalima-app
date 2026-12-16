@@ -2,7 +2,9 @@
 @font-face { font-family: 'KFGQPC Hafs Book'; src: url(fonts/kfgqpc-hafs-book.ttf) format('truetype'); font-display: swap; }
 @font-face { font-family: 'KFGQPC Hafs'; src: url(fonts/kfgqpc-hafs.ttf) format('truetype'); font-display: swap; }
 .sl { max-width: 620px; margin: 0 auto; padding: calc(14px + env(safe-area-inset-top)) 16px calc(110px + env(safe-area-inset-bottom)); box-sizing: border-box; }
-.sl.pray { padding-bottom: calc(170px + env(safe-area-inset-bottom)); }
+.sl.pray { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+/* Пока идёт пошаговый намаз, нижнее меню прячем: внизу остаются только «Назад / Далее», выход - стрелкой вверху. */
+body:has(.sl.pray) .tabbar { display: none; }
 .sl .card, .sl .say, .sl .way, .sl .step, .sl .setCard, .sl .wStep, .sl .row.wide, .sheet {
   background: rgba(255, 255, 255, .62); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); border: 1px solid var(--edge); box-shadow: var(--lift);
 }
@@ -101,7 +103,7 @@ ol.steps li + li { margin-top: 6px; }
 .wStep p { margin: 4px 0 0; line-height: 1.5; }
 
 /* Навигация по шагам */
-.stepNav { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(78px + env(safe-area-inset-bottom)); z-index: 11; width: min(588px, calc(100% - 32px)); display: grid; grid-template-columns: 1fr 1.6fr; gap: 10px; }
+.stepNav { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 11; width: min(588px, calc(100% - 32px)); display: grid; grid-template-columns: 1fr 1.6fr; gap: 10px; }
 .stepNav button, button.go, button.ghost { border: 0; border-radius: 999px; padding: 14px 16px; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
 button.go { background: var(--em); color: #fff; box-shadow: 0 10px 22px -10px rgba(31, 74, 56, .85); }
 button.ghost { background: rgba(255, 255, 255, .85); color: var(--em); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); border: 1px solid var(--edge); }
