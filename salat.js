@@ -62,7 +62,7 @@
     m: { stand: 'stand', takbir: 'takbir', fold_navel: 'fold_under', fold_under: 'fold_under', fold_chest: 'fold_chest', qunut: 'qunut', ruku: 'ruku', sujud: 'sujud',
       sit: 'sit', sitTash: 'sitTash', taw: 'taw', tawTash: 'tawTash', sitf: 'sit', sitfTash: 'sitTash', salamR: 'sit', salamL: 'salamL' },
     f: { stand: 'stand', takbir: 'takbir', fold_navel: 'fold_chest', fold_under: 'fold_chest', fold_chest: 'fold_chest', qunut: 'qunut', ruku: 'ruku', sujud: 'sujud',
-      sit: 'sit', sitTash: 'sit', taw: 'taw', tawTash: 'taw', sitf: 'sitf', sitfTash: 'sitf', salamR: 'sit', salamL: 'sit' },
+      sit: 'sit', sitTash: 'sitTash', taw: 'taw', tawTash: 'tawTash', sitf: 'sitf', sitfTash: 'sitfTash', salamR: 'sit', salamL: 'sit' },
   };
   function photo(pose, o, f) {
     const g = f ? 'f' : 'm', key = pose === 'fold' ? 'fold_' + (o.hands || 'chest') : pose;
