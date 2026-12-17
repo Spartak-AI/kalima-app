@@ -80,8 +80,10 @@
     let added = 0;
     for (const [a, r] of past) {
       if (added >= MAX_REVIEW) break;
+      // Повторяем только уроки ниже текущего: ошибки из уроков дальше по книге (человек туда просто заглянул)
+      // в тест не берём - этих букв он ещё не проходил.
       const from = lessons.find((l) => l.id === r.lesson);
-      if (!from) continue;
+      if (!from || lessons.indexOf(from) >= idx) continue;
       const fp = poolOf(from);
       const it = fp.find((x) => x.a === a);
       if (!it || qs.some((q) => q.item.a === a)) continue;
