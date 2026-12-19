@@ -89,7 +89,7 @@ body.glass.signin .bar { display: none; }
 .glass .cont { border-radius: 26px; border: 1px solid rgba(255, 255, 255, .22); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25), 0 18px 40px -16px rgba(14, 40, 30, .6); }
 .glass .lessons button { border-radius: 20px; }
 .glass .lessons .n { background: rgba(255, 255, 255, .75); }
-.glass .lessons .seen .n { background: var(--em); }
+.glass .lessons .seen .n, .glass .lessons .done .n, .glass .lessons .blk.done .n { background: var(--em); color: #fff; }
 .glass .flags { border-radius: 22px; background: rgba(255, 244, 229, .75); }
 .glass .ms .tile { background: var(--glass-strong); border-color: var(--edge); border-radius: 16px; box-shadow: var(--lift); }
 .glass .ms .head .tile { background: rgba(255, 255, 255, .85); }
