@@ -6,6 +6,7 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   const MAX_Q = 8;        // вопросов по самому уроку
   const MAX_REVIEW = 2;   // плюс вопросы по прошлым ошибкам
+  const MIN_ALPHA_Q = 5;  // в уроке алфавита вопросов на звук не меньше (добираем прошлыми буквами)
 
   // Буквы, которые легко спутать: на них и строятся неверные варианты.
   const GROUPS = ['بتثنيى', 'جحخ', 'دذ', 'رز', 'سش', 'صض', 'طظ', 'عغ', 'فق', 'هة', 'اأإآٱء'];
@@ -75,6 +76,14 @@
     // Запас вариантов для маленьких уроков: слоги из уже пройденных уроков.
     const before = lessons.slice(0, Math.max(idx, 0)).flatMap(poolOf);
     const qs = shuffle(pool, rand).slice(0, MAX_Q).map((it) => question(it, pool, before, rand, false));
+    // В уроке алфавита 2-3 буквы, вопросов мало: добавляем буквы из прошлых уроков алфавита, ближние первыми.
+    if (isAlpha(lesson)) {
+      const prev = lessons.slice(0, Math.max(idx, 0)).filter(isAlpha).reverse().flatMap(poolOf);
+      for (const it of prev) {
+        if (qs.length >= MIN_ALPHA_Q) break;
+        if (!qs.some((q) => q.item.a === it.a)) qs.push(question(it, before.concat(pool), [], rand, true));
+      }
+    }
 
     const past = shuffle(Object.entries(review).filter(([, r]) => r.lesson !== lesson.id), rand);
     let added = 0;
@@ -91,7 +100,8 @@
       added++;
     }
     if (isAlpha(lesson)) qs.push(...dotQuestions(pool, 2, rand));
-    return qs.filter((q) => q.options.length >= 3);
+    // В первом уроке алфавита всего две буквы: там вопрос «какая прозвучала» с двумя вариантами.
+    return qs.filter((q) => q.options.length >= (isAlpha(lesson) ? 2 : 3));
   }
 
   // ---------- Вопросы на точки (уроки алфавита) ----------
@@ -119,7 +129,8 @@
 
   // Блоки книги для большого теста. Деление по темам: буквы группами по 5-6 уроков, потом мадд, потом ташдид и танвин.
   const BLOCKS = [
-    { id: 'b1', title: 'Арабский алфавит', lessons: ['alpha1', 'alpha2', 'alpha3', 'alpha4', 'alpha5', 'alpha6'] },
+    { id: 'b1', title: 'Алфавит: часть 1', lessons: ['alpha01', 'alpha02', 'alpha03', 'alpha04', 'alpha05', 'alpha06', 'alpha07'] },
+    { id: 'b1b', title: 'Алфавит: часть 2', lessons: ['alpha08', 'alpha09', 'alpha10', 'alpha11', 'alpha12', 'alpha13', 'alpha14'] },
     { id: 'b1r', title: 'Хамза и первые буквы', lessons: ['hamza', 'ra', 'za', 'mim', 'ta'] },
     { id: 'b2', title: 'Буквы ن ي ب ك ل و', lessons: ['nun', 'ya', 'ba', 'kaf', 'lam', 'waw'] },
     { id: 'b3', title: 'Буквы ه ف ق ش س ث', lessons: ['ha', 'fa', 'qaf', 'shin', 'sin', 'tha'] },
@@ -178,7 +189,8 @@
 
   // ---------- Что бесплатно ----------
   // Бесплатно весь алфавит (первый блок) и его большой тест; остальное открывает подписка.
-  const FREE = new Set([...BLOCKS[0].lessons, `test-${BLOCKS[0].id}`]);
+  // Бесплатно весь алфавит: оба его блока с большими тестами.
+  const FREE = new Set(BLOCKS.slice(0, 2).flatMap((b) => [...b.lessons, `test-${b.id}`]));
   const isFree = (key) => FREE.has(key);
   // until: до какого времени (мс) открыт доступ, или null.
   const isOpen = (key, until, now = Date.now()) => isFree(key) || (!!until && until > now);
