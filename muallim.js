@@ -516,6 +516,25 @@
       if (isOpen(l.id) && !done[l.id]) { done[l.id] = { score: 0, total: 0, at: Date.now() }; LS.set('muallimDone', done); }
     } else renderQuizIntro(lessonTarget(i));
     $('lbody').replaceChildren(...l.blocks.map((blk) => {
+      if (blk.type === 'card') {
+        // Карточка знака: сам знак на пустом кружке, название, и примеры «мягкая / твёрдая» с подписью под плиткой.
+        const c = document.createElement('div'); c.className = 'hcard';
+        const top = document.createElement('div'); top.className = 'htop';
+        // Знак рисуем сами (пунктирный кружок + чёрточка): шрифты по-разному ставят огласовку на «◌», а здесь видно одинаково везде.
+        const sg = document.createElement('span'); sg.className = 'hsign'; sg.setAttribute('aria-label', blk.sign);
+        const mark = { 'َ': '<path d="M50 12 L30 26"/>', 'ِ': '<path d="M50 92 L30 106"/>', 'ُ': '<circle cx="45" cy="15" r="6"/><path d="M50 19 Q49 30 31 33"/>' }[[...blk.sign].pop()] || '';
+        sg.innerHTML = `<svg viewBox="0 0 80 116" width="56" height="81" aria-hidden="true"><circle cx="40" cy="60" r="20" class="dot"/><g class="mk">${mark}</g></svg>`;
+        const tx = document.createElement('span'); tx.className = 'htext'; tx.textContent = blk.text;
+        top.append(sg, tx);
+        const ex = document.createElement('div'); ex.className = 'hex';
+        for (const it of blk.items) {
+          const f = document.createElement('figure');
+          const cap = document.createElement('figcaption'); cap.textContent = it.label;
+          f.append(tileFor(it, l), cap); ex.append(f);
+        }
+        c.append(top, ex);
+        return c;
+      }
       if (blk.type === 'note') { const p = document.createElement('p'); p.className = 'mnote'; p.textContent = blk.text; return p; }
       const div = document.createElement('div');
       div.className = blk.type === 'head' ? 'head' : 'line row';
