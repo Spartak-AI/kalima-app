@@ -71,6 +71,8 @@ h2 { margin: 4px 0 6px; font-size: 26px; line-height: 1.2; color: var(--em); }
 
 /* ---------- Урок: видео, шаги, практика, тест ---------- */
 .video { position: relative; aspect-ratio: 16 / 9; margin: 6px 0 16px; border-radius: 22px; overflow: hidden; background: #12301f; }
+/* рамка, чтобы запись приложения не сливалась с таким же фоном страницы */
+.video:not(.soon) { border: 5px solid var(--em); box-shadow: 0 10px 28px rgba(31, 74, 56, .3); }
 .video iframe, .video video { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; background: #000; }
 .video.soon { display: grid; place-items: center; align-content: center; gap: 4px;
   background: radial-gradient(120% 90% at 30% 20%, #3a7a5e 0%, var(--em) 55%, #12301f 100%); color: #fff; }
