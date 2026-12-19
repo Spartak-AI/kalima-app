@@ -189,8 +189,8 @@
 
   // ---------- Что бесплатно ----------
   // Бесплатно весь алфавит (первый блок) и его большой тест; остальное открывает подписка.
-  // Бесплатно весь алфавит: оба его блока с большими тестами.
-  const FREE = new Set(BLOCKS.slice(0, 2).flatMap((b) => [...b.lessons, `test-${b.id}`]));
+  // Бесплатно весь алфавит (оба блока с большими тестами) и урок-знакомство «Огласовки».
+  const FREE = new Set([...BLOCKS.slice(0, 2).flatMap((b) => [...b.lessons, `test-${b.id}`]), 'harakat']);
   const isFree = (key) => FREE.has(key);
   // until: до какого времени (мс) открыт доступ, или null.
   const isOpen = (key, until, now = Date.now()) => isFree(key) || (!!until && until > now);

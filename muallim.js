@@ -296,8 +296,13 @@
     return {
       key: `test-${b.id}`, lessonId: null, intro: `15 вопросов вперемешку по всем урокам блока. Около пяти минут.`,
       make: () => K.makeBlockQuiz(b, lessons, openReview()),
-      next: nb ? { label: 'Следующий урок ›', hash: nb.lessons[0] } : null,
+      next: nb ? { label: 'Следующий урок ›', hash: afterBlock(b) } : null,
     };
+  }
+  // Урок сразу после блока по порядку книги (между блоками бывают уроки вне блоков, например «Огласовки»).
+  function afterBlock(b) {
+    const i = lessons.findIndex((l) => l.id === b.lessons[b.lessons.length - 1]);
+    return lessons[i + 1] ? lessons[i + 1].id : '';
   }
   function renderQuizIntro(tg) {
     const box = $('quizBox'), d = done[tg.key];
@@ -392,13 +397,14 @@
     $('ltitle').textContent = `Проверка: ${b.title}`;
     const names = b.lessons.map((id) => lessons.find((l) => l.id === id)).filter(Boolean).map((l) => l.title.replace(/^Букв[аы] /, ''));
     $('lnote').textContent = `Повторяем уроки: ${names.map((n) => `\u2068${n}\u2069`).join(', ')}.`;
+    $('quizBox').hidden = false; document.querySelector('.steps [data-go="quizBox"]').hidden = false;
     renderQuizIntro(blockTarget(b));
     const last = b.lessons[b.lessons.length - 1];
     const nb = K.BLOCKS[bi + 1];
     $('prev').disabled = false;
     $('prev').onclick = () => { location.hash = last; };
     $('next').textContent = nb ? 'Дальше ›' : 'К урокам';
-    $('next').onclick = () => { location.hash = nb ? nb.lessons[0] : ''; };
+    $('next').onclick = () => { location.hash = nb ? afterBlock(b) : ''; };
   }
 
   // ---------- Список уроков ----------
@@ -503,7 +509,12 @@
     document.body.classList.remove('blockMode');
     setLocked(lockMode(l.id, [l]));
     renderVideo(l);
-    renderQuizIntro(lessonTarget(i));
+    // Урок-знакомство без теста: прячем тест, а сам урок считаем пройденным, как только его открыли.
+    $('quizBox').hidden = !!l.noTest;
+    document.querySelector('.steps [data-go="quizBox"]').hidden = !!l.noTest;
+    if (l.noTest) {
+      if (isOpen(l.id) && !done[l.id]) { done[l.id] = { score: 0, total: 0, at: Date.now() }; LS.set('muallimDone', done); }
+    } else renderQuizIntro(lessonTarget(i));
     $('lbody').replaceChildren(...l.blocks.map((blk) => {
       if (blk.type === 'note') { const p = document.createElement('p'); p.className = 'mnote'; p.textContent = blk.text; return p; }
       const div = document.createElement('div');
@@ -525,9 +536,9 @@
     layoutRows();
     // Заранее подгружаем звуки урока, чтобы нажатие звучало сразу (и они легли в кэш для офлайна).
     if (isOpen(l.id)) for (const blk of l.blocks) for (const it of blk.items || []) load(it.a);
-    const ab = K.blockAfter(l.id), bb = K.BLOCKS.find((b) => b.lessons[0] === l.id && K.BLOCKS.indexOf(b) > 0);
+    const ab = K.blockAfter(l.id), bb = i > 0 ? K.BLOCKS.find((b) => b.lessons[b.lessons.length - 1] === lessons[i - 1].id) : null;
     const nextHash = ab ? `test-${ab.id}` : i === lessons.length - 1 ? '' : lessons[i + 1].id;
-    const prevHash = bb ? `test-${K.BLOCKS[K.BLOCKS.indexOf(bb) - 1].id}` : i > 0 ? lessons[i - 1].id : '';
+    const prevHash = bb ? `test-${bb.id}` : i > 0 ? lessons[i - 1].id : '';
     $('next').textContent = nextHash ? 'Дальше ›' : 'К урокам';
     $('prev').disabled = i === 0;
     $('prev').onclick = () => { location.hash = prevHash; };
