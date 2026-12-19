@@ -253,7 +253,7 @@
     if (v && v.src) {
       if (/\.(mp4|webm|m3u8)(\?|$)/i.test(v.src)) {
         const el = document.createElement('video');
-        el.src = v.src; el.controls = true; el.playsInline = true; el.preload = 'metadata';
+        el.src = v.src; if (v.poster) el.poster = v.poster; el.controls = true; el.playsInline = true; el.preload = 'metadata';
         box.replaceChildren(el);
       } else {
         const f = document.createElement('iframe');

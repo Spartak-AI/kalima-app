@@ -1,4 +1,25 @@
 {
   "_": "Видео к урокам Муаллима: id урока -> { src: ссылка на видео (YouTube, Kinescope, Bunny или mp4), min: минут }",
-  "videos": {}
+  "videos": {
+    "alpha01": {
+      "src": "muallim/video/alpha01.mp4",
+      "poster": "muallim/video/alpha01.jpg",
+      "min": 3
+    },
+    "alpha02": {
+      "src": "muallim/video/alpha02.mp4",
+      "poster": "muallim/video/alpha02.jpg",
+      "min": 2
+    },
+    "alpha03": {
+      "src": "muallim/video/alpha03.mp4",
+      "poster": "muallim/video/alpha03.jpg",
+      "min": 2
+    },
+    "alpha04": {
+      "src": "muallim/video/alpha04.mp4",
+      "poster": "muallim/video/alpha04.jpg",
+      "min": 2
+    }
+  }
 }
