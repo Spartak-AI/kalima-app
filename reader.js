@@ -173,13 +173,12 @@ async function pageImage(doc, pageNumber) {
 
 async function recognize(doc, pageNumber, fresh = false) {
   const key = ocrKey(doc, pageNumber);
-  if (fresh) await T.store.remove(`ocr:${key}`);
-  else {
+  if (!fresh) {
     const hit = await T.store.get(`ocr:${key}`);
     if (hit) return hit;
   }
   const image = await pageImage(doc, pageNumber);
-  const r = await T.send({ type: 'ocrPage', key, image });
+  const r = await T.send({ type: 'ocrPage', key, image, fresh });
   if (!r?.ok) throw new Error(r?.error || 'Не получилось распознать страницу.');
   return r.data;
 }

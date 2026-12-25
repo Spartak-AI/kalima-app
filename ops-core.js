@@ -57,13 +57,14 @@
 
     // Распознавание: одна и та же страница, запрошенная дважды подряд, уходит на сервер один раз.
     const ocrInFlight = new Map();
-    async function ocrPage({ key, image }) {
+    // fresh — кнопка ↻: мимо сохранённого и здесь, и на сервере.
+    async function ocrPage({ key, image, fresh }) {
       const k = `ocr:${key}`;
-      const hit = await store.get(k);
+      const hit = !fresh && await store.get(k);
       if (hit) return hit;
       if (ocrInFlight.has(k)) return ocrInFlight.get(k);
       const job = (async () => {
-        const value = await api({ type: 'ocrPage', key, image });
+        const value = await api({ type: 'ocrPage', key, image, ...(fresh && { fresh: true }) });
         await store.set({ [k]: value });
         return value;
       })();
