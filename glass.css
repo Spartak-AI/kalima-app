@@ -152,3 +152,21 @@ body.glass #pages { padding-bottom: calc(104px + env(safe-area-inset-bottom)); }
 @media (prefers-reduced-motion: reduce) {
   .glass a, .glass button { transition: none; }
 }
+
+/* Внутри урока нижнего меню нет, чтобы не закрывало буквы и тест: выйти можно по «‹ Уроки» вверху */
+body.inLesson .tabbar.pill { display: none; }
+@media (max-width: 999px) {
+  body.glass.inLesson .ms { padding-bottom: calc(104px + env(safe-area-inset-bottom)); }
+  body.glass.inLesson .now { bottom: calc(18px + env(safe-area-inset-bottom)); }
+  .glass.inLesson .lhead .back { min-height: 44px; padding: 0 16px 0 0; font-size: 17px; font-weight: 600; }
+}
+/* Урок из 2-3 букв: крупные плитки, без кнопок-шагов и лишней линии */
+.glass.short:not(.blockMode) .steps { display: none; }
+.glass.short .line.row { margin: 0; padding: 0; border: 0; }
+.glass.short .line.row .playrow { top: -62px; box-shadow: none; }
+.glass.short #practice, .glass.short #practice + .secS { padding-right: 56px; }
+.glass.short .ln, .glass.short .tiles { gap: 14px; }
+.glass.short .abc .tile { width: 96px; padding: 8px 0 14px; border-radius: 22px; font-size: 54px; }
+.glass.short .quiz { margin-top: 20px; }
+/* Плашка «ещё раз / ошибка» в таком уроке закрывала бы «Начать тест»: букву можно просто нажать ещё раз */
+.glass.short:not(.blockMode) .now { display: none; }

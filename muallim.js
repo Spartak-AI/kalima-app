@@ -286,7 +286,7 @@
     const l = lessons[i];
     const b = K.blockAfter(l.id);
     return {
-      key: l.id, lessonId: l.id, intro: 'Послушайте слог и выберите, как он пишется. Около двух минут.',
+      key: l.id, lessonId: l.id, intro: /^alpha/.test(l.id) ? 'Послушайте и выберите нужную букву. Около двух минут.' : 'Послушайте слог и выберите, как он пишется. Около двух минут.',
       make: () => K.makeQuiz(l, lessons, openReview()),
       next: b ? { label: 'Большой тест блока ›', hash: `test-${b.id}` }
         : i < lessons.length - 1 ? { label: 'Следующий урок ›', hash: lessons[i + 1].id } : null,
@@ -527,6 +527,10 @@
     $('ltitle').textContent = l.title;
     $('lnote').textContent = l.note;
     document.body.classList.remove('blockMode');
+    // Короткий урок (2-3 буквы): крупные плитки и без кнопок-шагов, всё видно на одном экране.
+    const abc = /^alpha/.test(l.id);
+    document.body.classList.toggle('short', l.blocks.reduce((n, b) => n + (b.items || []).length, 0) <= 4);
+    $('practice').nextElementSibling.textContent = `Нажмите на ${abc ? 'букву' : 'слог'}, послушайте и повторите вслух.`;
     setLocked(lockMode(l.id, [l]));
     renderVideo(l);
     // Урок-знакомство без теста: прячем тест, а сам урок считаем пройденным, как только его открыли.
