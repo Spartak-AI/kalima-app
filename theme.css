@@ -6,7 +6,7 @@
   color-scheme: light;
   --ui: Manrope, system-ui, -apple-system, "Segoe UI", sans-serif;
   --bg0: #f4efec; --bodyBg: #f4efec; --surface: #faf6f4; --raised: #fff; --sheet: #faf6f4; --cardBg: #faf6f4;
-  --ink: #1e1f1f; --muted: #474647; --icon: #2d5a59; --brandInk: #143733;
+  --ink: #1e1f1f; --muted: #3d3c3d; --icon: #2d5a59; --brandInk: #143733;
   --em: #325859; --em-2: #2d5a59; --pressed: #24474b; --onAccent: #fff; --tint: #e6e8e5; --mark: #cfdcda;
   --sel: #325859; --onSel: #fff; --nav: linear-gradient(135deg, #3b6365 0%, #284d50 100%); --navText: #fff; --navIcon: #fff;
   --divider: #ddd8d4; --track: #e1dad6; --progress: #29595a; --disabled: #e2dedb; --disabledInk: #77736e;
@@ -24,7 +24,7 @@
   color-scheme: dark;
   --bg0: #0f1922; --bodyBg: radial-gradient(130% 46% at 52% 8%, #2a425e 0%, #15202b 58%, #0f1922 100%);
   --surface: #1c252f; --raised: #28323d; --sheet: #1c252f; --cardBg: linear-gradient(160deg, #24303b 0%, #1c252f 48%, #161f27 100%);
-  --ink: #e8ded3; --muted: #b7b0aa; --icon: #e3d8cd; --brandInk: #e8ded3;
+  --ink: #e8ded3; --muted: #d2cac2; --icon: #e3d8cd; --brandInk: #e8ded3;
   --em: #c4a77e; --em-2: #c4a77e; --pressed: #ae916e; --onAccent: #0f1922; --tint: #2a343e; --mark: #4d4a42;
   --sel: #2e2f32; --onSel: #dcc096; --nav: #2e2f32; --navText: #e8ded3; --navIcon: #c4a77e;
   --divider: #39424a; --track: #39424a; --progress: #b1a9a3; --disabled: #29323b; --disabledInk: #8c9298;
@@ -160,3 +160,19 @@ body.has-tabbar #qbar { padding-left: 10px; }
 .lvl:disabled { opacity: .4; }
 .words .card .meta .pill { display: inline-block; margin-left: 8px; vertical-align: 1px; }
 .wHead .wPlay { flex: none; white-space: nowrap; }
+
+/* Обычный текст чуть плотнее: тонкий Manrope на тёмном фоне плохо читался */
+html body { font-weight: 500; }
+
+/* Окно «почему закрыто» (tabbar.js) */
+.whyBox { width: 100%; max-width: 100%; margin: auto 0 0; box-sizing: border-box; padding: 24px 20px calc(20px + env(safe-area-inset-bottom)); border: 1px solid var(--edge); border-radius: 24px 24px 0 0; background: var(--sheet); color: var(--ink); font: 500 16px/24px var(--ui); text-align: center; }
+.whyBox::backdrop { background: rgba(15, 25, 34, .5); }
+.whyI { display: grid; place-items: center; width: 56px; height: 56px; margin: 0 auto 14px; border-radius: 50%; background: var(--tint); color: var(--em); }
+.whyI svg { width: 26px; height: 26px; }
+.whyBox h2 { margin: 0 0 10px; font-size: 21px; line-height: 28px; font-weight: 700; }
+.whyBox p { margin: 0 0 10px; }
+.whyBox .go, .whyBox button { display: grid; place-items: center; width: 100%; min-height: 50px; box-sizing: border-box; border: 0; border-radius: 14px; font: 600 16px var(--ui); text-decoration: none; cursor: pointer; }
+.whyBox .go { margin-top: 16px; background: var(--em); color: var(--onAccent); }
+.whyBox button { margin-top: 6px; background: none; color: var(--em); }
+.whyBox small { display: block; margin-top: 8px; font-size: 14px; line-height: 20px; color: var(--muted); }
+@media (min-width: 640px) { .whyBox { width: 420px; margin: auto; border-radius: 24px; } }

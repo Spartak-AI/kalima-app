@@ -99,11 +99,9 @@ body.glass.signin .bar { display: none; }
 
 /* ---------- Муаллим сани ---------- */
 .glass .lessons button { border-radius: 20px; min-height: 60px; }
-.glass .lessons .n { background: var(--tint); color: var(--em); }
+.glass .lessons .n { background: var(--tint); color: var(--ink); }
 .glass .lessons .n .ki { width: 17px; height: 17px; stroke-width: 2.4; }
-.glass .lessons .seen .n { background: transparent; box-shadow: inset 0 0 0 1.5px var(--em); }
 .glass .lessons .done .n, .glass .lessons .blk.done .n { background: var(--em); color: var(--onAccent); }
-.glass .lessons .locked .n { background: transparent; color: var(--muted); }
 .glass .lessons .cur { border-color: var(--em); box-shadow: inset 0 0 0 1px var(--em); }
 .glass .lessons .blk { background: var(--warnBg); }
 .glass .flags { border-radius: 20px; background: var(--warnBg); }

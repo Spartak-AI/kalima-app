@@ -67,7 +67,7 @@
     let refreshing = null;
     async function accessToken() {
       const s = readSession();
-      if (!s) throw new UserError('Войдите в Kalima по почте.', 'signed_out');
+      if (!s) throw new UserError('Чтобы сохранять слова и книги, войдите по почте. Пришлём код, пароль не нужен.', 'signed_out');
       if (s.expires_at - now() > 60_000) return s.access_token;
       refreshing ??= (async () => {
         const r = await authFetch('token?grant_type=refresh_token', { refresh_token: s.refresh_token });

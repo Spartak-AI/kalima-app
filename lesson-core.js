@@ -131,11 +131,11 @@
   const BLOCKS = [
     { id: 'b1', title: 'Алфавит: часть 1', lessons: ['alpha01', 'alpha02', 'alpha03', 'alpha04', 'alpha05', 'alpha06', 'alpha07'] },
     { id: 'b1b', title: 'Алфавит: часть 2', lessons: ['alpha08', 'alpha09', 'alpha10', 'alpha11', 'alpha12', 'alpha13', 'alpha14'] },
-    { id: 'b1r', title: 'Хамза и первые буквы', lessons: ['hamza', 'ra', 'za', 'mim', 'ta'] },
-    { id: 'b2', title: 'Буквы ن ي ب ك ل و', lessons: ['nun', 'ya', 'ba', 'kaf', 'lam', 'waw'] },
-    { id: 'b3', title: 'Буквы ه ف ق ش س ث', lessons: ['ha', 'fa', 'qaf', 'shin', 'sin', 'tha'] },
-    { id: 'b4', title: 'Буквы ص ط ج خ ح غ', lessons: ['sad', 'tta', 'jim', 'kha', 'hha', 'ghayn'] },
-    { id: 'b5', title: 'Буквы ع د ض ذ ظ', lessons: ['ayn', 'dal', 'dad', 'dhal', 'zha'] },
+    { id: 'b1r', title: 'Буквы: часть 1', lessons: ['hamza', 'ra', 'za', 'mim', 'ta'] },
+    { id: 'b2', title: 'Буквы: часть 2', lessons: ['nun', 'ya', 'ba', 'kaf', 'lam', 'waw'] },
+    { id: 'b3', title: 'Буквы: часть 3', lessons: ['ha', 'fa', 'qaf', 'shin', 'sin', 'tha'] },
+    { id: 'b4', title: 'Буквы: часть 4', lessons: ['sad', 'tta', 'jim', 'kha', 'hha', 'ghayn'] },
+    { id: 'b5', title: 'Буквы: часть 5', lessons: ['ayn', 'dal', 'dad', 'dhal', 'zha'] },
     { id: 'b6', title: 'Мадд: долгие гласные', lessons: ['madd', 'ex1'] },
     { id: 'b7', title: 'Ташдид и танвин', lessons: ['shadda', 'tanwin', 'shadda-tanwin'] },
   ];

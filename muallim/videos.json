@@ -2,8 +2,8 @@
   "_": "Видео к урокам Муаллима: id урока -> { src: ссылка на видео (YouTube, Kinescope, Bunny или mp4), min: минут }",
   "videos": {
     "alpha01": {
-      "src": "muallim/video/alpha01.mp4",
-      "poster": "muallim/video/alpha01.jpg",
+      "src": "muallim/video/alpha01.mp4?v=2",
+      "poster": "muallim/video/alpha01.jpg?v=2",
       "min": 3
     },
     "alpha02": {

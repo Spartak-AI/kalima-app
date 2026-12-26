@@ -60,15 +60,15 @@
     const box = $('tiles'); box.innerHTML = '';
     const list = [
       ['quran', 'Коран', 'quran.html', false],
-      ['muallim', 'Муаллим', 'muallim.html', true],
+      ['muallim', 'Муаллим', 'muallim.html', false], // алфавит бесплатный и без входа, платные уроки закрыты внутри
       ['words', 'Слова', 'index.html#words', true],
       ['read', 'Читать', 'read.html', true],
     ];
-    for (const [id, label, href, paid] of list) {
-      const locked = paid && !signedIn;
+    for (const [id, label, href, needsLogin] of list) {
+      const locked = needsLogin && !signedIn;
       const a = el('a', 'tile' + (locked ? ' locked' : ''), icon(id), el('span', 'lbl', label));
       a.href = locked ? 'index.html#words' : href;
-      if (locked) { const l = icon('lock'); l.className = 'lock'; a.append(l); a.title = 'По подписке'; }
+      if (locked) { const l = icon('lock'); l.className = 'lock'; a.append(l); a.title = 'Нужен вход'; a.onclick = (e) => { e.preventDefault(); KalimaWhy(id); }; }
       box.append(a);
     }
   }
