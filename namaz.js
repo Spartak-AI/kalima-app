@@ -91,9 +91,8 @@
         el('span', 'n', P.NAMES[k]), el('span', 't', P.hhmm(times[k])));
       if (k !== 'sunrise') {
         const on = S.notify[k] !== false;
-        const bell = el('button', 'bell' + (on ? ' on' : ''), on ? '🔔' : '🔕');
-        // В стеклянном стиле - иконка вместо эмодзи (icons.js).
-        if (window.KalimaIcons) bell.innerHTML = KalimaIcons.svg(on ? 'bell' : 'bell-slash', on);
+        const bell = el('button', 'bell' + (on ? ' on' : ''));
+        bell.innerHTML = KalimaIcons.svg(on ? 'bell' : 'bell-off');
         bell.title = on ? 'Уведомление включено' : 'Уведомление выключено';
         bell.onclick = () => { S.notify[k] = !on; save(); render(); };
         row.append(bell);
@@ -186,7 +185,7 @@
     try {
       const reg = await navigator.serviceWorker.ready;
       const sub = await reg.pushManager.getSubscription();
-      if (sub) { await post({ op: 'delete', endpoint: sub.endpoint }).catch(() => {}); await sub.unsubscribe(); }
+      if (sub) { await post({ op: 'delete', endpoint: sub.endpoint }).catch(() => {}); if (!localStorage.getItem('kalimaPush')) await sub.unsubscribe(); } // адрес общий с уведомлениями об уроках
     } catch (e) { console.warn(e); }
     S.pushOn = false; localStorage.setItem(KEY, JSON.stringify(S)); render(); toast('Уведомления выключены');
   }

@@ -1,57 +1,57 @@
 /* Калима на сайте: «Читать» — поверх reader.css, в первую очередь для телефона. */
 :root { --bar: 48px; }
-html, body { background: #f7f3ea; overscroll-behavior: none; }
+html, body { background: var(--bg0); overscroll-behavior: none; }
 body { -webkit-tap-highlight-color: transparent; }
 
 #bar { gap: 6px; padding: 0 8px; padding-top: env(safe-area-inset-top); height: calc(var(--bar) + env(safe-area-inset-top)); }
 .pdfonly { display: contents; }
 body.text-mode .pdfonly { display: none; }
-#toLib { font-weight: 600; color: #8a5a00; }
+#toLib { font-weight: 600; color: var(--em); }
 .btn { padding: 6px 10px; min-height: 34px; }
 .pages input { width: 44px; }
 #native { display: none !important; }
 
 /* Библиотека */
 body:not(.reading) #bar { display: none; }
-#empty { inset: 0; display: block; overflow: auto; background: #f7f3ea; z-index: 5; }
-.lib { max-width: 640px; margin: 0 auto; padding: calc(14px + env(safe-area-inset-top)) 16px 40px; color: #1f2328; }
-.tabs { display: flex; gap: 6px; background: #ece4d3; border-radius: 12px; padding: 4px; margin-bottom: 18px; }
-.tabs a, .tabs b { flex: 1; text-align: center; padding: 9px; border-radius: 9px; font-size: 15px; text-decoration: none; color: #6b5a3a; }
-.tabs b { background: #fff; color: #1f2328; box-shadow: 0 1px 3px rgba(0,0,0,.1); }
+#empty { inset: 0; display: block; overflow: auto; background: transparent; z-index: 5; }
+.lib { max-width: 640px; margin: 0 auto; padding: calc(14px + env(safe-area-inset-top)) 16px 40px; color: var(--ink); }
+.tabs { display: flex; gap: 6px; background: var(--tint); border-radius: 12px; padding: 4px; margin-bottom: 18px; }
+.tabs a, .tabs b { flex: 1; text-align: center; padding: 9px; border-radius: 9px; font-size: 15px; text-decoration: none; color: var(--muted); }
+.tabs b { background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }
 .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .big-btn {
   display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 52px; padding: 10px 12px;
-  border: 0; border-radius: 12px; background: #8a5a00; color: #fff; font: 600 15px system-ui, sans-serif; cursor: pointer; text-align: center;
+  border: 0; border-radius: 12px; background: var(--em); color: var(--onAccent); font: 600 15px var(--ui); cursor: pointer; text-align: center;
 }
-.big-btn.light { background: #fff; color: #8a5a00; border: 1px solid #d9c9a6; }
+.big-btn.light { background: var(--surface); color: var(--em); border: 1px solid var(--divider); }
 #pasteForm { margin-top: 12px; }
 #pasteForm textarea {
-  width: 100%; box-sizing: border-box; border: 1px solid #d9c9a6; border-radius: 12px; padding: 10px 12px; background: #fff;
+  width: 100%; box-sizing: border-box; border: 1px solid var(--divider); border-radius: 12px; padding: 10px 12px; background: var(--raised);
   font: 22px/1.8 "Traditional Arabic", "Amiri", "Scheherazade New", serif; resize: vertical;
 }
 #pasteForm .row { display: flex; align-items: center; gap: 14px; margin-top: 8px; }
 #pasteForm .row .big-btn { flex: 1; }
-.link { background: none; border: 0; color: #8a5a00; font: inherit; cursor: pointer; padding: 8px; }
+.link { background: none; border: 0; color: var(--em); font: inherit; cursor: pointer; padding: 8px; }
 .lib h3 { margin: 24px 0 8px; font-size: 16px; }
 #books { list-style: none; margin: 0; padding: 0; }
 #books li { display: flex; align-items: stretch; gap: 6px; margin-bottom: 8px; }
-#books li.none { color: #6b5a3a; font-size: 14px; display: block; padding: 14px; background: #fff; border-radius: 12px; }
+#books li.none { color: var(--muted); font-size: 14px; display: block; padding: 14px; background: var(--surface); border-radius: 12px; }
 .book {
   flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; text-align: left; padding: 12px;
-  background: #fff; border: 1px solid #eadfc6; border-radius: 12px; font: inherit; color: inherit; cursor: pointer;
+  background: var(--surface); border: 1px solid var(--divider); border-radius: 12px; font: inherit; color: inherit; cursor: pointer;
 }
 .book .ic { font-size: 22px; }
 .book .t { min-width: 0; display: flex; flex-direction: column; }
 .book b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; unicode-bidi: plaintext; }
-.book small { color: #6b5a3a; }
-.del { width: 44px; border: 1px solid #eadfc6; background: #fff; border-radius: 12px; color: #9a6b6b; font-size: 15px; cursor: pointer; }
-.lib .hint { margin-top: 20px; font-size: 13px; color: #6b5a3a; line-height: 1.5; }
+.book small { color: var(--muted); }
+.del { width: 44px; border: 1px solid var(--divider); background: var(--surface); border-radius: 12px; color: var(--muted); font-size: 15px; cursor: pointer; }
+.lib .hint { margin-top: 20px; font-size: 13px; color: var(--muted); line-height: 1.5; }
 
 /* Вставленный текст */
 #textView {
-  position: absolute; inset: calc(var(--bar) + env(safe-area-inset-top)) 0 0 0; overflow: auto; background: #fffdf8;
+  position: absolute; inset: calc(var(--bar) + env(safe-area-inset-top)) 0 0 0; overflow: auto; background: var(--surface);
   padding: 18px 18px 80px; box-sizing: border-box; text-align: right;
-  font: 26px/2.1 "Traditional Arabic", "Amiri", "Scheherazade New", "Segoe UI", serif; color: #1f2328;
+  font: 26px/2.1 "Traditional Arabic", "Amiri", "Scheherazade New", "Segoe UI", serif; color: var(--ink);
 }
 #textView[hidden] { display: none; }
 #textView p { margin: 0 auto 16px; max-width: 760px; }
@@ -66,7 +66,7 @@ body.text-mode #viewerContainer, body.text-mode #ocrPanel { display: none; }
   .name {
     position: fixed; left: 0; right: 0; top: calc(var(--bar) + env(safe-area-inset-top)); height: var(--title); z-index: 9;
     display: block; padding: 0 12px; line-height: var(--title); box-sizing: border-box; text-align: center;
-    background: #fff; border-bottom: 1px solid #d0d7de; font-size: 13px; color: #57606a; unicode-bidi: plaintext;
+    background: var(--surface); border-bottom: 1px solid var(--divider); font-size: 13px; color: var(--muted); unicode-bidi: plaintext;
   }
   #viewerContainer, #ocrPanel, #textView { top: calc(var(--bar) + var(--title) + env(safe-area-inset-top)); }
   #zoomFit { display: none; }
@@ -77,5 +77,5 @@ body.text-mode #viewerContainer, body.text-mode #ocrPanel { display: none; }
 }
 .ocr-nav { padding-bottom: calc(8px + env(safe-area-inset-bottom)); }
 .ocr-nav .btn { min-width: 112px; min-height: 44px; font-size: 15px; }
-#ocrNext { background: #8a5a00; border-color: #8a5a00; color: #fff; }
+#ocrNext { background: var(--em); border-color: var(--em); color: var(--onAccent); }
 .ocr-nav span { font-size: 14px; }

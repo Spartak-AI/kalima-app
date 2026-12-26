@@ -66,7 +66,11 @@ function speak(text) {
   speechSynthesis.cancel();
   speechSynthesis.speak(u);
 }
-const sayBtn = (text) => h('button', { class: 'say', title: 'Озвучить', onclick: (e) => { e.stopPropagation(); speak(text); } }, '🔊');
+const sayBtn = (text) => {
+  const b = h('button', { class: 'say', title: 'Озвучить', onclick: (e) => { e.stopPropagation(); speak(text); } });
+  if (self.KalimaIcons) b.innerHTML = KalimaIcons.svg('sound'); else b.textContent = '🔊';
+  return b;
+};
 
 const translationOf = (c) => C.cardText(c, 'ar').answer || '';
 const isDue = (c, now) => Date.parse(c.due_ar) <= now || Date.parse(c.due_ru) <= now;

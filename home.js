@@ -10,14 +10,7 @@
     for (const k of kids) if (k != null) e.append(k);
     return e;
   }
-  // Стеклянный вариант (home-glass.html) рисует иконки из набора Phosphor (icons.js), обычный - свои.
-  const GLASS = document.body.classList.contains('glass') && window.KalimaIcons;
-  const PH = { quran: 'moon-stars', muallim: 'chalkboard-teacher', words: 'cards', read: 'book-open-text', lock: 'lock-simple' };
-  const svg = (paths, id, fill) => {
-    const s = document.createElement('span'); s.className = 'ico';
-    s.innerHTML = GLASS && id ? KalimaIcons.svg(PH[id] || id, fill) : `<svg viewBox="0 0 24 24" aria-hidden="true">${paths}</svg>`;
-    return s;
-  };
+  const icon = (id) => { const s = document.createElement('span'); s.className = 'ico'; s.innerHTML = KalimaIcons.svg(id); return s; };
   const plural = (n, a, b, c) => { const m10 = n % 10, m100 = n % 100; return m10 === 1 && m100 !== 11 ? a : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? b : c; };
 
   // ---------- Дата ----------
@@ -33,36 +26,19 @@
     $('date').textContent = hijri ? `${hijri} · ${greg}` : greg;
   }
 
-  // ---------- Иконки ----------
-  const ICON = {
-    quran: '<path d="M14.5 4.5a7.5 7.5 0 1 0 5 13 6 6 0 1 1-5-13z"/><path d="m17 7 .6 1.4 1.4.6-1.4.6L17 11l-.6-1.4L15 9l1.4-.6z"/>',
-    muallim: '<path d="M4 5.5h6a2 2 0 0 1 2 2V19a1.6 1.6 0 0 0-1.6-1.6H4z"/><path d="M20 5.5h-6a2 2 0 0 0-2 2V19a1.6 1.6 0 0 1 1.6-1.6H20z"/>',
-    words: '<rect x="3.5" y="6" width="13" height="13" rx="2.5"/><path d="M8 3.5h10a2.5 2.5 0 0 1 2.5 2.5v10"/><path d="M7.5 11h5M7.5 14.5h3"/>',
-    read: '<path d="M4 6.5C6.5 5 9.5 5 12 6.5 14.5 5 17.5 5 20 6.5V19c-2.5-1.5-5.5-1.5-8 0-2.5-1.5-5.5-1.5-8 0z"/><path d="M12 6.5V19"/>',
-    lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
-  };
-
   // ---------- Намаз ----------
-  // Цвет карточки по времени суток: ночь, рассвет, день, после асра, после магриба.
-  function phase(t, now) {
-    if (now < t.fajr || now >= t.isha) return 'night';
-    if (now < t.sunrise + 40) return 'dawn';
-    if (now >= t.maghrib) return 'dusk';
-    if (now >= t.asr) return 'eve';
-    return 'day';
-  }
   // Полумесяц в углу карточки намаза.
   function scene() {
     const s = document.createElement('span'); s.className = 'scene'; s.setAttribute('aria-hidden', 'true');
-    s.innerHTML = '<svg viewBox="0 0 24 24"><path class="moon" d="M14.5 3.5a8.5 8.5 0 1 0 6 14.5 7 7 0 1 1-6-14.5z"/></svg>';
+    s.innerHTML = '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M14.5 3.5a8.5 8.5 0 1 0 6 14.5 7 7 0 1 1-6-14.5z"/></svg>';
     return s;
   }
   function prayer() {
     const box = $('pray'); box.innerHTML = '';
     const s = LS('kalima-prayer', null);
     if (!s || !s.tz) {
-      box.className = 'pray day empty';
-      box.append(scene(), el('div', 'cap', 'Время намаза'), el('div', 'row', el('div', 'name', 'Выберите город')),
+      box.className = 'pray empty';
+      box.append(el('span', 'photo'), scene(), el('div', 'cap', 'Время намаза'), el('div', 'name', 'Выберите город'),
         el('div', 'left', 'Покажем время всех намазов и напомним о каждом'));
       return;
     }
@@ -71,13 +47,12 @@
     let next = order.find((k) => times[k] > now), at;
     if (next) at = times[next]; else { next = 'fajr'; at = P.forDay(s, new Date(), 1).times.fajr + 1440; }
     const m = at - now, left = m >= 60 ? `через ${Math.floor(m / 60)} ч ${m % 60} мин` : `через ${m} ${plural(m, 'минуту', 'минуты', 'минут')}`;
-    box.className = `pray ${phase(times, now)}`;
+    box.className = 'pray';
     const strip = el('div', 'strip');
     for (const k of order) strip.append(el('div', 'chip' + (k === next ? ' on' : ''), el('span', 'n', P.NAMES[k]), el('span', 't', P.hhmm(times[k]))));
-    box.append(scene(),
+    box.append(el('span', 'photo'), scene(),
       el('div', 'cap', `Следующий намаз · ${s.city}`),
-      el('div', 'row', el('div', 'name', P.NAMES[next]), el('div', 'time', P.hhmm(at))),
-      el('div', 'left', left), strip);
+      el('div', 'name', P.NAMES[next]), el('div', 'left', left), el('div', 'time', P.hhmm(at)), strip);
   }
 
   // ---------- Плитки ----------
@@ -91,9 +66,9 @@
     ];
     for (const [id, label, href, paid] of list) {
       const locked = paid && !signedIn;
-      const a = el('a', 'tile' + (locked ? ' locked' : ''), svg(ICON[id], id, !locked), el('span', 'lbl', label));
+      const a = el('a', 'tile' + (locked ? ' locked' : ''), icon(id), el('span', 'lbl', label));
       a.href = locked ? 'index.html#words' : href;
-      if (locked) { const l = svg(ICON.lock, 'lock', true); l.className = 'lock'; a.append(l); a.title = 'По подписке'; }
+      if (locked) { const l = icon('lock'); l.className = 'lock'; a.append(l); a.title = 'По подписке'; }
       box.append(a);
     }
   }
@@ -102,16 +77,18 @@
   function cont() {
     const box = $('continue'); box.innerHTML = '';
     const rows = [];
-    const seen = LS('muallimSeen', []).length, last = LS('muallimLast', '');
-    if (signedIn && (seen || last)) {
-      const pct = Math.min(100, Math.round((seen / 34) * 100));
+    const LESSONS = 48; // сколько уроков в muallim/book.json (сверяет тест)
+    const count = Object.keys(LS('muallimDone', {})).filter((k) => !k.startsWith('test-')).length;
+    const last = LS('muallimLast', '');
+    if (signedIn && (count || last)) {
+      const pct = Math.min(100, Math.round((count / LESSONS) * 100));
       const bar = el('div', 'prog', el('i')); bar.firstChild.style.width = `${pct}%`;
-      const r = el('a', 'cRow', svg(ICON.muallim, 'muallim', true), el('div', 'txt', el('b', '', 'Муаллим сани'), el('span', '', `Пройдено уроков: ${seen} из 34`), bar), el('span', 'pct', `${pct}%`));
+      const r = el('a', 'cRow', icon('muallim'), el('div', 'txt', el('b', '', 'Муаллим сани'), el('span', '', count >= LESSONS ? 'Курс завершён' : `Пройдено уроков: ${count} из ${LESSONS}`), bar), el('span', 'pct', `${pct}%`));
       r.href = 'muallim.html'; rows.push(r);
     }
     const page = LS('quran:page', 0);
     if (page > 1) {
-      const r = el('a', 'cRow', svg(ICON.quran, 'quran', true), el('div', 'txt', el('b', '', 'Коран'), el('span', '', `Страница ${page} из 604`)), GLASS ? svg('', 'caret-right') : el('span', 'go', '›'));
+      const r = el('a', 'cRow', icon('quran'), el('div', 'txt', el('b', '', 'Коран'), el('span', '', `Страница ${page} из 604`)), icon('chevron-right'));
       r.href = 'quran.html'; rows.push(r);
     }
     if (!rows.length) return;
@@ -131,10 +108,10 @@
     const bar = el('div', 'prog', el('i')); bar.firstChild.style.width = `${pct}%`;
     const name = p.t === 'm' ? 'Утренние азкары' : 'Вечерние азкары';
     const sub = done === list.length ? 'Прочитаны. Да примет Аллах!' : done ? `Прочитано ${done} из ${list.length}` : `${list.length} ${plural(list.length, 'зикр', 'зикра', 'зикров')} · арабский, перевод и звук`;
-    const r = el('a', 'cRow', svg(ICON.quran, p.t === 'm' ? 'sun-horizon' : 'moon-stars', true),
-      el('div', 'txt', el('b', '', name), el('span', '', sub), done ? bar : null), GLASS ? svg('', 'caret-right') : el('span', 'go', '›'));
+    const r = el('a', 'cRow', icon(p.t === 'm' ? 'azkar' : 'moon'),
+      el('div', 'txt', el('b', '', name), el('span', '', sub), done ? bar : null), icon('chevron-right'));
     r.href = `azkar.html?t=${p.t}`;
-    const sr = el('a', 'cRow', svg('', 'salat', true), el('div', 'txt', el('b', '', 'Как совершать намаз'), el('span', '', 'По шагам: омовение, намаз, кибла')), GLASS ? svg('', 'caret-right') : el('span', 'go', '›'));
+    const sr = el('a', 'cRow', icon('prayer'), el('div', 'txt', el('b', '', 'Как совершать намаз'), el('span', '', 'По шагам: омовение, намаз, кибла')), icon('chevron-right'));
     sr.href = 'salat.html';
     box.innerHTML = ''; box.append(el('div', 'card list', r, sr));
   }
@@ -162,31 +139,80 @@
       const day = Math.floor((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - Date.UTC(now.getFullYear(), 0, 0)) / 86400000);
       const x = list[day % list.length];
       const ar = el('p', 'ar', x.t); ar.dir = 'rtl'; ar.lang = 'ar';
-      const a = el('a', 'ayah', GLASS ? svg('', 'quotes', true) : el('span', 'q', '❝'), el('div', 'cap', 'Аят дня'), ar, el('div', 'ref', `${x.name}, ${x.a}`));
+      const a = el('a', 'ayah', icon('quotes'), el('div', 'cap', 'Аят дня'), ar, el('div', 'ref', `${x.name}, ${x.a}`));
       a.href = 'quran.html';
       a.onclick = () => { try { localStorage.setItem('quran:page', JSON.stringify(x.page)); } catch { /* приватный режим */ } };
       box.innerHTML = ''; box.append(a);
     } catch { box.innerHTML = ''; }
   }
 
-  // ---------- Низ ----------
-  function foot() {
-    const box = $('foot'); box.innerHTML = '';
+  // ---------- Настройки: кнопка с человечком вверху ----------
+  function account() {
+    const box = $('acc');
     if (signedIn) {
-      const b = el('button', 'link', 'Выйти из аккаунта');
-      b.onclick = async () => { try { await T.signOut(); } catch { /* всё равно выходим */ } location.reload(); };
-      box.append(b);
+      const mail = T.session?.()?.email;
+      const b = el('button', 'pill light', 'Выйти из аккаунта');
+      b.onclick = async () => { const ask = T.signOutAsk?.(); if (ask && !confirm(ask)) return; try { await T.signOut(); } catch { /* всё равно выходим */ } location.reload(); };
+      box.replaceChildren(el('p', '', mail ? `Аккаунт: ${mail}` : 'Аккаунт'), b);
     } else {
-      const a = el('a', 'link', 'Войти по почте'); a.href = 'index.html#words'; box.append(a);
+      const a = el('a', 'pill', 'Войти по почте'); a.href = 'index.html#words';
+      box.replaceChildren(el('p', '', 'Аккаунт'), a);
     }
   }
 
-  // Иконки в разметке стеклянной страницы: <span data-ic="bell">.
-  if (GLASS) for (const e of document.querySelectorAll('[data-ic]')) e.innerHTML = KalimaIcons.svg(e.dataset.ic, e.hasAttribute('data-fill'));
-  if (GLASS && $('me')) { $('me').title = signedIn ? 'Аккаунт' : 'Войти по почте'; $('me').firstElementChild.innerHTML = KalimaIcons.svg(signedIn ? 'user-circle' : 'sign-in'); }
+  const settings = $('settings');
+  $('me').onclick = () => settings.showModal();
+  $('setX').onclick = () => settings.close();
+  settings.onclick = (e) => { if (e.target === settings) settings.close(); }; // нажали мимо окна
 
-  function render() { dateLine(); prayer(); azkar(); tiles(); cont(); words(); foot(); }
-  render(); ayah();
+  // Тема: светлая, тёмная или как в телефоне.
+  function theme() {
+    const seg = el('div', 'themeSeg'); seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', 'Тема');
+    for (const [v, label, ic] of [['light', 'Светлая', 'sun'], ['dark', 'Тёмная', 'moon'], ['auto', 'Авто', 'settings']]) {
+      const b = el('button', '', label); b.insertAdjacentHTML('afterbegin', KalimaIcons.svg(ic));
+      b.setAttribute('aria-pressed', KalimaTheme.get() === v);
+      b.onclick = () => { KalimaTheme.set(v); theme(); };
+      seg.append(b);
+    }
+    $('theme').replaceChildren(el('p', '', 'Оформление'), seg);
+  }
+
+  // ---------- Новое: ответы и сообщения учителя, у учителя - работы, у руководителя - CRM ----------
+  const N = window.KalimaNotify;
+  let titles = null, newsSeq = 0;
+  const link = (ic, title, text, href) => {
+    const r = el('a', 'cRow', icon(ic), el('div', 'txt', el('b', '', title), text ? el('span', '', text) : null), icon('chevron-right'));
+    r.href = href; return r;
+  };
+  async function drawNews(me) {
+    const my = ++newsSeq, rows = [], n = me?.news || {};
+    if (N.isStaff(me)) {
+      const text = [n.waiting && `Ждут проверки: ${n.waiting}`, n.asks && `написали: ${n.asks}`].filter(Boolean).join(' · ') || 'Всё проверено';
+      rows.push(link('muallim', 'Уроки учеников', text, !n.waiting && n.asks ? 'teacher.html#people' : 'teacher.html'));
+      if (me.role === 'owner') rows.push(link('people', 'CRM', 'Клиенты, ученики, цифры', 'crm.html'));
+    } else if (me) {
+      if (n.messages) rows.push(link('bell', 'Сообщение от учителя', `Новых: ${n.messages}. Нажмите, чтобы прочитать`, 'muallim.html#teacher'));
+      if (n.replies?.length && !titles) {
+        try { titles = Object.fromEntries((await (await fetch('muallim/book.json')).json()).lessons.map((l) => [l.id, l.title])); } catch { titles = null; }
+        if (my !== newsSeq) return;
+      }
+      for (const r of (n.replies || []).slice(0, 4)) {
+        rows.push(link('muallim', r.status === 'ok' ? 'Учитель принял урок' : 'Учитель просит исправить', `\u2068${titles?.[r.lesson] || r.lesson}\u2069`, `${r.course}.html#${encodeURIComponent(r.lesson)}`));
+      }
+    }
+    const offer = N.offer(me), box = $('news');
+    box.replaceChildren(...(rows.length ? [el('div', 'card list', ...rows)] : []), ...(offer ? [offer] : []));
+  }
+  function news() {
+    if (!signedIn || !N || !$('news')) return;
+    if (!$('news').children.length) drawNews(N.cached());
+    N.check().then(drawNews);
+  }
+
+  function render() { news(); dateLine(); prayer(); azkar(); tiles(); cont(); words(); account(); }
+  render(); theme(); ayah();
   setInterval(prayer, 30000);
+  setInterval(() => { if (!document.hidden) news(); }, 120000);
+  addEventListener('kalima-push', news);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) render(); });
 })();

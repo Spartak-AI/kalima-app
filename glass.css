@@ -1,145 +1,156 @@
-/* Калима: стеклянный стиль (в духе Apple Liquid Glass) для всех страниц сайта.
-   Подключается последним; действует только при <body class="glass">. Цвета - из theme.css. */
-body.glass {
-  --ink: #17261f; --muted: #4f6158;
-  --glass: rgba(255, 255, 255, .42); --glass-strong: rgba(255, 255, 255, .72);
-  --edge: rgba(255, 255, 255, .65);
-  --lift: inset 0 1px 0 rgba(255, 255, 255, .75), 0 12px 32px -14px rgba(18, 44, 33, .38);
-  --blur: blur(22px) saturate(170%);
-  --paper: rgba(255, 255, 255, .5); --line: rgba(255, 255, 255, .6);
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", sans-serif;
-  color: var(--ink); min-height: 100vh;
-  /* Сверху ровный цвет, как у строки состояния телефона (theme-color #e4ebe6), без перехода слева направо */
-  background: linear-gradient(180deg, #e4ebe6 0%, #e4ebe6 140px, #c9d7cf 55%, #a7bbb0 100%) fixed;
-}
-html:has(body.glass) { background: #e4ebe6; }
+/* Калима: общие компоненты дизайн-системы (карточки, кнопки, поля, меню) для всех страниц.
+   Подключается после стилей страницы. Цвета и шрифт - только из theme.css. */
+body.glass { min-height: 100vh; }
 
-/* Стекло: общий рецепт для карточек и кнопок всех страниц */
-.glass .panel, .glass .side, .glass .flash, .glass .hColl, .glass .hPray,
-.glass .nzList, .glass .nzBox, .glass .nzHead .city, .glass .lessons button, .glass .now,
-.glass .book, .glass .del, .glass #books li.none, .glass .big-btn.light, .glass .tabs,
-.glass .qbtn:not(.tog.on):not(.back), .glass .cities button, .glass .tabbar.pill {
-  background: var(--glass); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur);
-  border: 1px solid var(--edge); box-shadow: var(--lift);
+/* Карточки: матовая поверхность, мягкая тень */
+.glass .panel, .glass .side, .glass .flash, .glass .hColl, .glass .hPray, .glass .nzList, .glass .nzBox, .glass .lessons button,
+.glass .book, .glass .del, .glass #books li.none, .glass .allWords, .glass .quiz, .glass .hand, .glass .teacher, .glass .lockBox, .glass .hcard, .glass .nzLearn {
+  background: var(--cardBg); border: 1px solid var(--edge); box-shadow: var(--shadow); border-radius: 20px;
 }
-.glass input[type=text], .glass input[type=search], .glass input[type=email], .glass input:not([type]), .glass select, .glass textarea, .glass #cityFind {
-  background: var(--glass-strong); border: 1px solid var(--edge); border-radius: 14px;
-}
-/* Нажатие: лёгкое сжатие с пружиной */
-.glass a, .glass button { transition: transform .35s cubic-bezier(.34, 1.56, .64, 1), background-color .2s; }
-.glass a:active, .glass button:active { transform: scale(.97); transition-duration: .12s; }
-/* Заголовки страниц - крупно, шрифтом iPhone */
-.glass .hHead h1, .glass .wHead h1, .glass .nzHead h1, .glass .ms h1, .glass .ms h2 { font-family: inherit; font-weight: 800; letter-spacing: -.025em; color: var(--ink); }
-.glass .hSec { color: var(--ink); letter-spacing: -.02em; }
-/* Тёмные акцентные кнопки - капсулы */
-.glass button.primary, .glass .wPlay, .glass .nzBox .go:not(.ghost), .glass .geo, .glass .pill:not(.light), .glass .big-btn:not(.light), .glass .go { border-radius: 999px; }
+.glass .now, .glass .nzHead .city, .glass .round { background: var(--raised); border: 1px solid var(--divider); box-shadow: var(--shadow); color: var(--ink); }
 
-/* Плавающая нижняя панель-капсула */
+/* Поля */
+.glass input[type=text], .glass input[type=search], .glass input[type=email], .glass input[type=number], .glass input:not([type]), .glass select, .glass textarea, .glass #cityFind {
+  background: var(--surface); border: 1px solid var(--divider); border-radius: 14px; color: var(--ink);
+}
+.glass input::placeholder, .glass textarea::placeholder { color: var(--muted); opacity: 1; }
+.glass input:focus, .glass select:focus, .glass textarea:focus { outline: 2px solid var(--em); outline-offset: 1px; border-color: var(--em); }
+
+/* Кнопки */
+.glass button, .glass a { transition: transform .15s ease, background-color .15s ease; }
+.glass a:active, .glass button:active { transform: scale(.98); }
+.glass a:focus-visible, .glass button:focus-visible { outline: 2px solid var(--em); outline-offset: 3px; }
+.glass button.primary, .glass .wPlay, .glass .nzBox .go, .glass .geo, .glass .big-btn, .glass .pform .go, .glass button.go, .glass button.ghost, .glass .qPlay,
+.glass .pill:not(.new):not(.learning):not(.known):not(.tabbar) { border-radius: 14px; min-height: 48px; font-family: var(--ui); font-weight: 600; font-size: 16px; }
+.glass .words .card .meta .pill { min-height: 0; border-radius: 10px; font-size: 11px; }
+.glass button.primary:active, .glass .pill:not(.light):active, .glass .qPlay:active, .glass button.go:active { background: var(--pressed); }
+.glass .pill.light, .glass .big-btn.light, .glass .nzBox .go.ghost, .glass button.ghost { background: transparent; border: 1px solid var(--em); color: var(--em); }
+.glass .pill:disabled, .glass button.primary:disabled, .glass button.ghost:disabled { background: var(--disabled); color: var(--disabledInk); border-color: transparent; opacity: 1; }
+.glass .big-btn.light { color: var(--em); }
+.glass .pill .ki, .glass .big-btn .ki { width: 22px; height: 22px; }
+.glass .geo { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.glass .book .ic, .glass .say { color: var(--em); }
+.glass .pill:has(.ki) { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+
+.glass .stepNav button.ghost { background: var(--raised); }
+.glass .stepNav button.ghost:disabled { background: var(--disabled); }
+
+.glass .choices button:disabled { opacity: 1; }
+
+/* Заголовки */
+.glass h1 { font-weight: 700; letter-spacing: -.02em; }
+.glass .hHead h1, .glass .wHead h1, .glass .nzHead h1, .glass .ms h1, .glass .sHead h1, .glass .zkHead h1 { font-size: 28px; line-height: 36px; font-weight: 700; color: var(--ink); }
+.glass .ms h2 { font-weight: 700; letter-spacing: -.01em; }
+.glass .hSec, .glass .secT { font-weight: 600; font-size: 20px; line-height: 28px; color: var(--ink); }
+
+/* Плавающее меню */
 .tabbar.pill {
-  left: 50%; right: auto; bottom: calc(10px + env(safe-area-inset-bottom)); transform: translateX(-50%);
-  width: auto; height: auto; padding: 6px; gap: 6px; border-radius: 999px; border-top: 1px solid var(--edge);
-  background: rgba(255, 255, 255, .55);
+  left: 50%; right: auto; bottom: calc(12px + env(safe-area-inset-bottom)); transform: translateX(-50%);
+  width: auto; height: auto; min-height: 64px; box-sizing: border-box; padding: 7px; gap: 6px; align-items: center; border-radius: 32px;
+  background: var(--raised); border: 1px solid var(--edge); box-shadow: 0 8px 28px rgba(25, 35, 38, .14); backdrop-filter: none; -webkit-backdrop-filter: none;
 }
-.tabbar.pill a { flex: none; width: 52px; height: 52px; border-radius: 999px; flex-direction: row; justify-content: center; gap: 8px; color: var(--em); background: rgba(255, 255, 255, .55); }
-.tabbar.pill a svg { width: 22px; height: 22px; stroke: none; fill: currentColor; }
+[data-theme=dark] .tabbar.pill { background: #1c252f; border-color: var(--divider); box-shadow: 0 8px 28px rgba(0, 0, 0, .35); }
+.tabbar.pill a { flex: none; min-width: 56px; height: 50px; padding: 0 12px; box-sizing: border-box; border-radius: 25px; flex-direction: row; justify-content: center; gap: 9px; color: var(--icon); }
 .tabbar.pill a span { display: none; }
-.tabbar.pill a.on { width: auto; padding: 0 20px 0 16px; background: var(--em); color: #fff; box-shadow: 0 8px 18px -8px rgba(31, 74, 56, .8); }
-.tabbar.pill a.on span { display: inline; font-size: 15px; font-weight: 600; }
-/* Место под капсулу внизу каждой страницы */
-body.glass.has-tabbar #app { padding-bottom: calc(100px + env(safe-area-inset-bottom)); }
-body.glass .nz { padding-bottom: calc(100px + env(safe-area-inset-bottom)); }
-body.glass .ms { padding-bottom: calc(170px + env(safe-area-inset-bottom)); }
-body.glass .now { bottom: calc(84px + env(safe-area-inset-bottom)); }
+.tabbar.pill a.on { padding: 0 20px 0 16px; background: var(--nav); color: var(--navText); }
+.tabbar.pill a.on .ki { color: var(--navIcon); stroke-width: 1.8; }
+.tabbar.pill a.on span { display: inline; font: 600 15px/20px var(--ui); }
+.tabbar a { position: relative; }
+.tabbar .dot { position: absolute; top: 2px; right: 2px; min-width: 20px; height: 20px; padding: 0 5px; box-sizing: border-box; border-radius: 999px; background: var(--error); color: var(--badBg); font: 700 12px/20px var(--ui); text-align: center; }
 
-/* ---------- Слова (карточки) и вход ---------- */
-body.glass { --bg: transparent; }
-.glass .hColl .ico { border-radius: 50%; border-color: rgba(31, 74, 56, .35); background: rgba(255, 255, 255, .7); }
-.glass .hToday, .glass .today .inner { border-radius: 26px; border: 1px solid rgba(255, 255, 255, .22); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25), 0 18px 40px -16px rgba(14, 40, 30, .6); }
-.glass .hToday .go { border-radius: 999px; background: #fff; color: var(--em); }
-.glass .hToday .go.ghost { background: transparent; color: #fff; border-color: rgba(255, 255, 255, .5); }
-.glass .panel, .glass .flash { border-radius: 24px; }
-.glass .card:hover, .glass .card.opened { background: rgba(255, 255, 255, .45); }
-.glass .selbar { background: var(--glass-strong); }
-.glass #login .panel { border-radius: 26px; padding: 24px; }
-/* Вход: без пустой шапки, с дорогой назад на Главную (из замка на плитке сюда попадают без входа) */
+/* Предложение включить уведомления */
+.nOffer { display: grid; gap: 10px; margin: 0 0 14px; padding: 14px 16px; border-radius: 20px; background: var(--tint); color: var(--ink); }
+.nOffer p { margin: 0; font-size: 15px; }
+.nOffer .vRow { align-items: center; }
+.nOffer .pill { border: 0; padding: 0 18px; background: var(--em); color: var(--onAccent); cursor: pointer; }
+.nOffer .link { border: 0; min-height: 44px; background: none; color: var(--em); font: 600 15px var(--ui); cursor: pointer; }
+#news { display: grid; gap: 12px; margin-bottom: 16px; }
+#news .nOffer { margin: 0; }
+#news:empty { display: none; }
+
+/* Место под меню внизу каждой страницы */
+body.glass.has-tabbar #app { padding-bottom: calc(104px + env(safe-area-inset-bottom)); }
+body.glass .nz { padding-bottom: calc(104px + env(safe-area-inset-bottom)); }
+body.glass .ms { padding-bottom: calc(174px + env(safe-area-inset-bottom)); }
+body.glass .now { bottom: calc(88px + env(safe-area-inset-bottom)); }
+
+/* ---------- Слова и вход ---------- */
+.glass .hColl .ico { border-radius: 50%; border-color: var(--em); background: var(--raised); }
+.glass .hToday, .glass .today .inner, .glass .cont, .glass .msBook, .glass .nzNext { border-radius: 24px; border: 1px solid var(--edge); box-shadow: var(--shadow); }
+.glass .selbar { background: var(--tint); }
+.glass #login .panel { border-radius: 24px; padding: 24px; }
 body.glass.signin .bar { display: none; }
 .glass #login { margin-top: 0; padding-top: calc(28px + env(safe-area-inset-top)); }
 .glass .toHome { display: inline-block; margin: 0 0 14px 4px; color: var(--em); font-weight: 600; font-size: 16px; text-decoration: none; }
-.glass .example { background: var(--glass-strong); }
+.slogan { margin: -4px 0 12px; font-size: 16px; color: var(--muted); }
+.glass .lvl { min-height: 40px; font-weight: 600; }
 
 /* ---------- Время намаза ---------- */
-.glass .nzNext { border-radius: 30px; background: linear-gradient(150deg, #2b6a50 0%, #1f4a38 55%, #173a2c 100%); border: 1px solid rgba(255, 255, 255, .22); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25), 0 18px 40px -16px rgba(14, 40, 30, .6); }
-.glass .nzNext .name { font-size: 32px; letter-spacing: -.02em; }
-.glass .nzList, .glass .nzBox { border-radius: 24px; }
-.glass .pr { border-top-color: rgba(255, 255, 255, .5); }
-.glass .pr.cur { background: rgba(255, 255, 255, .55); }
-.glass .pr .bell { opacity: 1; color: #9aa79f; display: grid; place-items: center; }
+.glass .nzNext .name { font-size: 30px; font-weight: 700; letter-spacing: -.02em; }
+.glass .nzNext .time { font-weight: 600; color: var(--heroTime); }
+.glass .pr .bell { width: 44px; height: 40px; opacity: 1; color: var(--muted); display: grid; place-items: center; }
 .glass .pr .bell.on { color: var(--em); }
-.glass .pr .bell svg { width: 21px; height: 21px; }
-.glass .pr.nxt .n::after { background: rgba(255, 255, 255, .8); }
-.glass .row + .row { border-top-color: rgba(255, 255, 255, .5); }
-.glass .seg button { background: var(--glass-strong); border-color: var(--edge); border-radius: 14px; }
-.glass .seg button.on { background: var(--em); border-color: var(--em); color: #fff; }
-.glass .nzHead .city { border-radius: 999px; }
-.glass #cityPick .sheet { background: rgba(240, 245, 241, .82); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); border-radius: 28px 28px 0 0; }
+.glass .pr.cur .n, .glass .pr.cur .t { color: var(--em); }
+.glass .seg button.on { border-color: var(--em); }
+.glass .nzHead .city { border-radius: 999px; min-height: 44px; }
+.glass #cityPick .sheet, .glass #picker .sheet, .glass #rule, .glass .sheetWrap .sheet { background: var(--sheet); border: 1px solid var(--edge); border-radius: 24px 24px 0 0; }
 .glass .cities button { border-radius: 14px; }
-.glass .cities button.on { background: var(--em); color: #fff; border-color: var(--em); }
+.glass .cities button.on { background: var(--sel); color: var(--onSel); border-color: var(--em); }
 
 /* ---------- Муаллим сани ---------- */
-.glass .cont { border-radius: 26px; border: 1px solid rgba(255, 255, 255, .22); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25), 0 18px 40px -16px rgba(14, 40, 30, .6); }
-.glass .lessons button { border-radius: 20px; }
-.glass .lessons .n { background: rgba(255, 255, 255, .75); }
-.glass .lessons .seen .n, .glass .lessons .done .n, .glass .lessons .blk.done .n { background: var(--em); color: #fff; }
-.glass .flags { border-radius: 22px; background: rgba(255, 244, 229, .75); }
-.glass .ms .tile { background: var(--glass-strong); border-color: var(--edge); border-radius: 16px; box-shadow: var(--lift); }
-.glass .ms .head .tile { background: rgba(255, 255, 255, .85); }
-.glass .ms .tile.on { background: #fff; border-color: var(--em); }
-.glass .line.row { border-top-color: rgba(255, 255, 255, .6); }
-.glass .line.row .playrow { box-shadow: 0 0 0 5px rgba(255, 255, 255, .5); }
-.glass .playrow, .glass .nbtn { background: rgba(255, 255, 255, .75); }
+.glass .lessons button { border-radius: 20px; min-height: 60px; }
+.glass .lessons .n { background: var(--tint); color: var(--em); }
+.glass .lessons .n .ki { width: 17px; height: 17px; stroke-width: 2.4; }
+.glass .lessons .seen .n { background: transparent; box-shadow: inset 0 0 0 1.5px var(--em); }
+.glass .lessons .done .n, .glass .lessons .blk.done .n { background: var(--em); color: var(--onAccent); }
+.glass .lessons .locked .n { background: transparent; color: var(--muted); }
+.glass .lessons .cur { border-color: var(--em); box-shadow: inset 0 0 0 1px var(--em); }
+.glass .lessons .blk { background: var(--warnBg); }
+.glass .flags { border-radius: 20px; background: var(--warnBg); }
+.glass .ms .tile { background: var(--raised); border: 1px solid var(--divider); border-radius: 16px; color: var(--ink); box-shadow: var(--shadow); }
+.glass .ms .head .tile { color: var(--em); }
+.glass .ms .tile.on { background: var(--tint); border-color: var(--em); box-shadow: inset 0 0 0 1px var(--em); }
+.glass .playrow { width: 44px; height: 44px; display: grid; place-items: center; background: var(--raised); border: 1px solid var(--divider); color: var(--em); }
+.glass .playrow .ki, .glass .nbtn .ki, .glass .qPlay .ki { width: 22px; height: 22px; }
+.glass .line.row { padding-top: 32px; margin-top: 32px; }
+.glass .line.row .playrow { top: -22px; box-shadow: 0 0 0 5px var(--bg0); }
+[data-theme=dark].glass .line.row .playrow, [data-theme=dark] .glass .line.row .playrow { box-shadow: none; }
+.glass .nbtn { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
+.glass .steps button { min-height: 44px; border-radius: 14px; padding: 0 16px; background: var(--cardBg); border: 1px solid var(--divider); color: var(--em); font-size: 15px; }
+.glass .video { border-radius: 20px; }
+.glass .video .big { color: var(--heroTime); text-shadow: none; }
+.glass .qOpt { border-radius: 16px; color: var(--ink); }
+.glass .lockI { display: grid; place-items: center; color: var(--em); }
+.glass .lockI .ki { width: 36px; height: 36px; }
 
-/* ---------- Читать: библиотека ---------- */
+/* ---------- Читать ---------- */
 body.glass #empty { background: transparent; bottom: 0; }
-body.glass .lib { padding-bottom: calc(110px + env(safe-area-inset-bottom)); }
-.glass .lib::before { font-family: inherit !important; letter-spacing: -.025em; color: var(--ink) !important; }
-.glass .book, .glass .del, .glass .big-btn { border-radius: 18px; }
-.glass .msBook { border-radius: 26px; border: 1px solid rgba(255, 255, 255, .22); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25), 0 18px 40px -16px rgba(14, 40, 30, .6); }
-.glass .big-btn.light { color: var(--em); }
+body.glass .lib { padding-bottom: calc(112px + env(safe-area-inset-bottom)); color: var(--ink); }
+.glass .lib::before { font: 700 28px/36px var(--ui) !important; letter-spacing: -.02em; }
+.glass .msBook .msG { color: var(--heroTime); }
 .glass .lib .hint, .glass .book small { color: var(--muted); }
 
-/* ---------- Коран: страницы остаются бумажными, чтобы текст хорошо читался ---------- */
-body.glass:has(#qbar) { background: #e4ebe6; }
-body.glass #qbar { background: rgba(228, 235, 230, .92); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); border-bottom: 1px solid var(--edge); }
-.glass .qbtn { border-radius: 999px; color: var(--ink); }
-.glass .qbtn.tog.on { background: var(--em); border-color: var(--em); color: #fff; }
+/* ---------- Коран: текст и его шрифт не меняются, только поверхность страницы ---------- */
+body.glass:has(#qbar) { background: transparent; }
+body.glass #qbar { background: var(--bg0); border-bottom: 1px solid var(--divider); }
+[data-theme=dark] body.glass #qbar { background: #1a2735; }
+.glass .qbtn { border-radius: 14px; color: var(--ink); border-color: var(--divider); min-height: 40px; }
+.glass .qbtn.tog.on { background: var(--sel); border-color: var(--em); color: var(--onSel); }
 body.glass #scroller { bottom: 0; }
-body.glass #pages { padding-bottom: calc(100px + env(safe-area-inset-bottom)); }
-.glass .pg { background: #fbfaf6; border-radius: 22px; margin: 0 10px; box-shadow: 0 1px 0 rgba(255, 255, 255, .8) inset, 0 14px 34px -18px rgba(18, 44, 33, .45); }
-.glass #picker .sheet, .glass #rule { background: rgba(250, 252, 250, .88); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); border-radius: 28px 28px 0 0; }
-.glass .ptabs { background: rgba(31, 74, 56, .08); border-radius: 999px; }
-.glass .ptabs button { border-radius: 999px; }
+body.glass #pages { padding-bottom: calc(104px + env(safe-area-inset-bottom)); }
+.glass .pg { background: var(--surface); border-radius: 20px; margin: 0 10px; box-shadow: var(--shadow); }
+.glass .ptabs, .glass .ptabs button { border-radius: 14px; }
 
-/* Где нет размытия (старые браузеры) или включено «Уменьшить прозрачность» - плотные светлые подложки */
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  body.glass { --glass: rgba(255, 255, 255, .85); }
-  .tabbar.pill { background: rgba(255, 255, 255, .92); }
-}
-@media (prefers-reduced-transparency: reduce) {
-  body.glass { --glass: rgba(255, 255, 255, .9); --glass-strong: #fff; }
-}
+/* «Слова»: полка книг */
+.glass .lvl:not(.on) { background: var(--raised); border: 1px solid var(--divider); }
+.glass .allWords { box-shadow: none; }
+
+/* Выбор темы */
+.themeSeg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; border-radius: 18px; background: var(--cardBg); border: 1px solid var(--edge); box-shadow: var(--shadow); }
+.themeSeg button { display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; padding: 0 6px; border: 0; border-radius: 14px; background: none; color: var(--ink); font: 600 14px/20px var(--ui); cursor: pointer; }
+.themeSeg button[aria-pressed=true] { background: var(--sel); color: var(--onSel); }
+.themeSeg .ki { width: 20px; height: 20px; }
+
 @media (prefers-reduced-motion: reduce) {
   .glass a, .glass button { transition: none; }
 }
-
-/* «Слова»: полка книг в стекле */
-.glass .book, .glass .allWords, .glass .lvl:not(.on) {
-  background: var(--glass); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur);
-  border: 1px solid var(--edge); box-shadow: var(--lift);
-}
-.glass .book { border-radius: 24px; transition: transform .25s cubic-bezier(.3, 1.4, .5, 1); }
-.glass .book:active, .glass .allWords:active, .glass .lvl:active { transform: scale(.97); }
-.glass .allWords { box-shadow: none; }
-
-/* Слоган Kalima на экране входа. */
-@font-face { font-family: "Kalima Playfair"; src: url(fonts/playfair-display.ttf) format("truetype"); font-display: swap; }
-.slogan { margin: -4px 0 12px; font-family: "Kalima Playfair", Georgia, serif; font-style: italic; font-size: 17px; color: var(--gold-ink, #7a6330); }

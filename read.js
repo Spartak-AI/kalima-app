@@ -33,7 +33,7 @@
       open.className = 'book';
       const page = b.kind === 'pdf' ? await T.store.get(`book:${b.id}`) : null;
       open.innerHTML = '<span class="ic"></span><span class="t"><b></b><small></small></span>';
-      open.querySelector('.ic').textContent = b.kind === 'pdf' ? '📕' : '📝';
+      open.querySelector('.ic').innerHTML = KalimaIcons.svg(b.kind === 'pdf' ? 'read' : 'paste');
       open.querySelector('b').textContent = b.name;
       open.querySelector('small').textContent = [sizeText(b), page ? `стр. ${page}` : ''].filter(Boolean).join(' · ');
       open.onclick = () => go(b.id);

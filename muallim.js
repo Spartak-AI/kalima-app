@@ -24,7 +24,7 @@
   // Замок на платном уроке: без цены и без ссылки на оплату, только вход для участников.
   function renderLock() {
     const box = $('lockBox');
-    box.innerHTML = '<div class="lockI">🔒</div><b>Урок для участников Kalima</b><p></p><div class="qRow"></div>';
+    box.innerHTML = `<div class="lockI">${KalimaIcons.svg('lock')}</div><b>Урок для участников Kalima</b><p></p><div class="qRow"></div>`;
     box.querySelector('p').textContent = signedIn()
       ? 'Для вашей почты этот урок пока не открыт. Весь алфавит доступен бесплатно.'
       : 'Весь алфавит доступен бесплатно. Уже участник? Войдите по почте, и уроки откроются.';
@@ -35,7 +35,7 @@
   }
   // Урок открыт подпиской, но ещё не скачан на устройство (первый раз без интернета).
   function renderWait() {
-    $('lockBox').innerHTML = '<div class="lockI">⏳</div><b>Урок ещё не загружен</b><p>Подключитесь к интернету один раз: уроки сохранятся на устройстве и дальше будут работать без сети.</p>';
+    $('lockBox').innerHTML = `<div class="lockI">${KalimaIcons.svg('wait')}</div><b>Урок ещё не загружен</b><p>Подключитесь к интернету один раз: уроки сохранятся на устройстве и дальше будут работать без сети.</p>`;
   }
   // mode: false — урок открыт, 'paid' — нужна подписка, 'wait' — открыт, но ещё не скачан.
   function setLocked(mode) {
@@ -328,7 +328,7 @@
     const q = st.qs[st.n], box = $('quizBox');
     box.innerHTML = `<div class="qTop"><b>Вопрос ${st.n + 1} из ${st.qs.length}</b><span class="qTag"></span></div>
       <div class="bar"><i style="width:${Math.round((st.n / st.qs.length) * 100)}%"></i></div>
-      <button class="qPlay" title="Послушать ещё раз"><span>▶</span> Послушать</button>
+      <button class="qPlay" title="Послушать ещё раз">${KalimaIcons.svg('solid')} Послушать</button>
       <p class="secS">Какой слог прозвучал?</p><div class="qOpts"></div>`;
     if (q.review) box.querySelector('.qTag').textContent = 'повторение';
     const dotsQ = q.kind === 'dots';
@@ -408,45 +408,71 @@
   }
 
   // ---------- Список уроков ----------
+  // Разделы сложены, открыт только нужный. Что ученик открыл или закрыл сам, помним до ухода со страницы.
+  const openSec = new Set();
+  let openedFor = null;
+  function row(cls, num, title, extra, go) {
+    const li = document.createElement('li'), b = document.createElement('button');
+    b.className = cls;
+    b.innerHTML = '<span class="n"></span><span class="t"></span>';
+    b.querySelector('.n').innerHTML = num;
+    b.querySelector('.t').textContent = title;
+    if (extra) b.append(extra);
+    b.onclick = go;
+    li.append(b);
+    return li;
+  }
+  const span = (cls, text) => { const e = document.createElement('span'); e.className = cls; e.textContent = text; return e; };
+  function lessonRow(id) {
+    const i = lessons.findIndex((l) => l.id === id), l = lessons[i], open = isOpen(id);
+    const head = l.blocks.find((x) => x.type === 'head') || l.blocks.find((x) => x.items);
+    const g = span('g ar', head && !/[\u0600-\u06FF]/.test(l.title) ? head.items[0].t : ''); // буквы уже в названии - не повторяем g.dir = 'rtl'; g.lang = 'ar';
+    const cls = [done[id] ? 'done' : seen.has(id) ? 'seen' : '', i === curIdx ? 'cur' : '', open ? '' : 'locked'].filter(Boolean).join(' ');
+    return row(cls, done[id] ? KalimaIcons.svg('check') : open ? i + 1 : KalimaIcons.svg('lock'), l.title, g, () => { location.hash = id; });
+  }
+  function testRow(blk) {
+    const key = `test-${blk.id}`, bd = done[key], open = isOpen(key);
+    return row(`blk${bd ? ' done' : ''}${curBlock === blk.id ? ' cur' : ''}${open ? '' : ' locked'}`, KalimaIcons.svg(bd ? 'check' : open ? 'star' : 'lock'),
+      'Большой тест раздела', span('sc', bd ? `${bd.score}/${bd.total}` : ''), () => { location.hash = key; });
+  }
+  function sectionRow(s) {
+    if (!s.block) return lessonRow(s.lessons[0]);
+    const n = s.lessons.filter((id) => done[id]).length, read = n === s.lessons.length, all = read && !!done[`test-${s.id}`], open = openSec.has(s.id);
+    const li = document.createElement('li'); li.className = 'sect';
+    const h = document.createElement('button');
+    h.className = 'sectH'; h.setAttribute('aria-expanded', open);
+    h.append(span('t', s.title), span('c', all ? '' : read ? 'остался тест' : isOpen(s.lessons[0]) ? `${n} из ${s.lessons.length}` : ''), span('chev', ''));
+    if (all) h.querySelector('.c').innerHTML = KalimaIcons.svg('check');
+    else if (!isOpen(s.lessons[0])) h.querySelector('.c').innerHTML = KalimaIcons.svg('lock');
+    h.querySelector('.chev').innerHTML = KalimaIcons.svg('chevron-right');
+    const ol = document.createElement('ol'); ol.hidden = !open;
+    ol.append(...s.lessons.map(lessonRow), testRow(s.block));
+    h.onclick = () => {
+      ol.hidden = !ol.hidden;
+      openSec[ol.hidden ? 'delete' : 'add'](s.id);
+      h.setAttribute('aria-expanded', !ol.hidden);
+    };
+    li.append(h, ol);
+    return li;
+  }
   function renderList() {
-    const ol = $('lessons');
-    ol.replaceChildren(...lessons.map((l, i) => {
-      const li = document.createElement('li');
-      const b = document.createElement('button');
-      if (done[l.id]) b.className = 'done';
-      else if (seen.has(l.id)) b.className = 'seen';
-      if (i === curIdx) b.classList.add('cur');
-      const head = l.blocks.find((x) => x.type === 'head') || l.blocks.find((x) => x.items);
-      b.innerHTML = '<span class="n"></span><span class="t"></span><span class="g ar" dir="rtl" lang="ar"></span>';
-      b.querySelector('.n').textContent = done[l.id] ? '✓' : isOpen(l.id) ? i + 1 : '🔒';
-      if (!isOpen(l.id)) b.classList.add('locked');
-      b.querySelector('.t').textContent = l.title;
-      b.querySelector('.g').textContent = head ? head.items[0].t : '';
-      b.onclick = () => { location.hash = l.id; };
-      li.append(b);
-      const blk = K.blockAfter(l.id);
-      if (!blk) return [li];
-      const bl = document.createElement('li');
-      const bb = document.createElement('button');
-      const bd = done[`test-${blk.id}`];
-      bb.className = 'blk' + (bd ? ' done' : '') + (curBlock === blk.id ? ' cur' : '');
-      bb.innerHTML = '<span class="n"></span><span class="t"></span><span class="sc"></span>';
-      bb.querySelector('.n').textContent = bd ? '✓' : isOpen(`test-${blk.id}`) ? '★' : '🔒';
-      if (!isOpen(`test-${blk.id}`)) bb.classList.add('locked');
-      bb.querySelector('.t').textContent = 'Большой тест блока';
-      bb.querySelector('.sc').textContent = bd ? `${bd.score}/${bd.total}` : '';
-      bb.onclick = () => { location.hash = `test-${blk.id}`; };
-      bl.append(bb);
-      return [li, bl];
-    }).flat());
-    const last = lessons.findIndex((l) => l.id === LS.get('muallimLast', ''));
+    const secs = K.sections(lessons), last = LS.get('muallimLast', '');
+    const next = K.nextStep(done, lessons, last);
+    // Открываем раздел текущего урока, а на странице курса - раздел следующего шага.
+    const here = curBlock ? `test-${curBlock}` : curIdx >= 0 ? lessons[curIdx].id : next;
+    const mine = secs.find((s) => s.lessons.includes(here) || (s.block && `test-${s.id}` === here));
+    if (mine && openedFor !== here) { openedFor = here; openSec.clear(); openSec.add(mine.id); }
+    $('lessons').replaceChildren(...secs.map(sectionRow));
     const c = $('continue');
-    if (last >= 0) {
-      c.hidden = false;
-      c.innerHTML = '<span>Продолжить<small></small></span><span>›</span>';
-      c.querySelector('small').textContent = `Урок ${last + 1}: ${lessons[last].title}`;
-      c.onclick = () => { location.hash = lessons[last].id; };
-    } else c.hidden = true;
+    c.hidden = !next;
+    if (next) {
+      const i = lessons.findIndex((l) => l.id === next);
+      c.innerHTML = `<span><small></small><b></b></span>${KalimaIcons.svg('chevron-right')}`;
+      c.querySelector('small').textContent = i < 0 ? 'Дальше: большой тест' : !last && !Object.keys(done).length ? 'Начать' : next === last ? 'Продолжить' : 'Дальше';
+      c.querySelector('b').textContent = i >= 0 ? `Урок ${i + 1}. ${lessons[i].title}` : K.BLOCKS.find((b) => `test-${b.id}` === next).title;
+      c.onclick = () => { location.hash = next; };
+    }
+    $('about').hidden = !!last || !!Object.keys(done).length; // объяснение нужно только новичку
     $('syncNote').hidden = !!(T?.session && T.session());
     const pr = K.progress(done, lessons);
     $('prog').hidden = false;
@@ -545,7 +571,7 @@
       const els = blk.items.map((it) => tileFor(it, l));
       if (blk.type === 'row' && blk.items.length > 1) {
         const p = document.createElement('button');
-        p.className = 'playrow'; p.title = 'Прослушать ряд'; p.setAttribute('aria-label', 'Прослушать ряд'); p.textContent = '▶';
+        p.className = 'playrow'; p.title = 'Прослушать ряд'; p.setAttribute('aria-label', 'Прослушать ряд'); p.innerHTML = KalimaIcons.svg('solid');
         p.onclick = () => { audioCtx(); playLine(blk.items, l, els); };
         div.append(p);
       }
@@ -574,6 +600,7 @@
     const blk = id.startsWith('test-') ? K.BLOCKS.find((b) => `test-${b.id}` === id) : null;
     curBlock = blk ? blk.id : null;
     document.body.classList.toggle('inLesson', i >= 0 || !!blk);
+    window.KalimaSchool?.show(i >= 0 ? { course: COURSE_ID, id } : null);
     if (blk) {
       $('list').hidden = true; $('lesson').hidden = false;
       renderBlock(blk); renderList(); scrollTo(0, 0);
@@ -626,6 +653,7 @@
     pubLessons = lessons = data.lessons || [];
     publicKeys = new Set(pubLessons.filter((l) => !l.locked).flatMap((l) => [...K.keysOf(l)]));
     av = data.av || 1;
+    window.KalimaSchool?.titles(pubLessons);
     await Promise.all([vids, loadSavedContent()]);
     route();
     // Подтягиваем подписку, видео и прогресс из аккаунта; перерисовываем, если что-то изменилось

@@ -1,9 +1,9 @@
 // Калима: оболочка приложения работает из кэша (мгновенно), обновляется в фоне; данные - всегда с сервера.
-const VERSION = 'kalima-1798222283000';
+const VERSION = 'kalima-1798282971339';
 importScripts('books-db.js');
 const SHELL = ['./', 'index.html', 'cards.css', 'login.css', 'web-api.js', 'login.js', 'cards-core.js', 'cards.js',
   'manifest.webmanifest', 'read.html', 'read.css', 'read.js', 'books-db.js', 'ops-core.js', 'content.js',
-  'reader.js', 'reader.css', 'quran.html', 'quran.css', 'quran.js', 'quran-core.js', 'theme.css', 'tabbar.js', 'muallim.html', 'muallim.css', 'muallim.js', 'lesson-core.js', 'muallim/book.json', 'muallim/videos.json', 'azkar/azkar.json', 'namaz.html', 'namaz.css', 'namaz.js', 'prayer-core.js', 'azkar.html', 'azkar.css', 'azkar.js', 'salat.html', 'salat.css', 'salat.js', 'salat-data.js', 'salat/audio.json', 'home.html', 'home.css', 'home.js', 'home-glass.css', 'glass.css', 'icons.js', 'quran/ayat.json', 'fonts/playfair-display-bold.ttf',
+  'reader.js', 'reader.css', 'quran.html', 'quran.css', 'quran.js', 'quran-core.js', 'theme.css', 'theme.js', 'tabbar.js', 'muallim.html', 'muallim.css', 'muallim.js', 'lesson-core.js', 'school-core.js', 'voice.js', 'school.js', 'school.css', 'notify.js', 'muallim/book.json', 'muallim/videos.json', 'azkar/azkar.json', 'namaz.html', 'namaz.css', 'namaz.js', 'prayer-core.js', 'azkar.html', 'azkar.css', 'azkar.js', 'salat.html', 'salat.css', 'salat.js', 'salat-data.js', 'salat/audio.json', 'home.html', 'home.css', 'home.js', 'glass.css', 'icons.js', 'quran/ayat.json', 'fonts/manrope-cyrillic.woff2', 'fonts/manrope-latin.woff2', 'img/mosque-day.webp', 'img/mosque-night.webp',
   'quran/meta.json', 'fonts/kfgqpc-hafs.ttf', 'fonts/kfgqpc-hafs-book.ttf', 'icons/icon-192.png', 'icons/apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {
@@ -77,6 +77,8 @@ async function acceptShare(request) {
 self.addEventListener('push', (e) => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch { d = { title: e.data && e.data.text() }; }
+  // Приложение открыто: пусть сразу обновит число и список.
+  if (/^school/.test(d.tag || '')) e.waitUntil(self.clients.matchAll({ type: 'window' }).then((l) => l.forEach((c) => c.postMessage({ type: 'school' }))));
   e.waitUntil(self.registration.showNotification(d.title || 'Время намаза', {
     body: d.body || '', tag: d.tag || 'namaz', renotify: true, icon: 'icons/icon-192.png', badge: 'icons/icon-192.png',
     data: { url: d.url || 'namaz.html' },

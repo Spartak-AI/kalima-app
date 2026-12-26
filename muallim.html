@@ -3,22 +3,27 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#e4ebe6">
+<meta name="theme-color" content="#f4efec">
+<script src="theme.js?v=1"></script>
+<script src="icons.js?v=8"></script>
 <title>Муаллим сани - Kalima</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png?v=2">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=2">
-<link rel="stylesheet" href="theme.css">
-<link rel="stylesheet" href="muallim.css?v=10">
-<link rel="stylesheet" href="glass.css?v=6">
+<link rel="stylesheet" href="theme.css?v=20">
+<link rel="stylesheet" href="muallim.css?v=21">
+<link rel="stylesheet" href="glass.css?v=21">
+<link rel="stylesheet" href="school.css?v=21">
 </head>
 <body class="glass">
   <main id="list" class="ms">
     <a class="back" href="read.html">‹ Книги</a>
     <h1>Муаллим сани</h1>
     <div class="prog" id="prog" hidden><div class="progT"><b>Пройдено уроков</b><span id="progN"></span></div><div class="bar"><i id="progBar"></i></div></div>
-    <p class="sub">Азбука чтения Корана: буквы, слоги, мадд, ташдид, танвин. Нажмите на слог или слово — услышите, как читать.</p>
+    <p id="about" class="sub" hidden>Азбука чтения Корана с нуля. В каждом уроке видео, практика вслух и короткий тест.</p>
     <button id="continue" class="cont" hidden></button>
+    <section id="teacher" class="teacher" hidden></section>
+    <ol id="lessons" class="lessons"></ol>
     <section id="flags" class="flags" hidden>
       <b>Отмечено ошибок: <span id="flagCount">0</span></b>
       <p>Скопируйте список и пришлите его в чат — исправлю озвучку или текст.</p>
@@ -26,7 +31,6 @@
     </section>
     <p id="syncNote" class="sync" hidden><a href="index.html#words">Войдите в аккаунт</a>, чтобы пройденные уроки были видны и на телефоне, и на компьютере.</p>
     <p id="offNote" class="sync" hidden></p>
-    <ol id="lessons" class="lessons"></ol>
     <p class="foot">Порядок уроков — по книге «Муаллим сани» (Ахмад Хади Максуди). Пояснения и озвучка - Kalima.</p>
   </main>
 
@@ -46,6 +50,7 @@
     <p class="secS">Нажмите на слог, послушайте и повторите вслух.</p>
     <div id="lbody"></div>
     <section id="quizBox" class="quiz"></section>
+    <section id="hand" class="hand" hidden></section>
     <nav class="lnav">
       <button id="prev" class="pill light">‹ Назад</button>
       <button id="next" class="pill">Дальше ›</button>
@@ -54,16 +59,19 @@
 
   <div id="now" class="now" hidden>
     <span id="nowText" class="ar" dir="rtl" lang="ar"></span>
-    <button id="again" class="nbtn" title="Ещё раз">↻</button>
-    <button id="flag" class="nbtn flagbtn" title="Плохой звук или ошибка">⚑ ошибка</button>
+    <button id="again" class="nbtn" title="Ещё раз" aria-label="Ещё раз"><span data-ic="repeat"></span></button>
+    <button id="flag" class="nbtn flagbtn" title="Плохой звук или ошибка"><span data-ic="flag"></span>ошибка</button>
   </div>
   <div id="toast" class="toast" hidden></div>
 
-  <script src="web-api.js?v=10"></script>
-  <script src="lesson-core.js?v=9"></script>
-  <script src="muallim.js?v=10"></script>
+  <script src="web-api.js?v=12"></script>
+  <script src="lesson-core.js?v=10"></script>
+  <script src="school-core.js?v=1"></script>
+  <script src="voice.js?v=20"></script>
+  <script src="notify.js?v=1"></script>
+  <script src="school.js?v=21"></script>
+  <script src="muallim.js?v=21"></script>
   <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});</script>
-  <script src="icons.js?v=6"></script>
-  <script src="tabbar.js?v=8"></script>
+  <script src="tabbar.js?v=20"></script>
 </body>
 </html>

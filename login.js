@@ -33,7 +33,7 @@
   });
   $('back').addEventListener('click', () => { $('codeForm').hidden = true; $('emailForm').hidden = false; $('code').value = ''; error(''); });
   $('signOut').addEventListener('click', () => {
-    if (!confirm('Выйти из Kalima на этом устройстве?')) return;
+    if (!confirm(api.signOutAsk?.() || 'Выйти из Kalima на этом устройстве?')) return;
     api.signOut(); location.reload();
   });
 

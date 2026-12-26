@@ -1,6 +1,8 @@
 // Калима — раздел «Коран»: лента страниц мусхафа с цветным таджвидом.
 // Страницы подгружаются по джузам (quran/jNN.json) по мере прокрутки; в ленте держим только страницы рядом с экраном.
 (function () {
+  // Цвет правила: в тёмной теме theme.css подменяет его более светлым.
+  const tj = (c) => `var(--tj-${c.slice(1)}, ${c})`;
   const Q = window.KalimaQuran;
   const $ = (id) => document.getElementById(id);
 
@@ -48,7 +50,7 @@
         if (part[0] === ' ') { out.push(document.createTextNode(part)); continue; }
         const s = document.createElement('span');
         s.className = 'tj'; s.textContent = part;
-        s.style.color = Q.RULES[Q.primary(seg.rules)].color;
+        s.style.color = tj(Q.RULES[Q.primary(seg.rules)].color);
         s.dataset.r = seg.rules.join(',');
         if (key) s.dataset.k = key;
         out.push(s);
@@ -251,7 +253,7 @@
     const card = document.createElement('div'); card.className = 'rcard';
     const name = document.createElement('div'); name.className = 'name';
     name.innerHTML = '<span class="dot"></span><b></b><span class="ar"></span>';
-    name.querySelector('.dot').style.background = r.color;
+    name.querySelector('.dot').style.background = tj(r.color);
     name.querySelector('b').textContent = r.ru;
     name.querySelector('.ar').textContent = r.ar;
     card.append(name);
@@ -287,7 +289,7 @@
     const madd = ids.includes('madd_2') ? [] : Q.naturalMadd(chars);
     if (madd.length) ids.push('madd_tabii');
     for (const i of madd) {
-      chars[i].color = Q.RULES.madd_tabii.color;
+      chars[i].color = tj(Q.RULES.madd_tabii.color);
       // лам перед алифом — тем же цветом, иначе Safari не соберёт лигатуру «لا»
       let p = i - 1; while (p >= 0 && /\p{M}/u.test(chars[p].c)) p--;
       if (chars[i].c === 'ا' && p >= 0 && chars[p].c === 'ل') for (let n = p; n < i; n++) chars[n].color = chars[i].color;

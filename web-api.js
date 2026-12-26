@@ -80,11 +80,11 @@
       return refreshing;
     }
 
-    async function call(msg) {
+    async function call(msg, api = API) {
       const token = await accessToken();
       let res;
       try {
-        res = await fetch(API, {
+        res = await fetch(api, {
           method: 'POST',
           headers: { 'content-type': 'application/json', apikey: SUPABASE_KEY, authorization: `Bearer ${token}` },
           body: JSON.stringify(msg),
@@ -148,11 +148,25 @@
       } catch (e) { clearSession(); throw e; }
     }
 
+    // Вопрос перед выходом: неотправленные записи уроков удалятся вместе со входом.
+    const signOutAsk = () => (Number(storage.getItem('kalimaUnsent')) ? 'На телефоне есть запись урока, которую вы ещё не отправили. Если выйти, она удалится. Всё равно выйти?' : '');
+
     function signOut() {
       const s = readSession();
       clearSession();
       storage.removeItem(STORE + 'cardKeys'); storage.removeItem(STORE + 'cardKeysAt'); // карточки — этого аккаунта
       storage.removeItem('kalimaCardsCache'); // список слов на телефоне - тоже
+      storage.removeItem('kalimaSchool'); storage.removeItem('kalimaRole'); storage.removeItem('kalimaUnsent'); storage.removeItem('kalimaNews'); // сдача уроков и роль
+      // Уведомления этого аккаунта на телефон больше не нужны.
+      let push = null; try { push = JSON.parse(storage.getItem('kalimaPush')); } catch { /* нет */ }
+      storage.removeItem('kalimaPush');
+      if (push && s?.access_token) {
+        fetch(`${SUPABASE_URL}/functions/v1/school`, {
+          method: 'POST', keepalive: true, headers: { 'content-type': 'application/json', apikey: SUPABASE_KEY, authorization: `Bearer ${s.access_token}` },
+          body: JSON.stringify({ type: 'pushOff', endpoint: push.endpoint }),
+        }).catch(() => {});
+      }
+      try { globalThis.indexedDB?.deleteDatabase('kalima-voice'); } catch { /* неотправленных записей нет */ }
       if (s?.access_token) {
         fetch(`${SUPABASE_URL}/auth/v1/logout?scope=local`, {
           method: 'POST', headers: { apikey: SUPABASE_KEY, authorization: `Bearer ${s.access_token}` },
@@ -254,6 +268,24 @@
       },
     };
 
-    return { kind: 'web', send, sendCode, verifyCode, signOut, session: readSession, prefs, settings, store, progress, access, videos, lessons };
+    // Сдача уроков учителю (функция school). Бросает UserError с понятным текстом.
+    const school = {
+      call: (msg) => call(msg, `${SUPABASE_URL}/functions/v1/school`),
+      url: (path) => SUPABASE_URL + path,
+      userId() {
+        try { return JSON.parse(atob(readSession().access_token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).sub || ''; } catch { return ''; }
+      },
+      // Загружает запись по временной ссылке, возвращает её адрес на сервере.
+      async upload(blob, mime) {
+        const { path, url } = await school.call({ type: 'uploadUrl', mime });
+        let r;
+        try { r = await fetch(SUPABASE_URL + url, { method: 'PUT', headers: { apikey: SUPABASE_KEY, 'content-type': mime }, body: blob }); }
+        catch { throw new UserError('Нет связи. Запись сохранена на телефоне, отправьте её позже.'); }
+        if (!r.ok) throw new UserError('Запись не загрузилась. Она сохранена, попробуйте ещё раз.');
+        return path;
+      },
+    };
+
+    return { kind: 'web', school, send, sendCode, verifyCode, signOut, signOutAsk, session: readSession, prefs, settings, store, progress, access, videos, lessons };
   };
 });

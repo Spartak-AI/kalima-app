@@ -12,5 +12,12 @@ body.signin #app { display: none; }
 .bar { padding-top: max(12px, env(safe-area-inset-top)); }
 
 /* Ссылка «Читать» в шапке карточек */
-a.link.toRead { color: var(--brown, #8a5a00); text-decoration: none; font-weight: 600; }
+a.link.toRead { color: var(--em); text-decoration: none; font-weight: 600; }
 .toRead + #signOut { margin-left: 16px; }
+
+/* Согласие на обработку данных (152-ФЗ): галочка под почтой, по умолчанию не отмечена */
+#login .consent { display: flex; align-items: flex-start; gap: 10px; text-align: left; font-size: 13.5px; line-height: 1.4; color: var(--muted, var(--muted)); cursor: pointer; }
+#login .consent input { flex: none; width: 20px; height: 20px; margin: 1px 0 0; padding: 0; accent-color: var(--em, #1f4a38); cursor: pointer; }
+#login .consent a { color: var(--em); }
+#login .legal { text-align: center; margin: 14px 0 0; font-size: 13px; }
+#login .legal a { color: var(--muted, var(--muted)); text-decoration: none; }

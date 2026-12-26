@@ -220,5 +220,23 @@
     return { count: lessons.filter((l) => done[l.id]).length, total: lessons.length };
   }
 
-  return { poolOf, makeQuiz, similar, answer, progress, BLOCKS, blockAfter, makeBlockQuiz, dots, DOT_LABELS, merge, same, isFree, isOpen, splitBook, withPaid, keysOf };
+  // Разделы страницы курса: блоки по порядку, уроки вне блоков стоят отдельной строкой (block: null).
+  function sections(lessons) {
+    const out = [];
+    for (const l of lessons) {
+      const block = BLOCKS.find((b) => b.lessons.includes(l.id)) || null;
+      const last = out[out.length - 1];
+      if (block && last?.block === block) last.lessons.push(l.id);
+      else out.push({ id: block ? block.id : l.id, title: block ? block.title : l.title, block, lessons: [l.id] });
+    }
+    return out;
+  }
+  // Что делать сейчас: недоделанный последний урок, иначе ближайшее непройденное после него. null - пройдено всё.
+  function nextStep(done, lessons, last) {
+    const steps = lessons.flatMap((l) => { const b = blockAfter(l.id); return b ? [l.id, `test-${b.id}`] : [l.id]; });
+    const at = steps.indexOf(last);
+    return [...steps.slice(Math.max(at, 0)), ...steps.slice(0, Math.max(at, 0))].find((s) => !done[s]) || null;
+  }
+
+  return { sections, nextStep, poolOf, makeQuiz, similar, answer, progress, BLOCKS, blockAfter, makeBlockQuiz, dots, DOT_LABELS, merge, same, isFree, isOpen, splitBook, withPaid, keysOf };
 });

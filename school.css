@@ -1,0 +1,61 @@
+/* Сдача уроков: блок под уроком, переписка, кабинет учителя. Цвета из theme.css. */
+.hand, .teacher { margin-top: 20px; padding: 16px; border-radius: 22px; background: var(--paper); border: 1px solid var(--line); }
+.teacher { margin: 0 0 16px; }
+.teacher { padding: 0; border: 0; background: none; box-shadow: none; }
+.tHead { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 10px 16px; border: 1px solid var(--line); border-radius: 18px; background: var(--paper); color: var(--ink); text-align: left; font: 16px var(--ui); cursor: pointer; }
+.tHead .tTxt { flex: 1; min-width: 0; }
+.tHead b, .tHead small { display: block; }
+.tHead small { font-size: 14px; color: var(--muted); }
+.tHead.new { border-color: var(--em); }
+.tHead.new small { color: var(--em); font-weight: 600; }
+.chev { flex: none; display: grid; width: 20px; height: 20px; color: var(--muted); transition: transform .15s ease; }
+.chev svg { width: 20px; height: 20px; }
+[aria-expanded=true] > .chev { transform: rotate(90deg); }
+.tBody .vHint { margin-top: 12px; }
+.glass .teacher { border: 0; background: none; box-shadow: none; }
+.tBody { margin-top: 8px; padding: 14px; border: 1px solid var(--line); border-radius: 18px; background: var(--paper); }
+.hand[hidden], .teacher[hidden] { display: none; }
+.hand .secT, .teacher .secT { margin-top: 0; }
+body.lockedMode #hand, body.blockMode #hand { display: none; }
+.vBox { display: grid; gap: 12px; }
+.vPlay { width: 100%; height: 44px; }
+.vRow { display: flex; flex-wrap: wrap; gap: 10px; }
+.vStart, .vStop { justify-self: start; min-height: 48px; padding-inline: 22px; font-size: 16px; }
+.vStop { background: var(--error) !important; color: var(--badBg) !important; }
+.vHint { margin: 0; font-size: 14px; color: var(--muted, var(--muted)); }
+.vErr { margin: 0; padding: 10px 12px; border-radius: 12px; background: var(--badBg); color: var(--error); font-size: 14.5px; }
+.vErr[hidden] { display: none; }
+.vLive { display: flex; align-items: center; gap: 10px; }
+.vTime { font-size: 26px; font-variant-numeric: tabular-nums; }
+.vNote { color: var(--muted, var(--muted)); }
+.vDot { width: 12px; height: 12px; border-radius: 50%; background: var(--error); animation: vPulse 1.2s ease-in-out infinite; }
+@keyframes vPulse { 50% { opacity: .25; } }
+@media (prefers-reduced-motion: reduce) { .vDot { animation: none; } }
+.hReply { display: grid; gap: 8px; margin: 0 0 14px; padding: 12px 14px; border-radius: 16px; background: var(--em-soft); color: var(--em); }
+.hReply p { margin: 0; color: var(--ink); white-space: pre-wrap; overflow-wrap: anywhere; }
+.hFix { display: block; width: 100%; margin: 0 0 10px; padding: 12px 14px; border: 1px solid var(--divider); border-radius: 14px; background: var(--warnBg); color: var(--gold-ink); font: 600 15px inherit; font-family: inherit; text-align: left; cursor: pointer; }
+.mList { display: grid; gap: 8px; margin: 4px 0 12px; max-height: 320px; overflow-y: auto; }
+.mMsg { justify-self: start; max-width: 85%; padding: 8px 12px; border-radius: 14px; background: var(--em-soft); }
+.mMsg.me { justify-self: end; background: var(--raised); }
+.mMsg small { color: var(--muted, var(--muted)); }
+.mMsg p { margin: 2px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.mForm { display: grid; gap: 10px; justify-items: start; }
+.mForm textarea, .wFix textarea { width: 100%; box-sizing: border-box; padding: 10px 12px; font: 16px/1.4 inherit; font-family: inherit; color: inherit; resize: vertical; }
+
+.mMsg.new { outline: 2px solid var(--em); }
+
+/* Кабинет учителя */
+.wTabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
+.wTabs button { border: 0; border-radius: 999px; min-height: 44px; padding: 0 16px; background: var(--raised); color: var(--em); font: 600 15px inherit; font-family: inherit; cursor: pointer; }
+.wTabs button[aria-pressed=true] { background: var(--sel); color: var(--onSel); }
+.wList { display: grid; gap: 12px; }
+.wCard { display: grid; gap: 12px; padding: 16px; border-radius: 22px; background: var(--paper); border: 1px solid var(--line); }
+.wTop { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+.wTop b { font-size: 18px; overflow-wrap: anywhere; }
+.wTop span { flex: none; font-size: 14px; color: var(--muted, var(--muted)); }
+.wTop span.late { color: var(--error); font-weight: 700; }
+.wSub { margin: -8px 0 0; font-size: 15px; color: var(--muted, var(--muted)); }
+.wSub a { color: var(--em); font-weight: 600; unicode-bidi: isolate; }
+.vRow [hidden] { display: none; }
+.wFix { display: grid; gap: 12px; }
+.wEmpty { padding: 28px 16px; text-align: center; color: var(--muted, var(--muted)); }
