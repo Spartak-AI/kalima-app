@@ -1,10 +1,10 @@
 /* Калима: дизайн-система (UI Kit v1.0). Все цвета, шрифт и тени обеих тем - только здесь.
    Тему ставит theme.js: <html data-theme="light|dark">. Арабские шрифты не меняются. */
-@font-face { font-family: Manrope; src: url(fonts/manrope-cyrillic.woff2) format('woff2'); font-weight: 200 800; font-display: swap; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
-@font-face { font-family: Manrope; src: url(fonts/manrope-latin.woff2) format('woff2'); font-weight: 200 800; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Kalima Playfair"; src: url(fonts/playfair-display-bold.ttf) format("truetype"); font-weight: 700; font-display: swap; }
 :root {
   color-scheme: light;
-  --ui: Manrope, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;
+  --logo: "Kalima Playfair", Georgia, serif;
   --bg0: #f4efec; --bodyBg: #f4efec; --surface: #faf6f4; --raised: #fff; --sheet: #faf6f4; --cardBg: #faf6f4;
   --ink: #1e1f1f; --muted: #3d3c3d; --icon: #2d5a59; --brandInk: #143733;
   --em: #325859; --em-2: #2d5a59; --pressed: #24474b; --onAccent: #fff; --tint: #e6e8e5; --mark: #cfdcda;
@@ -161,11 +161,8 @@ body.has-tabbar #qbar { padding-left: 10px; }
 .words .card .meta .pill { display: inline-block; margin-left: 8px; vertical-align: 1px; }
 .wHead .wPlay { flex: none; white-space: nowrap; }
 
-/* Обычный текст чуть плотнее: тонкий Manrope на тёмном фоне плохо читался */
-html body { font-weight: 500; }
-
 /* Окно «почему закрыто» (tabbar.js) */
-.whyBox { width: 100%; max-width: 100%; margin: auto 0 0; box-sizing: border-box; padding: 24px 20px calc(20px + env(safe-area-inset-bottom)); border: 1px solid var(--edge); border-radius: 24px 24px 0 0; background: var(--sheet); color: var(--ink); font: 500 16px/24px var(--ui); text-align: center; }
+.whyBox { width: 100%; max-width: 100%; margin: auto 0 0; box-sizing: border-box; padding: 24px 20px calc(20px + env(safe-area-inset-bottom)); border: 1px solid var(--edge); border-radius: 24px 24px 0 0; background: var(--sheet); color: var(--ink); font: 16px/24px var(--ui); text-align: center; }
 .whyBox::backdrop { background: rgba(15, 25, 34, .5); }
 .whyI { display: grid; place-items: center; width: 56px; height: 56px; margin: 0 auto 14px; border-radius: 50%; background: var(--tint); color: var(--em); }
 .whyI svg { width: 26px; height: 26px; }

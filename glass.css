@@ -38,10 +38,10 @@ body.glass { min-height: 100vh; }
 .glass .choices button:disabled { opacity: 1; }
 
 /* Заголовки */
-.glass h1 { font-weight: 700; letter-spacing: -.02em; }
-.glass .hHead h1, .glass .wHead h1, .glass .nzHead h1, .glass .ms h1, .glass .sHead h1, .glass .zkHead h1 { font-size: 28px; line-height: 36px; font-weight: 700; color: var(--ink); }
-.glass .ms h2 { font-weight: 700; letter-spacing: -.01em; }
-.glass .hSec, .glass .secT { font-weight: 600; font-size: 20px; line-height: 28px; color: var(--ink); }
+.glass h1 { font-weight: 800; letter-spacing: -.025em; }
+.glass .hHead h1, .glass .wHead h1, .glass .nzHead h1, .glass .ms h1, .glass .sHead h1, .glass .zkHead h1 { font-weight: 800; color: var(--ink); }
+.glass .ms h2 { font-weight: 800; letter-spacing: -.025em; }
+.glass .hSec, .glass .secT { font-weight: 700; font-size: 20px; line-height: 28px; color: var(--ink); }
 
 /* Плавающее меню */
 .tabbar.pill {
@@ -82,12 +82,12 @@ body.glass .now { bottom: calc(88px + env(safe-area-inset-bottom)); }
 body.glass.signin .bar { display: none; }
 .glass #login { margin-top: 0; padding-top: calc(28px + env(safe-area-inset-top)); }
 .glass .toHome { display: inline-block; margin: 0 0 14px 4px; color: var(--em); font-weight: 600; font-size: 16px; text-decoration: none; }
-.slogan { margin: -4px 0 12px; font-size: 16px; color: var(--muted); }
+.slogan { margin: -4px 0 12px; font-size: 17px; color: var(--muted); }
 .glass .lvl { min-height: 40px; font-weight: 600; }
 
 /* ---------- Время намаза ---------- */
-.glass .nzNext .name { font-size: 30px; font-weight: 700; letter-spacing: -.02em; }
-.glass .nzNext .time { font-weight: 600; color: var(--heroTime); }
+.glass .nzNext .name { font-size: 32px; font-weight: 700; letter-spacing: -.02em; }
+.glass .nzNext .time { font-weight: 700; color: var(--heroTime); }
 .glass .pr .bell { width: 44px; height: 40px; opacity: 1; color: var(--muted); display: grid; place-items: center; }
 .glass .pr .bell.on { color: var(--em); }
 .glass .pr.cur .n, .glass .pr.cur .t { color: var(--em); }
@@ -124,7 +124,7 @@ body.glass.signin .bar { display: none; }
 /* ---------- Читать ---------- */
 body.glass #empty { background: transparent; bottom: 0; }
 body.glass .lib { padding-bottom: calc(112px + env(safe-area-inset-bottom)); color: var(--ink); }
-.glass .lib::before { font: 700 28px/36px var(--ui) !important; letter-spacing: -.02em; }
+.glass .lib::before { font: 800 34px/1.1 var(--ui) !important; letter-spacing: -.025em; }
 .glass .msBook .msG { color: var(--heroTime); }
 .glass .lib .hint, .glass .book small { color: var(--muted); }
 
