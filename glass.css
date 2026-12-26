@@ -51,6 +51,7 @@ body.glass { min-height: 100vh; }
 }
 [data-theme=dark] .tabbar.pill { background: #1c252f; border-color: var(--divider); box-shadow: 0 8px 28px rgba(0, 0, 0, .35); }
 .tabbar.pill a { flex: none; min-width: 56px; height: 50px; padding: 0 12px; box-sizing: border-box; border-radius: 25px; flex-direction: row; justify-content: center; gap: 9px; color: var(--icon); }
+.glass .tabbar.pill a .ki { width: 27px; height: 27px; }
 .tabbar.pill a span { display: none; }
 .tabbar.pill a.on { padding: 0 20px 0 16px; background: var(--nav); color: var(--navText); }
 .tabbar.pill a.on .ki { color: var(--navIcon); stroke-width: 1.8; }

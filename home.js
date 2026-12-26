@@ -107,11 +107,11 @@
     const pct = Math.round((done / list.length) * 100);
     const bar = el('div', 'prog', el('i')); bar.firstChild.style.width = `${pct}%`;
     const name = p.t === 'm' ? 'Утренние азкары' : 'Вечерние азкары';
-    const sub = done === list.length ? 'Прочитаны. Да примет Аллах!' : done ? `Прочитано ${done} из ${list.length}` : `${list.length} ${plural(list.length, 'зикр', 'зикра', 'зикров')} · арабский, перевод и звук`;
+    const sub = done === list.length ? 'Прочитаны. Да примет Аллах!' : done ? `Прочитано ${done} из ${list.length}` : `${list.length} ${plural(list.length, 'зикр', 'зикра', 'зикров')} со звуком`;
     const r = el('a', 'cRow', icon(p.t === 'm' ? 'azkar' : 'moon'),
       el('div', 'txt', el('b', '', name), el('span', '', sub), done ? bar : null), icon('chevron-right'));
     r.href = `azkar.html?t=${p.t}`;
-    const sr = el('a', 'cRow', icon('prayer'), el('div', 'txt', el('b', '', 'Как совершать намаз'), el('span', '', 'По шагам: омовение, намаз, кибла')), icon('chevron-right'));
+    const sr = el('a', 'cRow', icon('prayer'), el('div', 'txt', el('b', '', 'Как совершать намаз'), el('span', '', 'Омовение и намаз')), icon('chevron-right'));
     sr.href = 'salat.html';
     box.innerHTML = ''; box.append(el('div', 'card list', r, sr));
   }
