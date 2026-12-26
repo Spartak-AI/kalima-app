@@ -139,7 +139,7 @@
       const day = Math.floor((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - Date.UTC(now.getFullYear(), 0, 0)) / 86400000);
       const x = list[day % list.length];
       const ar = el('p', 'ar', x.t); ar.dir = 'rtl'; ar.lang = 'ar';
-      const a = el('a', 'ayah', icon('quotes'), el('div', 'cap', 'Аят дня'), ar, x.r ? el('p', 'ru', x.r) : null, el('div', 'ref', `${x.name}, ${x.a}`), x.r ? el('div', 'src', 'Перевод: Руввад, QuranEnc.com, версия 1.0.1') : null);
+      const a = el('a', 'ayah', icon('quotes'), el('div', 'cap', 'Аят дня'), ar, x.r ? el('p', 'ru', x.r) : null, el('div', 'ref', `Сура ${x.name}, аят ${x.a}`));
       a.href = 'quran.html';
       a.onclick = () => { try { localStorage.setItem('quran:page', JSON.stringify(x.page)); } catch { /* приватный режим */ } };
       box.innerHTML = ''; box.append(a);

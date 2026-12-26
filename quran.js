@@ -368,9 +368,9 @@
   }
   function credits() {
     const c = document.createElement('div'); c.className = 'credits';
-    c.innerHTML = 'Текст Корана: <a href="https://tanzil.net" target="_blank" rel="noopener">Tanzil Project</a> (CC BY 3.0). '
+    c.innerHTML = 'Текст Корана: <a href="https://tanzil.net" target="_blank" rel="noopener">Tanzil Project</a> (CC BY 3.0). Перевод в «Аяте дня»: центр «Руввад», <a href="https://quranenc.com/en/browse/russian_rwwad" target="_blank" rel="noopener">QuranEnc.com</a>, версия 1.0.1. '
       + 'Разметка таджвида: <a href="https://github.com/cpfair/quran-tajweed" target="_blank" rel="noopener">cpfair/quran-tajweed</a> (CC BY 4.0) с исправлениями Калимы; '
-      + 'раскраска сделана программой и сверяется. Страницы — по мединскому мусхафу (раскладка Tanzil). Шрифт KFGQPC HAFS Uthmanic Script © Комплекс короля Фахда по печати Корана (по его лицензии).';
+      + 'раскраска сделана программой и сверяется. Страницы - по мединскому мусхафу (раскладка Tanzil). Шрифт KFGQPC HAFS Uthmanic Script © Комплекс короля Фахда по печати Корана (по его лицензии).';
     return c;
   }
   function openPicker(tab) {
