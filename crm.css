@@ -1,0 +1,56 @@
+/* CRM руководителя. Цвета из theme.css и glass.css. */
+.ms.crm { max-width: 1500px; }
+.cHead { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
+.cHead h1 { margin: 0; }
+.cHead input { min-height: 44px; padding: 0 14px; font: inherit; font-size: 16px; width: 190px; box-sizing: border-box; }
+.cBody { display: grid; gap: 4px; }
+.cView { min-width: 0; }
+.cCols { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x proximity; padding-bottom: 12px; align-items: flex-start; }
+.cCol { flex: 1 0 236px; scroll-snap-align: start; min-width: 0; display: grid; gap: 8px; padding: 12px; border-radius: 20px; background: var(--paper); border: 1px solid var(--line); }
+.cCol h2 { display: flex; justify-content: space-between; margin: 0 2px 4px !important; font-size: 15px !important; letter-spacing: 0 !important; }
+.cCol h2 span { color: var(--muted); font-weight: 600; }
+.cItem { display: grid; gap: 3px; width: 100%; padding: 11px 13px; border: 1px solid var(--edge); border-radius: 14px; background: var(--raised); color: inherit; font: inherit; font-size: 14px; text-align: left; cursor: pointer; overflow-wrap: anywhere; }
+.cItem b { font-size: 16px; }
+.cItem span { color: var(--muted); }
+.cItem .late, .late { color: var(--error); font-weight: 700; }
+.cNone { margin: 4px 2px; font-size: 14px; color: var(--muted); }
+.cItem bdi { color: inherit; }
+.cStats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 14px; }
+.cStat { padding: 14px 16px; border-radius: 20px; background: var(--paper); border: 1px solid var(--line); }
+.cStat span { display: block; color: var(--muted); font-size: 14px; }
+.cStat b { display: block; margin: 4px 0; font-size: 26px; font-variant-numeric: tabular-nums; }
+.cBox { margin-bottom: 14px; padding: 14px 16px; border-radius: 20px; background: var(--paper); border: 1px solid var(--line); overflow-x: auto; }
+.cBox h2 { margin: 0 0 8px !important; font-size: 17px !important; }
+.cBox table { width: 100%; border-collapse: collapse; font-size: 15px; }
+.cBox th { font-weight: 600; color: var(--muted); font-size: 13.5px; }
+.cBox th, .cBox td { padding: 8px 10px 8px 0; text-align: left; border-bottom: 1px solid var(--line); }
+.cBox td:not(:first-child), .cBox th:not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; }
+.cBox .link { padding: 0; }
+.cFilters { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+.cCard { width: min(620px, 100vw - 24px); max-height: calc(100dvh - 32px); box-sizing: border-box; padding: 20px; border: 0; border-radius: 26px; background: var(--surface); color: var(--ink); font: inherit; overflow-y: auto; }
+.cCard::backdrop { background: rgba(14, 40, 30, .45); }
+.cCard h2 { margin: 0; font-size: 22px; overflow-wrap: anywhere; }
+.cCard h3 { margin: 22px 0 8px; font-size: 16px; }
+.cTop { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
+.cForm { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.cForm > .wide { grid-column: 1 / -1; }
+.cForm label, .cFilters label { display: grid; gap: 4px; font-size: 14px; color: var(--muted); }
+.cForm input:not([type=checkbox]), .cForm select, .cForm textarea, .cFilters select { width: 100%; min-height: 44px; box-sizing: border-box; padding: 8px 12px; border: 1px solid var(--divider); border-radius: 14px; background: var(--raised); color: var(--ink); font: inherit; font-size: 16px; }
+.cForm > .pill { align-self: end; justify-self: start; min-height: 44px; }
+.cForm label.check { display: flex; align-items: center; gap: 10px; color: var(--ink); font-size: 16px; min-height: 44px; }
+.cForm label.check input { width: 20px; height: 20px; }
+.cLog { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.cLog li { display: grid; grid-template-columns: 92px 1fr; gap: 10px; font-size: 15px; }
+.cLog time { color: var(--muted); }
+.cLog p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (min-width: 1000px) {
+  .cBody { grid-template-columns: 200px minmax(0, 1fr); gap: 18px; align-items: start; }
+  .crm .wTabs { flex-direction: column; position: sticky; top: 16px; }
+  .crm .wTabs button { text-align: left; }
+  .cCol { flex-basis: 170px; }
+}
+@media (max-width: 999px) {
+  .crm .wTabs { flex-wrap: nowrap; overflow-x: auto; }
+  .crm .wTabs button { flex: none; }
+  .cCol { flex: 0 0 min(78vw, 300px); }
+}

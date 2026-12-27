@@ -13,8 +13,8 @@
   }
 })(typeof self !== 'undefined' ? self : this, function () {
   // Адрес проекта и публичный (publishable) ключ — не секрет, как и в расширении.
-  const SUPABASE_URL = 'https://qqwurnriskntghxfemwh.supabase.co';
-  const SUPABASE_KEY = 'sb_publishable_vcrx0ugTW2p84XkcY8gBEw_HpIfeYBg';
+  const SUPABASE_URL = 'https://api.kalima-arabic.com';
+  const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6InN1cGFiYXNlIiwiaWF0IjoxNzk3Nzc0MzQwLCJleHAiOjE5NTU0NTQzNDB9.6u8wpIwWPjgl0Q0RU-EWES-j3wRJTuKzwJg0KFwXOKU';
   const API = `${SUPABASE_URL}/functions/v1/kalima`;
   const SESSION = 'kalimaSession';
   const LOGIN_CODES = ['signed_out', 'device_removed', 'no_access', 'expired'];
